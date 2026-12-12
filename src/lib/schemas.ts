@@ -7,7 +7,7 @@ export const HATLAR = ['demir', 'tugla-agrega', 'plastik', 'bertaraf'] as const;
 export const SEVIYELER = ['dusuk', 'orta', 'yuksek'] as const;
 
 export const GORSEL_TURLERI = ['image/jpeg', 'image/png', 'image/webp'] as const;
-export const GORSEL_SINIRI = 5 * 1024 * 1024;
+export const GORSEL_SINIRI = 4 * 1024 * 1024; // Vercel gövde sınırı 4,5 MB
 
 export const molozSonucSchema = z.object({
   ozet: z.string().describe('Tek cümlelik Türkçe özet'),
