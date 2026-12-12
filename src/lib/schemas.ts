@@ -89,17 +89,19 @@ export const kompostGirdiSchema = z.object({
   gunlukKg: z.number().min(1).max(100000),
   atikTurleri: z.array(z.enum(ATIK_TURLERI)).min(1).max(ATIK_TURLERI.length),
   toplamaGunu: z.number().int().min(1).max(31).optional(),
+  /** Toprak ölçümünün önerdiği doz (ton/dönüm); yoksa 2–4 ton varsayımı kullanılır. */
+  dozTonDonum: z.number().positive().max(100).optional(),
 });
 export type KompostGirdi = z.infer<typeof kompostGirdiSchema>;
 
 export const KOMPOST_ORNEGI = {
-  gunlukKg: 100,
+  gunlukKg: 1850,
   atikTurleri: [...KOMPOST_PLAN_TURLERI],
   toplamaGunu: KOMPOST_VARSAYIMLARI.toplamaGunu,
 } satisfies KompostGirdi;
 
 export const kompostIstekSchema = z.union([
-  z.strictObject({ ornek: z.literal(true) }),
+  z.strictObject({ ornek: z.literal(true), dozTonDonum: kompostGirdiSchema.shape.dozTonDonum }),
   kompostGirdiSchema,
 ]);
 
@@ -123,10 +125,12 @@ export const kompostSonucSchema = z.object({
 export type KompostOnerisi = z.infer<typeof kompostSonucSchema>;
 
 export type KompostSonuc = KompostOnerisi & {
-  kaynak: 'ornek' | 'yz';
+  /** 'kayitli': model yanıt vermediği için örnekte sabit öneri döndü. */
+  kaynak: 'yz' | 'kayitli';
   girdi: KompostGirdi & { toplamaGunu: number };
   aylikKompostKg: number;
-  alanM2: number;
+  /** Bir ayın kompostunun uygulanabileceği alan, dönüm. */
+  alanDonumAylik: number;
   aylikKompostAraligiKg: [number, number];
-  alanAraligiM2: [number, number];
+  alanAraligiDonumAylik: [number, number];
 };

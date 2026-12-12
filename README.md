@@ -39,16 +39,16 @@ Takım AKU · Gençlik 2053 Hackathon · Tema: *Yapay Zeka ile Sürdürülebilir
 |---|---|---|
 | **Moloz Analizi** | Moloz fotoğrafı | Malzeme oranları, asbest riski, her malzeme için üretim hattı ve çıkacak ürün |
 | **Toprak Sağlığı** | pH, nem, sıcaklık, organik madde, asbest | 0–100 sağlık skoru, riskler, iyileştirme adımları, kompost dozu, ekime hazır olma tahmini; ölçümler oturum boyunca kayıt tablosunda birikir |
-| **Kompost Planlayıcı** | Günlük ayrılmış atık (kg), aylık toplama günü, atık türleri | Modelden başlangıç karışımı, olgunlaşma süresi ve model skoru. Sunucuda hesaplanan kompost miktarı ve uygulama alanı aralıkları. |
+| **Kompost Planlayıcı** | Günlük ayrılmış mutfak artığı (kg), aylık toplama günü, atık türleri | Modelden başlangıç karışımı, olgunlaşma süresi ve karışım verimi (0–100, model değerlendirmesi). Sunucuda hesaplanan aylık kompost (ton) ve uygulanabilecek alan (dönüm) aralıkları. |
 
 #### Kompost demosu ve varsayımları
 
-1. [Kompost Planlayıcı](https://aku-hackathon.vercel.app/panel#kompost) sekmesinde **Örnek veriyle dene** düğmesi, günlük 100 kg sebze-meyve hazırlık artığı ve çay-kahve posası ile ayda 22 toplama günü olan sentetik bir senaryo açar. Hazır karışım ve örnek skor, canlı model çağrısı gerektirmez.
-2. Sunucu aylık atığı günlük kg ile toplama gününü çarparak bulur. Örnek %30–40 dönüşüm oranıyla **660–880 kg** kompost öngörülür. Bu aralığı 2–4 kg/m² uygulama dozu varsayımıyla birleştirince **165–440 m²** elde edilir. Bu katsayılar demo girdileridir. Bir kampüsün gerçek verimi için giren atık, eklenen kuru malzeme ve çıkan kompost ayrı ayrı tartılır. [Kampüs kompostu kütle dengesi çalışması](https://www.ukm.my/jsm/pdf_files/SM-PDF-44-4-2015/06%20Chee%20Guan%20Ng.pdf)
-3. **Kompost planı çıkar** düğmesi canlı modelden karışım, tahmini olgunlaşma süresi ve karışım skoru ister. Bu skor model değerlendirmesidir. Yöntem, nem ve havalandırma olgunlaşma süresini etkiler. Et, süt, yağ ve tabak artıkları için tesisin kabul koşulları değerlendirilir. [Üniversiteler İçin Sıfır Atık Uygulama Kılavuzu](https://webdosya.csb.gov.tr/db/tuca/duyurular/un-vers-teler-ic-n-sifir-atik-yonet-m-s-stem--uygulama-kilavuzu-20240313084724.pdf#page=18) · [KTÜ kampüs uygulaması](https://dents.ktu.edu.tr/surdurulebilirlik/kampus-gida-atiklarinin-takibi-2025)
+1. [Kompost Planlayıcı](https://aku-hackathon.vercel.app/panel#kompost) sekmesinde **Örnek veriyle dene** düğmesi, günlük 1.850 kg sebze-meyve hazırlık artığı ve çay-kahve posası ile ayda 22 toplama günü olan sentetik bir senaryoyu gerçek model çağrısıyla planlar. Model yanıt vermezse yalnızca bu örnekte kayıtlı bir öneri döner ve ekranda kayıtlı olarak işaretlenir; elle girilen kayıtta böyle bir yedek yoktur.
+2. Sunucu aylık atığı günlük kg ile toplama gününü çarparak bulur. Örnek %30–40 dönüşüm oranıyla ayda **12,2–16,3 ton** kompost öngörülür. Bu aralığı, toprak ölçümünün önerdiği doz yoksa 2–4 ton/dönüm uygulama dozu varsayımıyla birleştirince **3,1–8,1 dönüm** elde edilir; toprak ölçümü varsa alan o dozla hesaplanır. Bu katsayılar demo girdileridir. Bir kampüsün gerçek verimi için giren atık, eklenen kuru malzeme ve çıkan kompost ayrı ayrı tartılır. [Kampüs kompostu kütle dengesi çalışması](https://www.ukm.my/jsm/pdf_files/SM-PDF-44-4-2015/06%20Chee%20Guan%20Ng.pdf)
+3. **Kompostu planla** düğmesi canlı modelden karışım, tahmini olgunlaşma süresi ve karışım verimi ister. Bu değer model değerlendirmesidir. Yöntem, nem ve havalandırma olgunlaşma süresini etkiler. Pişmiş yemek ve tabak artığı komposta girmez, ayrı tesise gider. [Üniversiteler İçin Sıfır Atık Uygulama Kılavuzu](https://webdosya.csb.gov.tr/db/tuca/duyurular/un-vers-teler-ic-n-sifir-atik-yonet-m-s-stem--uygulama-kilavuzu-20240313084724.pdf#page=18) · [KTÜ kampüs uygulaması](https://dents.ktu.edu.tr/surdurulebilirlik/kampus-gida-atiklarinin-takibi-2025)
 4. Uygulama dozu toprak ve kompost analizine göre belirlenir. Asbest şüphesi olan bir arazinin yönetimi uzman incelemesi gerektirir. [Kompost uygulama rehberi](https://extension.illinois.edu/sites/default/files/2025-05/accessibledocuments/how-use-compost.pdf#page=2) · [Toprakta asbest yönetimi](https://www.epa.nsw.gov.au/Your-environment/Contaminated-land/other-contamination-issues/managing-asbestos-in-and-on-land)
 
-`/api/ai/kompost` belgelenen senaryoda `{ "ornek": true }` ile API anahtarı olmadan sonuç döndürür. Elle girilen kayıtta `gunlukKg`, `atikTurleri` ve isteğe bağlı `toplamaGunu` kullanılır.
+`/api/ai/kompost` belgelenen senaryoda `{ "ornek": true }` ile de modeli çağırır; model hata verirse bu istekte `kaynak: "kayitli"` ile sabit öneri döner. Elle girilen kayıtta `gunlukKg`, `atikTurleri` ve isteğe bağlı `toplamaGunu` ile `dozTonDonum` (ton/dönüm) kullanılır.
 
 ```mermaid
 flowchart LR
@@ -78,14 +78,18 @@ flowchart LR
 src/
   app/
     page.tsx            tanıtım sayfası (sorun, döngü, araçlar)
-    panel/              yapay zeka paneli (üç sekme)
+    panel/              yapay zeka paneli (moloz, toprak, kompost adımları ve döngü özeti)
+    simulasyon/         tarla kamerası simülasyonu
     api/ai/             moloz, toprak, kompost route'ları
   components/ui/        panel bileşenleri (skor, çubuk, rozet)
   lib/                  ai.ts · prompts.ts · schemas.ts · rate-limit.ts
+scripts/                kareler.mjs (açılış filminin karelerini üretir)
+docs/                   tanıtım videosu ve ekran görüntüleri
+public/film/            açılış filminin kareleri
 ```
 
 - Tanıtım sayfası statik üretilir. Açılıştaki sahne (`src/components/Donusum.tsx`) scroll ile ileri-geri oynayan bir kare dizisidir (`npm run kareler -- klip.mp4` ile üretilir); kimse dokunmazsa üç saniye sonra film kendi kendine sonuna kadar akar, ilk dokunuşta denetim kullanıcıya geçer ve sahnedeki düğmeyle akış durdurulabilir. Az hareket tercih edenlerde film yalnızca scroll ile ilerler.
-- Panel tek sayfadır; sekmeler adresle açılır (`/panel#moloz`, `#toprak`, `#kompost`).
+- Panel tek sayfadır; sekmeler adresle açılır (`/panel#moloz`, `#toprak`, `#kompost`, `#dongu`).
 - Veritabanı ve giriş sistemi yoktur; toprak kayıtları oturum içinde tutulur.
 
 **Teknolojiler:** Next.js (App Router) · TypeScript · Tailwind CSS · zod · OpenAI uyumlu model API'si (DeepSeek) · lucide-react · Vercel
@@ -95,7 +99,7 @@ src/
 - API anahtarı yalnızca sunucuda okunur; istemci paketinde, `NEXT_PUBLIC_` değişkeninde veya logda yoktur.
 - Yapay zeka çağrısı yalnızca `src/app/api/ai/*` route'larından yapılır.
 - Her route gövdeyi `zod` ile doğrular; IP başına dakikada 10 istek sınırı vardır.
-- Görsel yükleme: yalnızca JPEG / PNG / WebP, en fazla 5 MB, diske yazılmaz.
+- Görsel yükleme: yalnızca JPEG / PNG / WebP, en fazla 4 MB, diske yazılmaz.
 - Yanıtlarda sağlayıcı hatası, anahtar veya stack trace yoktur; kullanıcı sade bir "Tekrar dene" durumu görür.
 - Kullanıcı girdisi modele veri olarak verilir; talimat olarak işlenmez.
 

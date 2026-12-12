@@ -7,6 +7,7 @@ import {
   KOMPOST_VARSAYIMLARI,
   kompostIstekSchema,
   kompostSonucSchema,
+  type KompostGirdi,
   type KompostOnerisi,
   type KompostSonuc,
 } from '@/lib/schemas';
@@ -37,34 +38,41 @@ export async function POST(istek: Request) {
 
   const girdi = govde.data;
   const ornek = 'ornek' in girdi;
-  const veri = ornek ? KOMPOST_ORNEGI : girdi;
+  const veri: KompostGirdi = ornek ? { ...KOMPOST_ORNEGI, dozTonDonum: girdi.dozTonDonum } : girdi;
   if (veri.atikTurleri.some((tur) => !KOMPOST_PLAN_TURLERI.some((uygun) => uygun === tur))) {
     return hata(422, 'Bu planlayıcı yalnızca ayrı toplanmış sebze-meyve artığı ve çay-kahve posası için plan çıkarır.');
   }
 
   const { donusumOrani, dozKgDonum } = KOMPOST_VARSAYIMLARI;
+  // Toprağın önerdiği doz varsa alan onunla, yoksa 2–4 ton/dönüm varsayımıyla hesaplanır.
+  const [dozEn, dozCok] = veri.dozTonDonum
+    ? [veri.dozTonDonum, veri.dozTonDonum]
+    : [dozKgDonum[0] / 1000, dozKgDonum[1] / 1000];
   const toplamaGunu = veri.toplamaGunu ?? KOMPOST_VARSAYIMLARI.toplamaGunu;
   const aylikAtikKg = veri.gunlukKg * toplamaGunu;
   const enAzKg = aylikAtikKg * donusumOrani[0] / 100;
   const enCokKg = aylikAtikKg * donusumOrani[1] / 100;
   const ortaKg = (enAzKg + enCokKg) / 2;
 
+  let oneri: KompostOnerisi;
+  let kaynak: KompostSonuc['kaynak'] = 'yz';
   try {
-    const oneri = ornek ? ORNEK_ONERI : await generateStructured({
-      ...kompostPrompt(veri),
-      schema: kompostSonucSchema,
-    });
-    const sonuc: KompostSonuc = {
-      ...oneri,
-      kaynak: ornek ? 'ornek' : 'yz',
-      girdi: { ...veri, toplamaGunu },
-      aylikKompostKg: ortaKg,
-      alanM2: ortaKg * 1000 / ((dozKgDonum[0] + dozKgDonum[1]) / 2),
-      aylikKompostAraligiKg: [enAzKg, enCokKg],
-      alanAraligiM2: [enAzKg * 1000 / dozKgDonum[1], enCokKg * 1000 / dozKgDonum[0]],
-    };
-    return Response.json(sonuc);
+    oneri = await generateStructured({ ...kompostPrompt(veri), schema: kompostSonucSchema });
   } catch (e) {
-    return aiHatasi(e);
+    // Sabit yanıt yalnızca örnek istekte ve model hata verirse döner; 'kayitli' diye işaretlenir.
+    if (!ornek) return aiHatasi(e);
+    console.error('[ai] kompost örneği: model yanıt vermedi, kayıtlı öneri döndü');
+    oneri = ORNEK_ONERI;
+    kaynak = 'kayitli';
   }
+  const sonuc: KompostSonuc = {
+    ...oneri,
+    kaynak,
+    girdi: { ...veri, toplamaGunu },
+    aylikKompostKg: ortaKg,
+    alanDonumAylik: ortaKg / 1000 / ((dozEn + dozCok) / 2),
+    aylikKompostAraligiKg: [enAzKg, enCokKg],
+    alanAraligiDonumAylik: [enAzKg / 1000 / dozCok, enCokKg / 1000 / dozEn],
+  };
+  return Response.json(sonuc);
 }
