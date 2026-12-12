@@ -78,6 +78,43 @@ Akış: `fotoğraf/metin → /api/analyze (YZ) → Atık Pasaportu → insan ona
 - **Next.js 16:** Bu sürüm bildiğin Next.js'ten farklı olabilir. Bir API'yi kullanmadan önce `node_modules/next/dist/docs/` altındaki belgeye bak.
 - **İstemci ve sunucu:** API anahtarları yalnızca sunucuda (`route.ts`, `src/lib/**`) okunur. `"use client"` dosyasında `process.env` kullanma.
 
+## Tasarım dili: tek tema (HSD Türkiye yöntemi)
+
+Dört kişi aynı uygulamayı yazıyor; ekranlar tek elden çıkmış gibi görünmeli. Temanın sahibi **Bilgehan**.
+
+### Kırmızı çizgiler
+
+- **Tema dışı renk yasak.** Yalnızca `src/app/globals.css` içindeki adlı renkler kullanılır. `text-[#123456]`, `style={{ color: ... }}`, `bg-red-500` gibi Tailwind'in kendi renkleri kullanılmaz. Gri tonları için de `zemin`, `yuzey`, `metin`, `metin-soluk`, `cizgi` kullanılır.
+- **Cam efekti, bulanık arka plan (`backdrop-blur`), çok katmanlı degrade, parlama (glow) yasak.**
+- **Tema dosyasına dokunmak yasak.** `globals.css` ve `layout.tsx` yalnızca Bilgehan'ındır. Yeni renk gerekiyorsa Bilgehan'a yaz.
+- **Görev dışı sayfaya ve ortak bileşene dokunmak yasak.** Yalnızca `GOREVLER.md` içinde sana yazılan dosyalarda çalış.
+- **İkon yalnızca `lucide-react`.** Emoji ikon olarak kullanılmaz.
+
+### Renkler (adı sabit, değeri Bilgehan'da)
+
+| Sınıf | Ne için |
+|---|---|
+| `bg-zemin`, `bg-yuzey` | Sayfa arka planı, kart ve panel |
+| `text-metin`, `text-metin-soluk` | Ana metin, ikincil metin |
+| `border-cizgi` | Tüm kenarlıklar |
+| `bg-ana`, `hover:bg-ana-koyu`, `text-ana` | Ana düğme, bağlantı, seçili durum |
+| `tehlike` | **Yalnızca** asbest ve diğer tehlike uyarıları |
+| `uyari` | İnceleme bekliyor, örnek/sentetik veri etiketi |
+| `basari` | Onaylı, planlandı |
+| `moloz`, `ithal`, `gida` | Modül rozeti, kart şeridi, harita çizgisi |
+
+### Bileşen dili
+
+- Kart: `bg-yuzey border border-cizgi rounded-xl shadow-sm p-4`
+- Ana düğme: `bg-ana hover:bg-ana-koyu text-white rounded-lg px-4 py-2 font-medium`
+- İkincil düğme: `border border-cizgi bg-yuzey hover:bg-zemin rounded-lg px-4 py-2`
+- Tehlike kutusu: `bg-tehlike text-white rounded-xl p-4` ve `lucide-react` içinden `TriangleAlert` ikonu
+- Rozet: `rounded-full px-2 py-0.5 text-xs font-medium`
+- Gölge en fazla `shadow-md`. Köşe `rounded-lg` veya `rounded-xl`.
+- Yazı tipi sistem sans-serif. Başlık `font-bold`, hiyerarşi boyutla kurulur: `text-3xl`, `text-xl`, `text-base`.
+- **Mobil önce:** Her ekran telefonda düzgün olmalı (`grid-cols-1 md:grid-cols-2`). Yıkım Fişi sahada telefonla okunacak.
+- Hook veya tarayıcı API'si kullanan bileşenin en üstüne `"use client"` yaz; kullanmayan sunucu bileşeni kalsın.
+
 ## Gizli bilgiler
 
 - Ortak `.env.local` dosyası ekip içinde WhatsApp'tan paylaşılır. Repoda yalnızca `.env.example` olur.
@@ -86,7 +123,7 @@ Akış: `fotoğraf/metin → /api/analyze (YZ) → Atık Pasaportu → insan ona
 
 ## Çalışma akışı
 
-1. Oturumun başında kullanıcıya adını sor (Kaptan, Mert, Barış, Bilgehan). `GOREVLER.md` içinden onun görevlerini oku ve sıradaki görevle başla.
+1. Oturumun başında kullanıcıya adını sor (Kaptan, Mert, Barış, Bilgehan). `GOREVLER.md` içinden onun görevlerini oku. Sonra yalnızca şunu yaz: "Anlaşıldı. Atıktan Kaynağa projesinde [AD] olarak [SIRADAKİ GÖREV] görevine, ortak tema ve kırmızı çizgilere uyarak başlıyorum." Ardından yalnızca o görevin dosyalarında çalış.
 2. Kendi dalında çalış: `git checkout main && git pull && git checkout -b <ad>/<kisa-is>` (örnek: `mert/gorsel-model`).
 3. PR göndermeden önce üçü de geçmeli:
    ```bash

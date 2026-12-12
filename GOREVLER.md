@@ -53,6 +53,7 @@ Dosyalar: `src/lib/ai/uzmanlar/ithal.ts`, `src/lib/ai/uzmanlar/gida.ts`, `src/da
 
 Dosyalar: `src/app/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`, `src/app/moloz|ithal|gida/*`, `src/app/kaynaklar/*`, `src/components/*` (`Harita.tsx` hariç), `sunum/*`
 
+- [ ] **Tema (ilk iş, herkes buna bağlı):** `globals.css` içindeki renk adları sabit ve `CLAUDE.md` içinde listeli; başlangıç değerleri hazır. Renk değerlerini netleştir (ana renk, modül renkleri), `layout.tsx` üst menüyü tema sınıflarıyla ve `lucide-react` ikonlarıyla düzenle, mevcut ekranlardaki `zinc`, `red`, `emerald` gibi tema dışı renkleri tema adlarına çevir. Kural HSD Türkiye'deki gibi: kimse tema dışı renk, `backdrop-blur`, degrade, glow kullanmaz; yeni renk gereken sana yazar, sen eklersin. PR'larda tema dışı renk görürsen kaptana bildir.
 - [ ] **Yıkım Fişi ekranı:** `src/components/YikimFisi.tsx`, moloz sayfasında plan sonrası gösterilir. Sırayla: kırmızı asbest uyarısı, ayrıştırma talimatı, kamyon kamyon tesis listesi (tesis adı, km, ton), TL ve CO₂. Telefonda okunur, "Yazdır" düğmesiyle tek sayfa çıkar.
 - [ ] **Modül ekranı:** `ModulEkrani.tsx`. Malzeme dağılımı çubuk grafik, plan tablosunda tesis adı (id değil), "örnek veri" etiketleri görünür.
 - [ ] **Ana sayfa:** Sorun cümlesi (README'deki), moloz büyük kart, ithal ve gıda küçük kart, etki sayacı (`/api/kayit/ozet`). Mobilde düzgün görünsün.
