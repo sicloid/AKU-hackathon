@@ -22,6 +22,30 @@ const HAT_ADI: Record<MolozSonuc['malzemeler'][number]['hat'], string> = {
 };
 const SEVIYE_ADI = { dusuk: 'Düşük', orta: 'Orta', yuksek: 'Yüksek' };
 const ORNEK_GORSEL = '/panel/ornek-moloz.jpg';
+const GIRIS_SINIRI = 25 * 1024 * 1024;
+const EN_UZUN_KENAR = 1600;
+
+// Telefon fotoğraflarını sunucu sınırına sığdırmak için tarayıcıda küçültüp JPEG'e çevirir.
+async function kucult(dosya: File): Promise<File> {
+  const bitmap = await createImageBitmap(dosya);
+  try {
+    const olcek = Math.min(1, EN_UZUN_KENAR / Math.max(bitmap.width, bitmap.height));
+    if (olcek === 1 && dosya.size <= GORSEL_SINIRI) return dosya;
+    const tuval = document.createElement('canvas');
+    tuval.width = Math.round(bitmap.width * olcek);
+    tuval.height = Math.round(bitmap.height * olcek);
+    const baglam = tuval.getContext('2d');
+    if (!baglam) throw new Error('canvas yok');
+    baglam.fillStyle = 'white'; // şeffaf PNG JPEG'de siyaha dönmesin
+    baglam.fillRect(0, 0, tuval.width, tuval.height);
+    baglam.drawImage(bitmap, 0, 0, tuval.width, tuval.height);
+    const blob = await new Promise<Blob | null>((coz) => tuval.toBlob(coz, 'image/jpeg', 0.85));
+    if (!blob) throw new Error('kodlanamadı');
+    return new File([blob], `${dosya.name.replace(/\.[^.]+$/, '')}.jpg`, { type: 'image/jpeg' });
+  } finally {
+    bitmap.close();
+  }
+}
 
 export default function MolozSekmesi() {
   const { durum, calistir, tekrar } = useAI<MolozSonuc>('/api/ai/moloz');
@@ -41,17 +65,26 @@ export default function MolozSekmesi() {
     setOnizleme(URL.createObjectURL(yeni));
   };
 
-  const sec = (yeni: File | undefined) => {
+  const sec = async (yeni: File | undefined) => {
     if (!yeni) return;
     if (!(GORSEL_TURLERI as readonly string[]).includes(yeni.type)) {
       setUyari('Sadece JPEG, PNG veya WebP yükleyebilirsin.');
       return;
     }
-    if (yeni.size > GORSEL_SINIRI) {
-      setUyari('Görsel en fazla 5 MB olabilir.');
+    if (yeni.size > GIRIS_SINIRI) {
+      setUyari('Görsel en fazla 25 MB olabilir.');
       return;
     }
-    dosyaAyarla(yeni);
+    try {
+      const kucuk = await kucult(yeni);
+      if (kucuk.size > GORSEL_SINIRI) {
+        setUyari('Görsel küçültüldükten sonra bile 5 MB üstünde kaldı; daha küçük bir fotoğraf dene.');
+        return;
+      }
+      dosyaAyarla(kucuk);
+    } catch {
+      setUyari('Görsel açılamadı; dosya bozuk ya da desteklenmeyen bir biçimde olabilir.');
+    }
   };
 
   const gonder = (gorsel: File) => {
@@ -100,12 +133,12 @@ export default function MolozSekmesi() {
                 <span className="text-sm font-medium">Fotoğraf seç</span>
               </>
             )}
-            <span className="text-xs text-aku-ink/60">JPEG, PNG veya WebP · en fazla 5 MB</span>
+            <span className="text-xs text-aku-ink/60">JPEG, PNG veya WebP · en fazla 25 MB</span>
             <input
               type="file"
               accept={GORSEL_TURLERI.join(',')}
               className="sr-only"
-              onChange={(e) => sec(e.target.files?.[0])}
+              onChange={(e) => void sec(e.target.files?.[0])}
             />
           </label>
           {uyari && (

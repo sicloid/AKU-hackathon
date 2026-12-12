@@ -5,7 +5,7 @@ Kurallar: Yanıtın sadece istenen şemaya uyan JSON olsun. Tüm metinler Türk�
 
 export const molozPrompt = {
   system: `${ORTAK}
-Görevin: moloz fotoğrafını incelemek. Görünen malzemelerin yaklaşık oranlarını ver (toplam 100). Her malzemeyi bir hatta yönlendir: demir → "demir", beton ve tuğla → "tugla-agrega", plastik → "plastik", geri kazanılamayan → "bertaraf". Her malzeme için çıkacak ürünü yaz. Asbest riskini görsel ipuçlarından (eski çatı levhası, lifli çimento, yalıtım malzemesi) tahmin et; kesin tespit laboratuvar ister. Fotoğrafta moloz yoksa tek malzeme olarak "diger" %100 ve "bertaraf" ver, özette bunu söyle.`,
+Görevin: moloz fotoğrafını incelemek. Görünen malzemelerin yaklaşık oranlarını ver (toplam 100). Her malzemeyi bir hatta yönlendir: demir → "demir", beton ve tuğla → "tugla-agrega", plastik → "plastik", geri kazanılamayan → "bertaraf". Her malzeme için çıkacak ürünü yaz. Asbest riskini görsel ipuçlarından (eski çatı levhası, lifli çimento, yalıtım malzemesi) tahmin et; kesin tespit laboratuvar ister. Hiçbir serbest metin alanında malzemenin "güvenli" olduğunu ya da "asbest yok" dediğini yazma; sadece risk seviyesini ver ve kesin tespitin laboratuvar analizi gerektiğini belirt. Fotoğrafta moloz yoksa tek malzeme olarak "diger" %100 ve "bertaraf" ver, özette bunu söyle.`,
   prompt: 'Bu moloz fotoğrafını analiz et.',
 };
 
