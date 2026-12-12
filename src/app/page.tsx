@@ -14,16 +14,21 @@ const HATLAR: {
   ad: string;
   kaynak: string;
   renk: string;
-  gorsel: string;
-  gorselMetni: string;
+  /** Hattın başı ve sonu: kaynak ve ortaya çıkan şey */
+  gorseller: { src: string; alt: string }[];
   duraklar: Durak[];
 }[] = [
   {
     ad: 'Moloz hattı',
     kaynak: 'Araziyi kaplayan enkazdan başlar',
     renk: 'border-aku-rubble',
-    gorsel: '/gorsel/moloz.webp',
-    gorselMetni: 'Beton parçaları ve tuğlalarla kaplı bir tarla',
+    gorseller: [
+      { src: '/gorsel/moloz.webp', alt: 'Beton parçaları ve tuğlalarla kaplı bir tarla' },
+      {
+        src: '/gorsel/urunler.webp',
+        alt: 'Tarla kenarında istiflenmiş inşaat demiri, tuğla paleti ve plastik borular',
+      },
+    ],
     duraklar: [
       { baslik: 'Enkaz kaldırılır', metin: 'Moloz araziden alınır, tesise taşınır.' },
       {
@@ -42,8 +47,10 @@ const HATLAR: {
     ad: 'Toprak hattı',
     kaynak: 'Yemekhanede çöpe giden yemekten başlar',
     renk: 'border-aku-soil',
-    gorsel: '/gorsel/kompost.webp',
-    gorselMetni: 'Kuru toprağın üzerine serilen koyu renkli kompost',
+    gorseller: [
+      { src: '/gorsel/kompost.webp', alt: 'Kuru toprağın üzerine serilen koyu renkli kompost' },
+      { src: '/gorsel/fide.webp', alt: 'Koyu toprakta sıra sıra büyüyen domates fideleri' },
+    ],
     duraklar: [
       { baslik: 'Yemek atığı toplanır', metin: 'Üniversite yemekhaneleri ve yurtlardan, her gün.' },
       {
@@ -173,14 +180,22 @@ export default function AnaSayfa() {
                   </h3>
                   <p className="text-aku-ink/60">{hat.kaynak}</p>
                 </div>
-                <div className="relative aspect-video overflow-hidden rounded-2xl md:aspect-[3/1]">
-                  <Image
-                    src={hat.gorsel}
-                    alt={hat.gorselMetni}
-                    fill
-                    unoptimized
-                    className="object-cover"
-                  />
+                <div className="grid gap-3 md:grid-cols-2">
+                  {hat.gorseller.map((g) => (
+                    <div
+                      key={g.src}
+                      className="relative aspect-video overflow-hidden rounded-2xl md:aspect-[2/1]"
+                    >
+                      <Image
+                        src={g.src}
+                        alt={g.alt}
+                        fill
+                        unoptimized
+                        loading="eager"
+                        className="object-cover"
+                      />
+                    </div>
+                  ))}
                 </div>
                 <ol className="grid gap-y-8 md:grid-cols-4">
                   {hat.duraklar.map((durak, i) => (
