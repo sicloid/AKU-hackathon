@@ -69,26 +69,56 @@ export const ATIK_TURLERI = [
   'cay-kahve',
 ] as const;
 
+export const KOMPOST_PLAN_TURLERI = ['sebze-meyve', 'cay-kahve'] as const;
+
+export const KOMPOST_VARSAYIMLARI = {
+  toplamaGunu: 22,
+  donusumOrani: [30, 40],
+  dozKgDonum: [2000, 4000],
+} as const;
+
 export const kompostGirdiSchema = z.object({
   gunlukKg: z.number().min(1).max(100000),
   atikTurleri: z.array(z.enum(ATIK_TURLERI)).min(1).max(ATIK_TURLERI.length),
+  toplamaGunu: z.number().int().min(1).max(31).optional(),
 });
 export type KompostGirdi = z.infer<typeof kompostGirdiSchema>;
 
+export const KOMPOST_ORNEGI = {
+  gunlukKg: 100,
+  atikTurleri: [...KOMPOST_PLAN_TURLERI],
+  toplamaGunu: KOMPOST_VARSAYIMLARI.toplamaGunu,
+} satisfies KompostGirdi;
+
+export const kompostIstekSchema = z.union([
+  z.strictObject({ ornek: z.literal(true) }),
+  kompostGirdiSchema,
+]);
+
 export const kompostSonucSchema = z.object({
-  aylikKompostKg: z.number().min(0),
-  sureGun: z.number().min(0).describe('Olgun kompost için gereken gün'),
+  sureGun: z.number().int().positive().describe('Yönteme bağlı tahmini olgunlaşma süresi, gün'),
   karisim: z
     .array(
       z.object({
         bilesen: z.string().describe('En fazla 4 kelime'),
-        oran: z.number().min(0).max(100).describe('Yüzde; toplam 100'),
+        oran: z.number().int().min(1).max(100).describe('Ağırlıkça yüzde, toplam 100'),
       }),
     )
     .min(2)
     .max(5),
-  alanM2: z.number().min(0).describe('Aylık kompostun iyileştirebileceği alan, m²'),
-  verimlilikSkoru: z.number().min(0).max(100),
+  verimlilikSkoru: z.number().int().min(0).max(100).describe('Modelin karışım değerlendirmesi, ölçüm değil'),
   oneriler: z.array(z.string().describe('Tek kısa cümle')).min(1).max(3),
+}).refine((sonuc) => sonuc.karisim.reduce((toplam, kalem) => toplam + kalem.oran, 0) === 100, {
+  message: 'Karışım oranları toplamı 100 olmalı.',
+  path: ['karisim'],
 });
-export type KompostSonuc = z.infer<typeof kompostSonucSchema>;
+export type KompostOnerisi = z.infer<typeof kompostSonucSchema>;
+
+export type KompostSonuc = KompostOnerisi & {
+  kaynak: 'ornek' | 'yz';
+  girdi: KompostGirdi & { toplamaGunu: number };
+  aylikKompostKg: number;
+  alanM2: number;
+  aylikKompostAraligiKg: [number, number];
+  alanAraligiM2: [number, number];
+};
