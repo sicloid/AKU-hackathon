@@ -1,6 +1,6 @@
 # Sahne 09 · Toprak iyileşiyor
 
-Sahip: Barış · Geçiş: `zincir` · Stil kaynağı: [`STIL.md`](../../../public/film/_stil/STIL.md)
+Klip: Şükrü · Geçiş: `zincir` · Stil kaynağı: [`STIL.md`](../../../public/film/_stil/STIL.md)
 
 **Kaynak: Blender** (`blender/09/sahne.blend`, ortak modeller `blender/_ortak/ortak.blend` dosyasından link/append). Render: Eevee, 1600×900, 24 fps, ~120 kare → `blender/09/render/`.
 

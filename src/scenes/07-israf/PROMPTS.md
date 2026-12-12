@@ -1,6 +1,6 @@
 # Sahne 07 · Tabağın üçte biri çöpe
 
-Sahip: Mert · Geçiş: `zincir` · Stil kaynağı: [`STIL.md`](../../../public/film/_stil/STIL.md)
+Klip: Şükrü · Geçiş: `zincir` · Stil kaynağı: [`STIL.md`](../../../public/film/_stil/STIL.md)
 
 **Kaynak: ChatGPT anahtar karesi + Gemini (Veo) klibi.** Gemini kotası sınırlı: promptu netleştirmeden klip üretme.
 

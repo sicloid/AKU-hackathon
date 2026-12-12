@@ -1,6 +1,6 @@
 # Sahne 01 · Atıktan Kaynağa
 
-Sahip: Bilgehan · Geçiş: `kesme` · Stil kaynağı: [`STIL.md`](../../../public/film/_stil/STIL.md)
+Klip: Şükrü · Geçiş: `kesme` · Stil kaynağı: [`STIL.md`](../../../public/film/_stil/STIL.md)
 
 **Kaynak: Blender** (`blender/01/sahne.blend`, ortak modeller `blender/_ortak/ortak.blend` dosyasından link/append). Render: Eevee, 1600×900, 24 fps, ~120 kare → `blender/01/render/`.
 

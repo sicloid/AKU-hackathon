@@ -28,12 +28,16 @@ Next.js (App Router) + TypeScript + Tailwind. Vercel'de deploy. Veritabanı ve g
 | **Ortak çekirdek** | `src/app/layout.tsx`, `src/app/globals.css`, `src/components/film/*`, `src/components/ui/*`, `src/lib/*`, `scripts/*`, `package.json`, `.claude/*` | Sadece ekip lideri değiştirir |
 
 ### Görev dağılımı
-| Kişi | Branch | Sadece bu klasörler |
-|---|---|---|
-| **Şükrü** (ekip lideri, merge ve son kontrol) | `main` + `feature/sukru-*` | Ortak çekirdek, film motoru, `src/app/api/ai/*`, `src/app/panel/*`, README, deploy |
-| **Bilgehan** | `feature/bilgehan-moloz` | `src/scenes/01`…`04`, `public/film/01`…`04`, `blender/01`…`04` |
-| **Mert** | `feature/mert-yemek` | `src/scenes/05`…`08`, `public/film/05`…`08`, `blender/08` |
-| **Barış** | `feature/baris-toprak` | `src/scenes/09`…`12`, `public/film/09`…`12`, `blender/09`, `blender/11` |
+Görsel üretimi tek elde toplandı: tüm klipleri ve kareleri **Şükrü** üretir (stil tek kişiden çıkınca tutarlı kalır). Diğerleri kod tarafında çalışır.
+
+| Kişi | Branch | Sadece bu klasörler | İş |
+|---|---|---|---|
+| **Şükrü** (ekip lideri, merge ve son kontrol) | `main` + `feature/sukru-*` | `blender/*`, `public/film/*`, sahnelerin `PROMPTS.md` dosyaları, ortak çekirdek (`layout.tsx`, `globals.css`, `package.json`, `.claude/*`), deploy | **12 sahnenin tüm görsel üretimi:** `ortak.blend`, `referans.png`, Blender render'ları, ChatGPT anahtar kareleri, Gemini klipleri, `film:kareler`. Merge, Vercel. |
+| **Mert** (ağır kod işleri) | `feature/mert-*` | `src/app/panel/*`, `src/app/api/ai/*`, `src/lib/*`, `src/components/*`, `scripts/*`, `README.md`, `public/panel/*` | AI panelini gerçek anahtarla uçtan uca çalıştırmak ve cilalamak, promptlar ve şemalar, film motoru hataları, README, teslim videosu (`film:kayit`). |
+| **Bilgehan** (hafif) | `feature/bilgehan-katman` | `src/scenes/01`…`06` içinde `Overlay.tsx` ve `scene.ts` | Sahne 01–06 katmanları: metin, sayaç, kart; klip gelince zamanlamayı ona göre ayarlamak; `film:kontrol` ile masaüstü ve mobil kontrol. |
+| **Barış** (hafif) | `feature/baris-katman` | `src/scenes/07`…`12` içinde `Overlay.tsx` ve `scene.ts` | Sahne 07–12 katmanları: metin, sayaç, dron HUD'u, kapanış; klip gelince zamanlama; `film:kontrol` ile kontrol. |
+
+Katman sahibi klibi beklemez: yer tutucuyla çalışır, Şükrü kareleri `main`'e koyunca çekip zamanlamayı ayarlar. Klipte bir şey katmanla çakışıyorsa (örneğin kart, kamyonun üstüne düşüyor) klibi değil katmanı değiştir; klibin değişmesi gerekiyorsa Şükrü'ye yaz.
 
 **[!!! DİKKAT !!!] - SENİN MEVCUT GÖREV ALANIN:**
 *(Seninle çalışan kişi kim olduğunu söyleyecek. SADECE onun satırındaki klasörlerde çalışacaksın. Tablonun güncel hali repodaki bu dosyadır.)*
@@ -77,7 +81,7 @@ Film gri molozdan yeşil tarlaya gider; arayüz rengi de onu izler.
 
 Site tek bir sürekli film gibi akar. Her sahne bir **AI video klibidir**; klip WebP karelerine ayrılır ve kullanıcı scroll ettikçe kareler `canvas` üzerinde ileri-geri oynar. Metinler, sayaçlar ve dron göstergeleri filmin **üstünde kodla** çizilir.
 
-### Bir sahnenin üretim hattı (sahne sahibi yapar)
+### Bir sahnenin üretim hattı (1–3 ve 5: Şükrü; 4: katman sahibi)
 1. **Anahtar kare:** Sahnenin ilk karesini stil kilidine uygun üret. Sahne bir zincirin devamıysa ilk kare üretilmez; **önceki klibin son karesi** kullanılır (`public/film/NN/son-kare.png`).
 2. **Klip:** Gemini sahnesinde anahtar kareden image-to-video ile 5–8 saniyelik klip üret (prompt: ortak stil cümlesi + sahne tablosundaki hareket + kamera yönü). Blender sahnesinde Blender MCP ile sahneyi kur, viewport ekran görüntüsüyle kontrol et, animasyonu render al.
 3. **Kareler:** `npm run film:kareler -- NN <klip.mp4 | render klasörü>` komutunu çalıştır. Betik masaüstü ve mobil WebP kare setlerini, `manifest.json` ve `son-kare.png` dosyasını `public/film/NN/` altına yazar. Ham `.mp4` repoya girmez.
@@ -116,23 +120,23 @@ export default function Overlay() {
 - Katmanda sadece `transform` ve `opacity` animasyonu.
 - **Klip yoksa beklemek yok:** Kareler henüz üretilmediyse motor o sahnede sahne adını yazan düz bir yer tutucu gösterir. Katmanı ve zamanlamayı onunla bitir.
 - **Kare bütçesi:** sahne başına 100–150 kare; masaüstü 1600 px genişlik, mobil 800 px; kare başına hedef ≤ 60 KB.
-- **Zincir kuralı:** `gecis: 'zincir'` olan sahnede ilk kare, önceki sahnenin `son-kare.png` dosyasıyla birebir aynıdır. Önceki sahnenin sahibi klibini yeniden üretirse sonraki sahibine haber verir.
+- **Zincir kuralı:** `gecis: 'zincir'` olan sahnede ilk kare, önceki sahnenin `son-kare.png` dosyasıyla birebir aynıdır. Bir klip yeniden üretilirse Şükrü sonraki sahnenin klibini de buna göre yeniler ve katman sahibine haber verir.
 
 ### Sahne tablosu
-| # | Klasör | Klipte ne olur | Geçiş | Katmanda ne var | Sahip |
+| # | Klasör | Klipte ne olur | Geçiş | Katmanda ne var | Klip · Katman |
 |---|---|---|---|---|---|
-| 01 | `01-kepce` | Moloz kaplı tarım arazisi. Kepçe yığından moloz alır. | açılış | Proje adı, tek cümle sorun | Bilgehan |
-| 02 | `02-yukleme` | Kepçe molozu kamyonun kasasına boşaltır. | zincir | Moloz miktarı sayacı | Bilgehan |
-| 03 | `03-yol` | Kamyon yolda ilerler, kamera yandan takip eder. | zincir | "Moloz araziden ayrılıyor" | Bilgehan |
-| 04 | `04-uretim-bandi` | Kamyonun gittiği yönde tesis. Yan yana üç üretim bandı: **solda inşaat demiri, ortada tuğla, sağda plastik boru** bantlarda ilerler. | zincir | Üç bant etiketi + "Yapay zeka ayrıştırdı" rozeti | Bilgehan |
-| 05 | `05-laboratuvar` | Bilim insanı mikroskopta toprak numunesine bakar; kamera mikroskoba yaklaşır. | kesme | Asbest ölçüm kartı (animasyonlu değerler) | Mert |
-| 06 | `06-yemekhane` | Üniversite yemekhanesi; ellerinde tabldot olan öğrenciler. | kesme | "Her gün binlerce tabak" | Mert |
-| 07 | `07-israf` | Bir öğrenci tabağındaki yemeği çöpe döker. | zincir | Günlük israf sayacı | Mert |
-| 08 | `08-tasima` | Yemek atığı tırlarla taşınır; kamera kuşbakışı, tırlar **ekranın üstünden altına** iner, kompost tesisinden geçer. | zincir | "Atık komposta dönüşüyor" + dönüşüm çubuğu | Mert |
-| 09 | `09-kompost-dokum` | Enkazı temizlenmiş arazi. Kamyon kompostu toprağa döker. | zincir (08 → 09: Mert → Barış) | "Toprak iyileşiyor" | Barış |
-| 10 | `10-dikim` | Bir kişi kompostlu toprağa fide diker. | zincir | "İlk fide" | Barış |
-| 11 | `11-dron` | Dron yükselir, araziye üstten bakar. | zincir | Dron HUD: toprak sıcaklığı, sağlık skoru, asbest değeri, nem. Değerler scroll ile iyileşir. | Barış |
-| 12 | `12-domates-tarlasi` | Kamera uzaklaşır; domateslerle dolu tarla. | zincir | Kapanış cümlesi + `/panel`'e giden "Yapay zekayı dene" butonu (`bg-aku-tomato`) | Barış |
+| 01 | `01-kepce` | Moloz kaplı tarım arazisi. Kepçe yığından moloz alır. | açılış | Proje adı, tek cümle sorun | Şükrü · Bilgehan |
+| 02 | `02-yukleme` | Kepçe molozu kamyonun kasasına boşaltır. | zincir | Moloz miktarı sayacı | Şükrü · Bilgehan |
+| 03 | `03-yol` | Kamyon yolda ilerler, kamera yandan takip eder. | zincir | "Moloz araziden ayrılıyor" | Şükrü · Bilgehan |
+| 04 | `04-uretim-bandi` | Kamyonun gittiği yönde tesis. Yan yana üç üretim bandı: **solda inşaat demiri, ortada tuğla, sağda plastik boru** bantlarda ilerler. | zincir | Üç bant etiketi + "Yapay zeka ayrıştırdı" rozeti | Şükrü · Bilgehan |
+| 05 | `05-laboratuvar` | Bilim insanı mikroskopta toprak numunesine bakar; kamera mikroskoba yaklaşır. | kesme | Asbest ölçüm kartı (animasyonlu değerler) | Şükrü · Bilgehan |
+| 06 | `06-yemekhane` | Üniversite yemekhanesi; ellerinde tabldot olan öğrenciler. | kesme | "Her gün binlerce tabak" | Şükrü · Bilgehan |
+| 07 | `07-israf` | Bir öğrenci tabağındaki yemeği çöpe döker. | zincir | Günlük israf sayacı | Şükrü · Barış |
+| 08 | `08-tasima` | Yemek atığı tırlarla taşınır; kamera kuşbakışı, tırlar **ekranın üstünden altına** iner, kompost tesisinden geçer. | zincir | "Atık komposta dönüşüyor" + dönüşüm çubuğu | Şükrü · Barış |
+| 09 | `09-kompost-dokum` | Enkazı temizlenmiş arazi. Kamyon kompostu toprağa döker. | zincir | "Toprak iyileşiyor" | Şükrü · Barış |
+| 10 | `10-dikim` | Bir kişi kompostlu toprağa fide diker. | zincir | "İlk fide" | Şükrü · Barış |
+| 11 | `11-dron` | Dron yükselir, araziye üstten bakar. | zincir | Dron HUD: toprak sıcaklığı, sağlık skoru, asbest değeri, nem. Değerler scroll ile iyileşir. | Şükrü · Barış |
+| 12 | `12-domates-tarlasi` | Kamera uzaklaşır; domateslerle dolu tarla. | zincir | Kapanış cümlesi + `/panel`'e giden "Yapay zekayı dene" butonu (`bg-aku-tomato`) | Şükrü · Barış |
 
 ## 🤖 YAPAY ZEKA ENTEGRASYONU (JÜRİNİN EN ÇOK BAKACAĞI YER)
 

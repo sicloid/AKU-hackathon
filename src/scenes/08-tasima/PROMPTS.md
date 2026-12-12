@@ -1,6 +1,6 @@
 # Sahne 08 · Atık komposta dönüşüyor
 
-Sahip: Mert · Geçiş: `zincir` · Stil kaynağı: [`STIL.md`](../../../public/film/_stil/STIL.md)
+Klip: Şükrü · Geçiş: `zincir` · Stil kaynağı: [`STIL.md`](../../../public/film/_stil/STIL.md)
 
 **Kaynak: Blender** (`blender/08/sahne.blend`, ortak modeller `blender/_ortak/ortak.blend` dosyasından link/append). Render: Eevee, 1600×900, 24 fps, ~120 kare → `blender/08/render/`.
 

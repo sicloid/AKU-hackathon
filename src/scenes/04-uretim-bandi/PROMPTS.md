@@ -1,6 +1,6 @@
 # Sahne 04 · Moloz üç ürüne dönüşüyor
 
-Sahip: Bilgehan · Geçiş: `zincir` · Stil kaynağı: [`STIL.md`](../../../public/film/_stil/STIL.md)
+Klip: Şükrü · Geçiş: `zincir` · Stil kaynağı: [`STIL.md`](../../../public/film/_stil/STIL.md)
 
 **Kaynak: Blender** (`blender/04/sahne.blend`, ortak modeller `blender/_ortak/ortak.blend` dosyasından link/append). Render: Eevee, 1600×900, 24 fps, ~120 kare → `blender/04/render/`.
 

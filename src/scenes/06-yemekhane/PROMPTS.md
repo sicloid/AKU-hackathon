@@ -1,6 +1,6 @@
 # Sahne 06 · Her gün binlerce tabak
 
-Sahip: Mert · Geçiş: `kesme` · Stil kaynağı: [`STIL.md`](../../../public/film/_stil/STIL.md)
+Klip: Şükrü · Geçiş: `kesme` · Stil kaynağı: [`STIL.md`](../../../public/film/_stil/STIL.md)
 
 **Kaynak: ChatGPT anahtar karesi + Gemini (Veo) klibi.** Gemini kotası sınırlı: promptu netleştirmeden klip üretme.
 

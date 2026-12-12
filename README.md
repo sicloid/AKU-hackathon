@@ -141,7 +141,7 @@ npm run dev                  # http://localhost:3000
 
 | | |
 |---|---|
-| **Şükrü** | Ekip lideri: ortak çekirdek, film motoru, yapay zeka paneli |
-| **Bilgehan** | Moloz bölümü: sahne 01–04 |
-| **Mert** | Yemekten komposta bölümü: sahne 05–08 |
-| **Barış** | Toprak bölümü: sahne 09–12 |
+| **Şükrü** | Ekip lideri: filmin tüm görsel üretimi (Blender, ChatGPT, Gemini), merge ve deploy |
+| **Mert** | Yapay zeka paneli ve API, film motoru, README ve teslim videosu |
+| **Bilgehan** | Sahne katmanları 01–06 |
+| **Barış** | Sahne katmanları 07–12 |

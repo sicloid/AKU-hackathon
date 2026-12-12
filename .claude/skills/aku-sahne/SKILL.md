@@ -5,17 +5,17 @@ description: AKU scroll filminde bir sahneyi üretmek, kare setine çevirmek, ka
 
 # AKU sahne üretim hattı
 
-Önce `AKU_SYSTEM_PROMPT.md` dosyasını oku ve kullanıcının kim olduğunu öğren. Sadece onun sahne klasörlerinde çalış: `src/scenes/NN-slug/`, `public/film/NN/`, `blender/NN/`. Film motoruna (`src/components/film/*`), `src/lib/*`, `scripts/*` ve `package.json` dosyasına dokunma; değişiklik gerekiyorsa ne gerektiğini yaz, Şükrü'ye iletilsin.
+Önce `AKU_SYSTEM_PROMPT.md` dosyasını oku ve kullanıcının kim olduğunu öğren. Görev dağılımı oradadır: **klip ve kare üretimi (bölüm 1, 2 ve 5'in prompt kaydı) sadece Şükrü'nün işidir; katman (bölüm 3 ve 4) Bilgehan (01–06) ve Barış'ındır (07–12).** Kullanıcının satırındaki klasörlerin dışına çıkma; başka bir yerde değişiklik gerekiyorsa ne gerektiğini yaz, sahibine iletilsin.
 
-## 1. Klip
+## 1. Klip (Şükrü)
 
 - Stil: `public/film/_stil/STIL.md` içindeki ortak stil cümlesi her promptun başına **aynen** gelir. `referans.png` yoksa anahtar kare üretme, Şükrü'ye sor.
 - Taslak prompt sahnenin `PROMPTS.md` dosyasında hazır. Önce onu kullanıcıyla netleştir.
 - **Blender sahnesi (01, 02, 03, 04, 08, 09, 11):** `blender/_ortak/ortak.blend` içindeki modelleri link/append et, yeniden modelleme. Eevee, 1600×900, 24 fps, ~120 kare → `blender/NN/render/`. Render'dan önce viewport ekran görüntüsüyle kontrol et.
 - **Gemini sahnesi (05, 06, 07, 10, 12):** kota sınırlı. Promptu netleştirmeden klip ürettirme; deneme-yanılma yok.
-- **Zincir sahnesi** (`gecis: 'zincir'`): ilk kare, önceki sahnenin `public/film/<önceki>/son-kare.png` dosyasıyla birebir aynı olmalı. Klibini yeniden üretirsen sonraki sahnenin sahibine haber ver.
+- **Zincir sahnesi** (`gecis: 'zincir'`): ilk kare, önceki sahnenin `public/film/<önceki>/son-kare.png` dosyasıyla birebir aynı olmalı. Bir klibi yeniden üretirsen sonraki zincir klibini de yenile ve katman sahibine haber ver.
 
-## 2. Kareler
+## 2. Kareler (Şükrü)
 
 ```bash
 npm run film:kareler -- NN klip.mp4          # veya: -- NN blender/NN/render
@@ -23,7 +23,7 @@ npm run film:kareler -- NN klip.mp4          # veya: -- NN blender/NN/render
 
 Yazar: `public/film/NN/masaustu/`, `mobil/`, `manifest.json`, `son-kare.png`. Kare başına hedef ≤ 60 KB; betik aşılırsa uyarır (`FILM_KALITE=60` ile tekrar dene). Ham `.mp4` commit edilmez. Dev sunucusunda sayfayı yenile.
 
-## 3. Katman (`Overlay.tsx`)
+## 3. Katman (`Overlay.tsx`) (Bilgehan, Barış)
 
 ```tsx
 'use client';
@@ -66,6 +66,6 @@ Altı görüntüyü de aç: metin okunuyor mu, taşma var mı, kart başlıkla �
 
 ## 5. Kayıt ve PR
 
-- Gerçekte kullandığın son promptu, aracı ve tarihi `PROMPTS.md` altındaki "Üretim kaydı" bölümüne yaz.
+- Şükrü: gerçekte kullandığın son promptu, aracı ve tarihi `PROMPTS.md` altındaki "Üretim kaydı" bölümüne yaz.
 - `npm run lint` ve `npm run build` hatasız geçmeli.
 - Commit: `feat(sahne-NN): …`. PR `main`'e açılır, ekran görüntüsü eklenir; sadece Şükrü merge eder.
