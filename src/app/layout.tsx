@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Big_Shoulders, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -9,6 +9,12 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin", "latin-ext"],
+});
+
+// Başlık yazı tipi: dar, ağır, şantiye tabelası karakterinde.
+const buyukYazi = Big_Shoulders({
+  variable: "--font-big-shoulders",
   subsets: ["latin", "latin-ext"],
 });
 
@@ -37,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="tr"
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${buyukYazi.variable} antialiased`}
     >
       <body className="min-h-svh">{children}</body>
     </html>

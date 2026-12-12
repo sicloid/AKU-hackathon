@@ -11,6 +11,7 @@
   --color-aku-ink: #1c1917;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-big-shoulders), var(--font-geist-sans), sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
@@ -21,4 +22,14 @@ html {
 body {
   font-family: var(--font-sans);
   color: var(--color-aku-ink);
+}
+
+::selection {
+  background: var(--color-aku-tomato);
+  color: var(--color-aku-sand);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-aku-tomato);
+  outline-offset: 3px;
 }

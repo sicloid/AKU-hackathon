@@ -1,39 +1,26 @@
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Donusum } from '@/components/Donusum';
+import { manifestOku } from '@/lib/film-manifest';
 
-const SORUN = [
-  {
-    baslik: 'Moloz tarlayı kapladı.',
-    metin: 'Depremden sonra enkaz, kentin çevresindeki tarım arazilerine döküldü.',
-  },
-  {
-    baslik: 'Asbest toprağa karıştı.',
-    metin: 'Molozun içindeki zararlı maddeler toprağa sızdı; arazi ekilemez hale geldi.',
-  },
-  {
-    baslik: 'Üretim durdu.',
-    metin: 'Moloz kalksa bile zehirlenen toprak kendi kendine iyileşmiyor.',
-  },
-];
-
-interface Adim {
+interface Durak {
   baslik: string;
   metin: string;
   yz?: boolean;
 }
 
-const KOLLAR: { ad: string; kaynak: string; adimlar: Adim[] }[] = [
+const HATLAR: { ad: string; kaynak: string; renk: string; duraklar: Durak[] }[] = [
   {
-    ad: 'Moloz kolu',
-    kaynak: 'Araziyi kaplayan enkaz',
-    adimlar: [
-      { baslik: 'Enkaz kaldırılır', metin: 'Moloz araziden alınır ve tesise taşınır.' },
+    ad: 'Moloz hattı',
+    kaynak: 'Araziyi kaplayan enkazdan başlar',
+    renk: 'border-aku-rubble',
+    duraklar: [
+      { baslik: 'Enkaz kaldırılır', metin: 'Moloz araziden alınır, tesise taşınır.' },
       {
         baslik: 'Yapay zeka ayrıştırır',
         metin: 'Fotoğraftan malzeme oranlarını ve asbest riskini çıkarır.',
         yz: true,
       },
-      { baslik: 'Hatlara yönlenir', metin: 'Demir, tuğla / agrega ve plastik ayrı hatlara gider.' },
+      { baslik: 'Hatlara yönlenir', metin: 'Demir, tuğla ve plastik ayrı hatlara gider.' },
       {
         baslik: 'Belediye ürünü olur',
         metin: 'İnşaat demiri, parke taşı, yol dolgusu, plastik boru.',
@@ -41,9 +28,10 @@ const KOLLAR: { ad: string; kaynak: string; adimlar: Adim[] }[] = [
     ],
   },
   {
-    ad: 'Toprak kolu',
-    kaynak: 'Yemekhanede çöpe giden yemek',
-    adimlar: [
+    ad: 'Toprak hattı',
+    kaynak: 'Yemekhanede çöpe giden yemekten başlar',
+    renk: 'border-aku-soil',
+    duraklar: [
       { baslik: 'Yemek atığı toplanır', metin: 'Üniversite yemekhaneleri ve yurtlardan, her gün.' },
       {
         baslik: 'Yapay zeka reçeteyi yazar',
@@ -64,210 +52,166 @@ const ARACLAR = [
   {
     sekme: 'moloz',
     ad: 'Moloz Analizi',
-    girdi: 'Moloz fotoğrafı',
-    cikti: 'Malzeme oranları, asbest riski, üretim hattı ve çıkacak ürün',
+    metin:
+      'Bir moloz fotoğrafı yükle. Malzeme oranlarını, asbest riskini ve her parçanın hangi hatta gideceğini söyler.',
   },
   {
     sekme: 'toprak',
     ad: 'Toprak Sağlığı',
-    girdi: 'pH, nem, sıcaklık, organik madde, asbest',
-    cikti: '0–100 sağlık skoru, kompost dozu, ekime hazır olma tahmini',
+    metin:
+      'Sahadaki ölçümü gir. Toprağa 100 üzerinden skor verir, kompost dozunu ve ekime ne zaman hazır olacağını hesaplar.',
   },
   {
     sekme: 'kompost',
     ad: 'Kompost Planlayıcı',
-    girdi: 'Günlük atık miktarı ve türleri',
-    cikti: 'Kompost miktarı, karışım önerisi, iyileşecek alan',
-  },
-];
-
-const FARK = [
-  {
-    baslik: 'İki atık, tek döngü',
-    metin: 'Biri sorunu kaldırır, diğeri hasarı onarır. İkisi aynı tarlada buluşur.',
-  },
-  {
-    baslik: 'Çöp çıkmaz',
-    metin: 'Moloz depolama sahasına değil üretim hattına, yemek çöpe değil toprağa gider.',
-  },
-  {
-    baslik: 'Ölçülür',
-    metin: 'Tek başarı ölçütü var: arazi yeniden ekilebilir hale geldi mi?',
+    metin:
+      'Yemekhanenin günlük atığını gir. Ne kadar kompost çıkacağını, karışımı ve kaç metrekare toprağı onaracağını planlar.',
   },
 ];
 
 const EKIP = ['Şükrü', 'Bilgehan', 'Mert', 'Barış'];
 
-function Etiket({ no, children }: { no: string; children: string }) {
+const buyukBaslik =
+  'font-display text-6xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-8xl';
+
+function Asama({ baslik, metin }: { baslik: string; metin: string }) {
   return (
-    <p className="font-mono text-xs tracking-widest uppercase opacity-60">
-      {no} · {children}
-    </p>
+    <div className="flex max-w-5xl flex-col gap-4">
+      <h2 className={buyukBaslik}>{baslik}</h2>
+      <p className="max-w-xl text-lg text-white/85 md:text-2xl">{metin}</p>
+    </div>
   );
 }
 
 export default function AnaSayfa() {
+  const manifest = manifestOku();
+
   return (
     <main>
-      {/* ── Açılış ── */}
-      <section className="flex min-h-svh flex-col bg-aku-ink text-white">
-        <header className="flex items-center justify-between px-6 py-5 md:px-12">
-          <p className="font-mono text-xs tracking-widest uppercase">AKU · Atıktan Kaynağa</p>
-          <Link
-            href="/panel"
-            className="flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline"
-          >
-            Yapay zeka paneli
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
-        </header>
+      <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-6 py-5 text-white md:px-12">
+        <p className="font-display text-2xl font-extrabold tracking-tight uppercase">
+          Atıktan Kaynağa
+        </p>
+        <Link href="/panel" className="font-medium underline underline-offset-4">
+          Yapay zeka paneli
+        </Link>
+      </header>
 
-        <div className="flex flex-1 flex-col justify-end gap-10 px-6 pt-16 pb-12 md:px-12 md:pb-16">
-          <h1 className="max-w-6xl text-4xl leading-none font-semibold tracking-tight text-balance md:text-7xl lg:text-8xl">
-            Bir atık toprağı zehirledi.{' '}
-            <span className="text-aku-rubble">Başka bir atık onu iyileştirecek.</span>
-          </h1>
-          <div className="flex flex-col gap-8 border-t border-white/20 pt-8 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-xl text-lg text-white/80 md:text-xl">
-              Deprem molozunu belediyelerin kullanacağı ürünlere, yemekhane atığını zehirlenen
-              tarım toprağını onaran komposta dönüştürüyoruz. Her adımda kararı yapay zeka
-              destekliyor.
-            </p>
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-              <Link
-                href="/panel"
-                className="flex items-center gap-2 rounded-xl bg-aku-tomato px-6 py-3 font-semibold transition-opacity hover:opacity-90"
-              >
-                Yapay zekayı dene
-                <ArrowRight className="h-5 w-5" />
-              </Link>
-              <a
-                href="#dongu"
-                className="flex items-center gap-2 font-medium underline-offset-4 hover:underline"
-              >
-                Döngüyü gör
-                <ArrowDown className="h-4 w-4" />
-              </a>
+      <Donusum
+        manifest={manifest}
+        asamalar={[
+          <div key="acilis" className="flex max-w-6xl flex-col gap-6">
+            <h1 className={buyukBaslik}>
+              Bir atık toprağı zehirledi. Başka bir atık onu iyileştirecek.
+            </h1>
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <p className="max-w-xl text-lg text-white/85 md:text-xl">
+                Deprem molozunu belediyelerin kullanacağı ürünlere, yemekhane atığını zehirlenen
+                tarım toprağını onaran komposta dönüştürüyoruz.
+              </p>
+              <div className="flex items-center gap-6">
+                <Link
+                  href="/panel"
+                  className="rounded-xl bg-aku-tomato px-6 py-3 font-semibold transition-opacity hover:opacity-90"
+                >
+                  Yapay zekayı dene
+                </Link>
+                <p className="text-white/70">Dönüşümü görmek için kaydır</p>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </div>,
+          <Asama
+            key="moloz"
+            baslik="Moloz kalkar, ürüne dönüşür."
+            metin="Yapay zeka fotoğraftan malzemeyi tanır; demiri, tuğlayı ve plastiği kendi hattına ayırır."
+          />,
+          <Asama
+            key="kompost"
+            baslik="Yemek atığı toprağın ilacı olur."
+            metin="Yemekhanede çöpe giden yemek komposta dönüşür ve zehirlenen toprağa verilir."
+          />,
+          <Asama
+            key="tarla"
+            baslik="Tarla geri döner."
+            metin="Molozun olduğu yerde yeniden domates yetişir."
+          />,
+        ]}
+      />
 
-      {/* ── Sorun ── */}
-      <section className="bg-aku-ink px-6 pb-24 text-white md:px-12 md:pb-32">
-        <div className="flex flex-col gap-10 border-t border-white/20 pt-8">
-          <Etiket no="01">Sorun</Etiket>
-          <ol className="grid gap-10 md:grid-cols-3 md:gap-12">
-            {SORUN.map((s, i) => (
-              <li key={s.baslik} className="flex flex-col gap-3">
-                <span className="font-mono text-sm text-aku-rubble">0{i + 1}</span>
-                <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">{s.baslik}</h2>
-                <p className="text-white/70">{s.metin}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="max-w-4xl text-2xl leading-snug font-medium tracking-tight text-balance md:text-4xl">
-            Aynı günlerde, birkaç kilometre ötede, üniversite yemekhanelerinde yenmeyen yemek
-            çöpe gidiyor. <span className="text-aku-rubble">Toprağın aradığı şey tam olarak bu.</span>
-          </p>
-        </div>
-      </section>
-
-      {/* ── Döngü ── */}
-      <section id="dongu" className="scroll-mt-0 bg-aku-sand px-6 py-24 text-aku-ink md:px-12 md:py-32">
-        <div className="flex flex-col gap-12">
-          <div className="flex flex-col gap-4">
-            <Etiket no="02">Döngü</Etiket>
-            <h2 className="max-w-4xl text-3xl leading-tight font-semibold tracking-tight text-balance md:text-6xl">
-              İki kol aynı tarlada buluşur.
-            </h2>
+      {/* ── Döngü: iki hat, tek tarla ── */}
+      <section className="bg-aku-sand px-6 py-24 text-aku-ink md:px-12 md:py-36">
+        <div className="flex flex-col gap-16">
+          <div className="flex flex-col gap-5">
+            <h2 className={buyukBaslik}>İki hat, tek tarla.</h2>
+            <p className="max-w-2xl text-lg text-aku-ink/75 md:text-xl">
+              Moloz geri dönüşümü de kompost da yeni değil. Yeni olan, birinin açtığı yarayı
+              diğeriyle kapatmak.
+            </p>
           </div>
 
-          <div className="flex flex-col gap-10">
-            {KOLLAR.map((kol) => (
-              <div key={kol.ad} className="flex flex-col gap-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="text-xl font-semibold md:text-2xl">{kol.ad}</h3>
-                  <p className="font-mono text-xs tracking-widest text-aku-soil uppercase">
-                    Kaynak: {kol.kaynak}
-                  </p>
+          <div className="flex flex-col gap-14">
+            {HATLAR.map((hat) => (
+              <div key={hat.ad} className="flex flex-col gap-6">
+                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                  <h3 className="font-display text-3xl font-extrabold tracking-tight uppercase md:text-4xl">
+                    {hat.ad}
+                  </h3>
+                  <p className="text-aku-ink/60">{hat.kaynak}</p>
                 </div>
-                <ol className="grid gap-px overflow-hidden rounded-2xl border border-aku-ink/15 bg-aku-ink/15 md:grid-cols-4">
-                  {kol.adimlar.map((adim, i) => (
-                    <li key={adim.baslik} className="flex flex-col gap-3 bg-aku-sand p-5 md:p-6">
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-sm text-aku-ink/50">0{i + 1}</span>
-                        {adim.yz && (
-                          <span className="rounded-xl bg-aku-green px-2 py-0.5 font-mono text-xs tracking-widest text-white uppercase">
-                            Yapay zeka
-                          </span>
+                <ol className="grid gap-y-8 md:grid-cols-4">
+                  {hat.duraklar.map((durak, i) => (
+                    <li key={durak.baslik} className={`relative border-t-4 pt-6 pr-6 ${hat.renk}`}>
+                      <span
+                        className={`absolute -top-3 left-0 flex h-5 w-5 items-center justify-center rounded-full border-4 ${
+                          durak.yz ? 'border-aku-green bg-aku-green' : `bg-aku-sand ${hat.renk}`
+                        }`}
+                      />
+                      <p className="text-sm text-aku-ink/50">
+                        {i + 1}. durak
+                        {durak.yz && (
+                          <span className="ml-2 font-semibold text-aku-green">yapay zeka</span>
                         )}
-                      </div>
-                      <h4 className="text-lg leading-snug font-semibold">{adim.baslik}</h4>
-                      <p className="text-sm text-aku-ink/70">{adim.metin}</p>
+                      </p>
+                      <h4 className="mt-1 text-xl leading-snug font-semibold">{durak.baslik}</h4>
+                      <p className="mt-2 max-w-xs text-aku-ink/70">{durak.metin}</p>
                     </li>
                   ))}
                 </ol>
               </div>
             ))}
 
-            <div className="flex flex-col items-center gap-4">
-              <ArrowDown className="h-6 w-6 text-aku-ink/40" />
-              <div className="flex w-full flex-col gap-2 rounded-2xl bg-aku-green-dark p-6 text-white md:flex-row md:items-end md:justify-between md:p-10">
-                <p className="text-3xl leading-none font-semibold tracking-tight md:text-5xl">
-                  Yeniden ekilen tarla
-                </p>
-                <p className="max-w-md text-white/80">
-                  Enkazı kalkmış arazi, komposta kavuşmuş toprak. Molozun olduğu yerde yeniden
-                  domates yetişir.
-                </p>
-              </div>
+            <div className="flex flex-col gap-3 rounded-2xl bg-aku-green-dark p-8 text-white md:flex-row md:items-end md:justify-between md:p-12">
+              <p className={buyukBaslik}>Son durak: tarla.</p>
+              <p className="max-w-sm text-lg text-white/80">
+                Enkazı kalkmış arazi ile komposta kavuşmuş toprak burada buluşur.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── Yapay zeka ── */}
-      <section className="bg-white px-6 py-24 text-aku-ink md:px-12 md:py-32">
-        <div className="flex flex-col gap-12">
-          <div className="flex flex-col gap-4">
-            <Etiket no="03">Yapay zeka</Etiket>
-            <h2 className="max-w-4xl text-3xl leading-tight font-semibold tracking-tight text-balance md:text-6xl">
-              Sunum değil, çalışan üç araç.
-            </h2>
-            <p className="max-w-2xl text-lg text-aku-ink/70">
-              Üçü de canlı. Fotoğraf yükle ya da ölçüm gir; yanıtı yapay zeka o anda üretir.
+      {/* ── Yapay zeka araçları ── */}
+      <section className="bg-aku-ink px-6 py-24 text-white md:px-12 md:py-36">
+        <div className="flex flex-col gap-14">
+          <div className="flex flex-col gap-5">
+            <h2 className={buyukBaslik}>Üç araç da şu an çalışıyor.</h2>
+            <p className="max-w-2xl text-lg text-white/75 md:text-xl">
+              Fotoğraf yükle ya da ölçüm gir; yanıtı yapay zeka o anda üretir.
             </p>
           </div>
-
-          <ul className="border-t border-aku-ink/15">
-            {ARACLAR.map((arac, i) => (
-              <li key={arac.sekme} className="border-b border-aku-ink/15">
+          <ul>
+            {ARACLAR.map((arac) => (
+              <li key={arac.sekme} className="border-t border-white/20 last:border-b">
                 <Link
                   href={`/panel#${arac.sekme}`}
-                  className="group grid gap-3 py-6 transition-colors hover:bg-aku-sand md:grid-cols-12 md:items-baseline md:gap-6 md:px-4 md:py-8"
+                  className="group grid gap-3 py-8 transition-colors hover:bg-white/5 md:grid-cols-12 md:items-baseline md:gap-8 md:px-4 md:py-10"
                 >
-                  <span className="font-mono text-sm text-aku-ink/50 md:col-span-1">0{i + 1}</span>
-                  <h3 className="text-2xl font-semibold tracking-tight md:col-span-3 md:text-3xl">
+                  <h3 className="font-display text-4xl font-extrabold tracking-tight uppercase md:col-span-5 md:text-5xl">
                     {arac.ad}
                   </h3>
-                  <p className="text-aku-ink/70 md:col-span-3">
-                    <span className="font-mono text-xs tracking-widest text-aku-soil uppercase">
-                      Girdi
-                    </span>
-                    <br />
-                    {arac.girdi}
-                  </p>
-                  <p className="text-aku-ink/70 md:col-span-4">
-                    <span className="font-mono text-xs tracking-widest text-aku-green uppercase">
-                      Yapay zekanın çıktısı
-                    </span>
-                    <br />
-                    {arac.cikti}
-                  </p>
-                  <span className="flex items-center gap-2 font-medium text-aku-tomato md:col-span-1 md:justify-end">
+                  <p className="text-lg text-white/75 md:col-span-5">{arac.metin}</p>
+                  <span className="font-semibold text-aku-sand underline underline-offset-4 md:col-span-2 md:text-right">
                     Dene
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </Link>
               </li>
@@ -276,47 +220,23 @@ export default function AnaSayfa() {
         </div>
       </section>
 
-      {/* ── Neden farklı ── */}
-      <section className="bg-aku-sand px-6 py-24 text-aku-ink md:px-12 md:py-32">
-        <div className="flex flex-col gap-12">
-          <Etiket no="04">Neden farklı</Etiket>
-          <ul className="grid gap-10 md:grid-cols-3 md:gap-12">
-            {FARK.map((f) => (
-              <li key={f.baslik} className="flex flex-col gap-3 border-t border-aku-ink pt-5">
-                <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{f.baslik}</h3>
-                <p className="text-aku-ink/70">{f.metin}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       {/* ── Kapanış ── */}
-      <section className="flex flex-col gap-16 bg-aku-green-dark px-6 pt-24 pb-10 text-white md:px-12 md:pt-32">
+      <section className="flex flex-col gap-20 bg-aku-green-dark px-6 pt-24 pb-10 text-white md:px-12 md:pt-36">
         <div className="flex flex-col items-start gap-8">
-          <h2 className="text-5xl leading-none font-semibold tracking-tight md:text-8xl">
-            Molozdan domatese.
-          </h2>
-          <p className="max-w-xl text-lg text-white/80 md:text-xl">
+          <h2 className={buyukBaslik}>Molozdan domatese.</h2>
+          <p className="max-w-xl text-lg text-white/80 md:text-2xl">
             Atık yoktur; yanlış yere konmuş kaynak vardır.
           </p>
           <Link
             href="/panel"
-            className="flex items-center gap-2 rounded-xl bg-aku-tomato px-6 py-3 font-semibold transition-opacity hover:opacity-90"
+            className="rounded-xl bg-aku-tomato px-6 py-3 font-semibold transition-opacity hover:opacity-90"
           >
             Yapay zekayı dene
-            <ArrowRight className="h-5 w-5" />
           </Link>
         </div>
-        <footer className="flex flex-col gap-3 border-t border-white/20 pt-6 text-sm text-white/70 md:flex-row md:items-center md:justify-between">
-          <p className="font-mono text-xs tracking-widest uppercase">
-            Takım AKU · Gençlik 2053 Hackathon
-          </p>
-          <ul className="flex flex-wrap gap-x-5 gap-y-1">
-            {EKIP.map((kisi) => (
-              <li key={kisi}>{kisi}</li>
-            ))}
-          </ul>
+        <footer className="flex flex-col gap-2 border-t border-white/20 pt-6 text-white/70 md:flex-row md:items-center md:justify-between">
+          <p>Takım AKU, Gençlik 2053 Hackathon</p>
+          <p>{EKIP.join(', ')}</p>
         </footer>
       </section>
     </main>
