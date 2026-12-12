@@ -169,7 +169,7 @@ export default function AnaSayfa() {
         <Logo tamAd />
         <Link href="/panel" className="shrink-0 font-medium underline underline-offset-4">
           <span className="sm:hidden">Panel</span>
-          <span className="hidden sm:inline">Yapay zeka paneli</span>
+          <span className="hidden sm:inline">Tarla paneli</span>
         </Link>
       </header>
 
@@ -189,7 +189,7 @@ export default function AnaSayfa() {
                 href="/panel"
                 className="self-start rounded-xl bg-aku-tomato px-6 py-3 font-semibold transition-opacity hover:opacity-90 md:self-auto"
               >
-                Yapay zekayı dene
+                Örnek tarlada dene
               </Link>
             </div>
           </div>
@@ -539,7 +539,7 @@ export default function AnaSayfa() {
                   href="/panel"
                   className="rounded-xl bg-aku-tomato px-6 py-3 font-semibold text-white transition-opacity hover:opacity-90"
                 >
-                  Yapay zekayı dene
+                  Örnek tarlada dene
                 </Link>
               </div>
             </div>
@@ -560,7 +560,7 @@ export default function AnaSayfa() {
                 ölçümde söyler.
               </p>
               <Link href="/panel" className={`text-base ${sessizBaglanti}`}>
-                Üç aracı kendin dene
+                Döngüyü kendin çalıştır
               </Link>
             </div>
           </div>

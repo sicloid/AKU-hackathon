@@ -29,18 +29,13 @@ Next.js (App Router) + TypeScript + Tailwind. Vercel'de deploy. Veritabanı ve g
 
 ### Görev dağılımı
 
-Herkes kod yazar. Çakışmamak için her kişinin bir ekranı vardır: o ekranın arayüzü, API route'u, promptu ve şeması onundur.
+Güncel sahiplik ve görevler **`GOREVLER.md`** dosyasının başındadır; çelişki olursa o geçerlidir.
 
-| Kişi | Branch | Sadece bu dosyalar | İş |
-|---|---|---|---|
-| **Şükrü** (ekip lideri) | `main` + `feature/sukru-*` | `src/app/page.tsx`, ortak çekirdek (`layout.tsx`, `globals.css`, `src/components/ui/*`, `src/lib/ai.ts`, `src/lib/api.ts`, `src/lib/rate-limit.ts`, `src/app/panel/Panel.tsx`, `page.tsx`, `useAI.tsx`, `package.json`) | Tanıtım sayfası, merge, Vercel, sunum |
-| **Mert** | `feature/mert-moloz` | `src/app/panel/MolozSekmesi.tsx`, `src/app/api/ai/moloz/*`, `public/panel/*` | **Moloz Analizi:** fotoğraf yükleme, gerçek anahtarla uçtan uca çalışması, sonuç ekranı, gerçek bir örnek moloz fotoğrafı |
-| **Bilgehan** | `feature/bilgehan-toprak` | `src/app/panel/ToprakSekmesi.tsx`, `src/app/api/ai/toprak/*` | **Toprak Sağlığı:** ölçüm formu, sonuç ekranı, kayıt tablosu |
-| **Barış** | `feature/baris-kompost` | `src/app/panel/KompostSekmesi.tsx`, `src/app/api/ai/kompost/*`, `README.md`, `docs/*` | **Kompost Planlayıcı:** form ve sonuç ekranı; ayrıca README, ekran görüntüleri ve 60 saniyelik video |
-
-**Ortak iki dosya:** `src/lib/prompts.ts` ve `src/lib/schemas.ts` içinde herkes **sadece kendi özelliğinin bölümünü** (moloz / toprak / kompost) değiştirir; başkasının bölümüne ve dosyanın başındaki ortak kısma dokunmaz. Böylece git çakışması çıkmaz.
-
-Her ekranın "bitti" tanımı aynı: gerçek anahtarla yanıt geliyor, "Örnek veriyle dene" çalışıyor, yükleniyor ve "Tekrar dene" durumları düzgün, mobilde taşma yok.
+| Kişi | Alan |
+|---|---|
+| **Şükrü** (ekip lideri) | Ana sayfa (`src/app/page.tsx`, `src/components/Donusum.tsx`, `Logo.tsx`), `src/lib/ai.ts`, `api.ts`, `rate-limit.ts`, `layout.tsx`, `globals.css`, `package.json`, PR birleştirme, yayın, sunum |
+| **Mert** | Yapay zeka sayfalarının tamamı: `src/app/panel/**`, `src/app/simulasyon/**`, `src/app/api/ai/**`, `src/lib/prompts.ts`, `src/lib/schemas.ts` |
+| **Bilgehan**, **Barış** | `GOREVLER.md`'de yazan işler; panelle ilgili olanlar Mert'in koordinasyonunda |
 
 Seninle çalışan kişi kim olduğunu söyler; **sadece onun satırındaki dosyalarda** çalış. Görevin belli değilse tahmin etme, sor.
 
