@@ -68,7 +68,7 @@ flowchart LR
 
 ### b) Üretimde: sitenin kendisi de yapay zekayla üretildi
 
-- **Açılış filmi:** iki Gemini klibinin birleşimi. İlk yarı, gerçek bir moloz sahası fotoğrafından üretildi (aynı yer, aynı açı: moloz kalkar, toprak koyulaşır); ikinci yarı aynı toprakta fidelerin büyüyüp domates tarlasına dönüşmesi. Klipler ffmpeg ile kesilip birleştirildi.
+- **Açılış filmi:** gerçek bir moloz sahası fotoğrafından Gemini ile üretildi. Aynı yer, aynı açı: moloz kalkar, toprak koyulaşır, yamaç ekili tarlaya ve zeytinliğe döner.
 - **Görseller:** ürünler ve yemekhane görselleri Gemini ile, filmle aynı görsel dünyada üretildi. Sorun bölümündeki moloz sahası fotoğrafı gerçektir.
 - **Kod:** tamamı Claude Code ile, ortak ekip kuralları ([`AKU_SYSTEM_PROMPT.md`](AKU_SYSTEM_PROMPT.md)) altında yazıldı: dört kişi, aynı tasarım dili ve güvenlik kurallarıyla, birbirinin dosyasına dokunmadan çalıştı.
 

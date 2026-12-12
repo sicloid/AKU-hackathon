@@ -6,7 +6,7 @@ import { Logo } from '@/components/Logo';
 import { Cubuk, OranSatiri, Rozet } from '@/components/ui';
 
 // Filmde molozun kalktığı, kompostun serildiği ve fidelerin büyüdüğü anlar.
-const ESIKLER = [0.08, 0.25, 0.45];
+const ESIKLER = [0.12, 0.3, 0.55];
 const ASAMALAR = [
   'Bugün: tarım arazisinin yanında gerçek bir moloz sahası.',
   'Moloz kalkar, ürüne dönüşür.',
@@ -195,21 +195,34 @@ export default function AnaSayfa() {
             </div>
           </div>
 
-          <figure className="flex flex-col gap-3">
-            <div className="relative aspect-video overflow-hidden rounded-2xl">
-              <Image
-                src="/gorsel/gercek-moloz.webp"
-                alt="Havadan görünüm: zeytinliklerin ve tarlaların yanına dökülmüş geniş bir moloz sahası"
-                fill
-                unoptimized
-                className="object-cover"
-              />
-            </div>
-            <figcaption className="text-white/60">
-              Gerçek görüntü: deprem sonrası tarım arazilerinin yanına dökülen moloz. Sitedeki diğer
-              görseller ve açılış filmi yapay zekayla üretildi.
-            </figcaption>
-          </figure>
+          <div className="grid gap-6 md:grid-cols-2">
+            {[
+              {
+                src: '/gorsel/gercek-moloz.webp',
+                alt: 'Havadan görünüm: zeytinliklerin ve tarlaların yanına dökülmüş geniş bir moloz sahası',
+                baslik: 'Bugün',
+                not: 'Gerçek görüntü: deprem sonrası tarım arazilerinin yanına dökülen moloz.',
+              },
+              {
+                src: '/gorsel/hedef.webp',
+                alt: 'Aynı yamaç: moloz yerine sıra sıra ekili tarla ve zeytin ağaçları',
+                baslik: 'Hedef',
+                not: 'Aynı yerin yapay zekayla canlandırması: moloz kalkmış, toprak iyileşmiş, yamaç ekilmiş.',
+              },
+            ].map((g) => (
+              <figure key={g.src} className="flex flex-col gap-3">
+                <div className="relative aspect-video overflow-hidden rounded-2xl">
+                  <Image src={g.src} alt={g.alt} fill unoptimized className="object-cover" />
+                </div>
+                <figcaption className="text-white/60">
+                  <span className="mr-2 font-display text-2xl font-extrabold text-white uppercase">
+                    {g.baslik}
+                  </span>
+                  {g.not}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
 
           <ul>
             {TARAFLAR.map((t) => (
