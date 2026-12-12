@@ -14,6 +14,39 @@ Gençlik 2053 Hackathon (Karabük Üniversitesi YZ Kulübü). Tema: *Yapay Zeka 
 Jüri puanı 5 × 20: temaya uygunluk ve etki, YZ entegrasyonu, teknik yeterlilik, özgünlük, sunum.
 Her iş bu beşinden en az birini yükseltmeli. Yükseltmiyorsa yapma.
 
+## Odak: genel geçer olmayacak
+
+Bu bir "atık süperapp'i" değil. **Tek kullanıcı, tek an, tek çıktı:**
+
+- **Kullanıcı:** Belediyenin yıkım/moloz sahası sorumlusu (veya kentsel dönüşümde yıkım firması şefi).
+- **An:** Bir bina yıkıldı, kamyonlar bekliyor. Yığının içinde ne olduğu bilinmeden hepsi aynı döküm sahasına gidecek.
+- **Sorun:** Asbestli moloz tarla ve sulak alan kenarına dökülüyor, demir ve bakır çöpe gidiyor, beton yol dolgusu olabilecekken çöp oluyor. Hatay'da moloz döküm sahalarından alınan 7 örneğin 5'inde asbest bulundu (TEMA).
+- **Çıktı:** 1 fotoğraf + il + bina yaşı → 30 saniyede **Yıkım Fişi**:
+  1. Asbest riski varsa önce kırmızı uyarı: "Dökme, uzman çağır."
+  2. Ayrıştırma talimatı: hangi malzeme hangi yığına, kaç kamyon.
+  3. Her kamyon için gideceği tesis, mesafe, ton.
+  4. Kurtarılan değer (TL) ve önlenen CO₂, "örnek katsayı" etiketiyle.
+- **Başarı ölçütü (demoda söylenecek):** Etiketli test setinde malzeme ve asbest riski doğruluğu; "sıra" yöntemine göre ton-km azalması.
+
+İthal atık ve gıda ekranları **ana hikâye değildir**. Sunumda tek cümle: "Aynı Atık Pasaportu ve aynı motor, gümrükteki balyada ve yemekhanede de çalışıyor." Her birine tek ekran, tek örnek. Bunlara moloz bitmeden zaman harcanmaz.
+
+Karar verirken sor: **"Bu, Hatay'daki saha sorumlusunun yarın sabah kullanacağı fişi daha iyi yapıyor mu?"** Yapmıyorsa yapma.
+
+### Jüriye 3 cümle
+
+1. 6 Şubat depremleri 100 milyon tonu aşkın moloz bıraktı; çoğu ayrıştırılmadan döküldü, asbest tarla ve sulak alan kenarına, metal çöpe gitti.
+2. Saha sorumlusu bir fotoğraf çekiyor, 30 saniyede hangi malzemenin hangi kamyonla nereye gideceğini ve nerede durması gerektiğini gösteren Yıkım Fişi'ni alıyor.
+3. YZ tanıyor, kod hesaplıyor, insan onaylıyor; aynı motor ithal atıkta ve yemekhanede de çalışıyor.
+
+### 3 dakikalık demo
+
+1. Hatay, 1980 öncesi bina fotoğrafı yüklenir.
+2. Kırmızı asbest uyarısı çıkar. Saha sorumlusu onaylamadan plan oluşmaz.
+3. Asbestsiz örnekte onay verilir; Yıkım Fişi: kamyon kamyon tesis planı, TL ve CO₂.
+4. "Sıra yöntemi X ton-km, bizim plan Y ton-km" karşılaştırması.
+5. Şehir haritası: moloz, balya ve yemek kayıtları farklı tesislere akıyor, sayaç artıyor.
+6. Ölçüm: "30 etiketli fotoğrafta doğruluk şu, sınırlarımız şunlar."
+
 ## Ürün
 
 Üç modül, tek motor. Hikâyenin %70'i moloz, %30'u "aynı motor başka atıkta da çalışıyor".
@@ -24,7 +57,7 @@ Her iş bu beşinden en az birini yükseltmeli. Yükseltmiyorsa yapma.
 | İthal atık | Balya fotoğrafı ve beyan | Beyan ile içerik uyuşmazlığı, denetim işareti, temiz kısmın tesise eşleşmesi |
 | Gıda ve organik | Yemekhane fazlası açıklaması | Yardım kuruluşuna ve kompost/biyogaza dağıtım |
 
-Akış: `fotoğraf/metin → /api/analyze (YZ) → Atık Pasaportu → insan onayı → /api/plan (motor) → plan + etki`
+Akış: `fotoğraf/metin → /api/analyze (YZ) → Atık Pasaportu → insan onayı → /api/plan (motor) → Yıkım Fişi (plan + etki)`
 
 ## Değişmez kurallar
 
