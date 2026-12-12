@@ -362,7 +362,12 @@ export default function AnaSayfa() {
               no={5}
               baslik="Yemek atığı toplanır."
               yan={
-                <ul className="border-t border-aku-ink/20">
+                <>
+                  <Gorsel
+                    src="/gorsel/yemekhane.webp"
+                    alt="Öğle saatinde kalabalık bir üniversite yemekhanesi, masalarda tepsiler"
+                  />
+                  <ul className="border-t border-aku-ink/20">
                   {ATIK_KAYNAKLARI.map((k) => (
                     <li
                       key={k.yer}
@@ -374,7 +379,8 @@ export default function AnaSayfa() {
                       <p className="text-aku-ink/75 md:w-1/2">{k.metin}</p>
                     </li>
                   ))}
-                </ul>
+                  </ul>
+                </>
               }
             >
               <p>
