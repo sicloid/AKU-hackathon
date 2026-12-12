@@ -6,6 +6,22 @@ import { z } from 'zod';
 
 export const maxDuration = 60;
 
+const MB = GORSEL_SINIRI / (1024 * 1024);
+
+// Dosyanın ilk baytlarından gerçek biçim; istemcinin bildirdiği türe güvenilmez.
+function gorselTuru(b: Buffer): (typeof GORSEL_TURLERI)[number] | null {
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b.length >= 4 && b.readUInt32BE(0) === 0x89504e47) return 'image/png';
+  if (
+    b.length >= 12 &&
+    b.toString('latin1', 0, 4) === 'RIFF' &&
+    b.toString('latin1', 8, 12) === 'WEBP'
+  ) {
+    return 'image/webp';
+  }
+  return null;
+}
+
 const gorselSchema = z
   .instanceof(File)
   .refine((d) => d.size > 0 && d.size <= GORSEL_SINIRI)
@@ -17,7 +33,7 @@ export async function POST(istek: Request) {
 
   // Gövde okunmadan önce kaba boyut kontrolü (multipart ek yükü için pay bırakılır).
   if (Number(istek.headers.get('content-length') ?? 0) > GORSEL_SINIRI + 64 * 1024) {
-    return hata(413, 'Görsel en fazla 5 MB olabilir.');
+    return hata(413, `Görsel en fazla ${MB} MB olabilir.`);
   }
 
   let form: FormData;
@@ -27,14 +43,18 @@ export async function POST(istek: Request) {
     return gecersizGirdi();
   }
   const gorsel = gorselSchema.safeParse(form.get('gorsel'));
-  if (!gorsel.success) return hata(400, 'JPEG, PNG veya WebP biçiminde, en fazla 5 MB görsel yükle.');
+  if (!gorsel.success)
+    return hata(400, `JPEG, PNG ya da WebP biçiminde, en fazla ${MB} MB görsel yükle.`);
+
+  const bayt = Buffer.from(await gorsel.data.arrayBuffer());
+  const mimeType = gorselTuru(bayt);
+  if (!mimeType) return hata(400, 'Dosya gerçek bir JPEG, PNG ya da WebP görseli değil.');
 
   try {
     // Görsel diske yazılmaz; bellekte base64'e çevrilip sağlayıcıya gönderilir.
-    const data = Buffer.from(await gorsel.data.arrayBuffer()).toString('base64');
     const sonuc = await generateStructured({
       ...molozPrompt,
-      image: { data, mimeType: gorsel.data.type },
+      image: { data: bayt.toString('base64'), mimeType },
       schema: molozSonucSchema,
     });
     return Response.json(sonuc);
