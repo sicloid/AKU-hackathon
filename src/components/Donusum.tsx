@@ -263,7 +263,7 @@ export function Donusum({ manifest, children, asamalar, esikler }: DonusumProps)
         <canvas ref={tuval} aria-hidden className="absolute inset-0 h-full w-full" />
         <div className="absolute inset-0 bg-linear-to-t from-aku-ink/90 via-aku-ink/30 to-aku-ink/40" />
 
-        <div className="relative flex flex-col gap-8 px-6 pb-8 md:px-12 md:pb-10">
+        <div className="relative flex flex-col gap-5 px-6 pt-20 pb-6 md:gap-8 md:px-12 md:pt-24 md:pb-10">
           <div
             inert={asama !== 0}
             className={`transition-opacity duration-500 ${asama === 0 ? 'opacity-100' : 'opacity-0'}`}

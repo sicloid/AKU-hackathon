@@ -25,14 +25,18 @@ export function Isaret({ className = 'h-8 w-8' }: { className?: string }) {
   );
 }
 
-/** İşaret + "AKU" yazısı. Sayfa ve panel başlığında kullanılır. */
-export function Logo({ className = '' }: { className?: string }) {
+/**
+ * İşaret + "AKU" yazısı. Sayfa ve panel başlığında kullanılır.
+ * `tamAd` verilirse yanına projenin adı da yazılır: "AKU, Atıktan Kaynağa".
+ */
+export function Logo({ className = '', tamAd = false }: { className?: string; tamAd?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <Isaret />
       <span className="font-display text-3xl leading-none font-extrabold tracking-tight uppercase">
-        AKU
+        AKU{tamAd && ','}
       </span>
+      {tamAd && <span className="text-base leading-tight font-medium">Atıktan Kaynağa</span>}
     </span>
   );
 }

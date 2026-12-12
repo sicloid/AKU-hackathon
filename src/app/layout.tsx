@@ -20,7 +20,7 @@ const buyukYazi = Big_Shoulders({
 
 const baslik = "Atıktan Kaynağa · AKU";
 const aciklama =
-  "Deprem molozunu belediye ürünlerine, yemekhane atığını toprağı iyileştiren komposta dönüştüren, her adımı yapay zekayla yönetilen döngü.";
+  "Deprem molozunu belediye ürünlerine, kampüs mutfağının artığını toprağı iyileştiren komposta dönüştüren, her adımı yapay zekayla yönetilen döngü.";
 
 export const metadata: Metadata = {
   title: { default: baslik, template: "%s · AKU" },
