@@ -125,7 +125,7 @@ Dört kişi aynı uygulamayı yazıyor; ekranlar tek elden çıkmış gibi gör�
 
 1. Oturumun başında kullanıcıya adını sor (Kaptan, Mert, Barış, Bilgehan). `GOREVLER.md` içinden onun görevlerini oku. Sonra yalnızca şunu yaz: "Anlaşıldı. Atıktan Kaynağa projesinde [AD] olarak [SIRADAKİ GÖREV] görevine, ortak tema ve kırmızı çizgilere uyarak başlıyorum." Ardından yalnızca o görevin dosyalarında çalış.
 2. Kendi dalında çalış: `git checkout main && git pull && git checkout -b <ad>/<kisa-is>` (örnek: `mert/gorsel-model`).
-3. PR göndermeden önce üçü de geçmeli:
+3. PR göndermeden önce üçü de geçmeli (Bilgehan'ın tema betiği gelince `npm run tema` da):
    ```bash
    npm run lint && npm test && npm run build
    ```
@@ -154,6 +154,9 @@ src/lib/ai/analiz.ts      YZ çağrısı ve normalize (Mert)
 src/lib/ai/istemler.ts    ortak çıktı şeması (Mert)
 src/lib/ai/uzmanlar/      modül uzman istemleri (moloz: Mert, ithal ve gıda: Barış)
 src/data/                 demo tesisler, katsayılar, örnekler, kaynaklar (Barış)
-src/components/           ekran bileşenleri (Bilgehan; Harita.tsx Mert)
-src/app/                  sayfalar (Bilgehan) ve API rotaları (analyze: Mert, plan ve kayit: Kaptan)
+src/components/           YikimFisi (Kaptan), ModulEkrani ve Harita (Mert)
+src/app/                  globals.css ve layout (Bilgehan), ana sayfa ve kaynaklar (Barış),
+                          modül sayfaları ve harita (Mert), API (analyze: Mert, plan ve kayit: Kaptan)
+scripts/                  olcum.ts (Mert), tema-kontrol ve test seti (Bilgehan)
+sunum/                    sunum ve video (Kaptan)
 ```

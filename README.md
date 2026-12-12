@@ -62,10 +62,10 @@ npm test                     # motor testleri
 
 | Kişi | Rol |
 |---|---|
-| Kaptan | Proje yöneticisi: motor, veritabanı, entegrasyon, yayın |
-| Mert | Fikir sahibi: YZ çekirdeği, moloz modülü, şehir haritası |
-| Barış | İçerik ve veri: kaynaklar, ithal ve gıda istemleri, demo verisi |
-| Bilgehan | Arayüz ve sunum: ekranlar, test seti, video |
+| Kaptan | Proje yöneticisi: motor, Yıkım Fişi, veritabanı, yayın, sunum ve video |
+| Mert | Fikir sahibi: YZ çekirdeği, moloz ekranı, şehir haritası, doğruluk ölçümü |
+| Barış | İçerik ve veri: kaynaklar, mevzuat, ithal ve gıda istemleri, ana sayfa |
+| Bilgehan | Tema ve kalite: ortak tema, tema kontrolü, etiketli test seti, telefon testi |
 
 Görevler: [GOREVLER.md](GOREVLER.md) · Ekip kuralları ve Claude talimatı: [CLAUDE.md](CLAUDE.md)
 
