@@ -1,93 +1,10 @@
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Donusum } from '@/components/Donusum';
 import { Logo } from '@/components/Logo';
+import { Cubuk, OranSatiri, Rozet } from '@/components/ui';
 import { manifestOku } from '@/lib/film-manifest';
-
-interface Durak {
-  baslik: string;
-  metin: string;
-  yz?: boolean;
-}
-
-const HATLAR: {
-  ad: string;
-  kaynak: string;
-  renk: string;
-  /** Hattın başı ve sonu: kaynak ve ortaya çıkan şey */
-  gorseller: { src: string; alt: string }[];
-  duraklar: Durak[];
-}[] = [
-  {
-    ad: 'Moloz hattı',
-    kaynak: 'Araziyi kaplayan enkazdan başlar',
-    renk: 'border-aku-rubble',
-    gorseller: [
-      { src: '/gorsel/moloz.webp', alt: 'Beton parçaları ve tuğlalarla kaplı bir tarla' },
-      {
-        src: '/gorsel/urunler.webp',
-        alt: 'Tarla kenarında istiflenmiş inşaat demiri, tuğla paleti ve plastik borular',
-      },
-    ],
-    duraklar: [
-      { baslik: 'Enkaz kaldırılır', metin: 'Moloz araziden alınır, tesise taşınır.' },
-      {
-        baslik: 'Yapay zeka ayrıştırır',
-        metin: 'Fotoğraftan malzeme oranlarını ve asbest riskini çıkarır.',
-        yz: true,
-      },
-      { baslik: 'Hatlara yönlenir', metin: 'Demir, tuğla ve plastik ayrı hatlara gider.' },
-      {
-        baslik: 'Belediye ürünü olur',
-        metin: 'İnşaat demiri, parke taşı, yol dolgusu, plastik boru.',
-      },
-    ],
-  },
-  {
-    ad: 'Toprak hattı',
-    kaynak: 'Yemekhanede çöpe giden yemekten başlar',
-    renk: 'border-aku-soil',
-    gorseller: [
-      { src: '/gorsel/kompost.webp', alt: 'Kuru toprağın üzerine serilen koyu renkli kompost' },
-      { src: '/gorsel/fide.webp', alt: 'Koyu toprakta sıra sıra büyüyen domates fideleri' },
-    ],
-    duraklar: [
-      { baslik: 'Yemek atığı toplanır', metin: 'Üniversite yemekhaneleri ve yurtlardan, her gün.' },
-      {
-        baslik: 'Yapay zeka reçeteyi yazar',
-        metin: 'Atık kaydından karışımı, süreyi ve verimi hesaplar.',
-        yz: true,
-      },
-      { baslik: 'Kompost olgunlaşır', metin: 'Atık, toprağı onaran bir katkıya dönüşür.' },
-      {
-        baslik: 'Toprak iyileşir',
-        metin: 'Yapay zeka ölçümleri kaydeder, sağlık skorunu izler.',
-        yz: true,
-      },
-    ],
-  },
-];
-
-const ARACLAR = [
-  {
-    sekme: 'moloz',
-    ad: 'Moloz Analizi',
-    metin:
-      'Bir moloz fotoğrafı yükle. Malzeme oranlarını, asbest riskini ve her parçanın hangi hatta gideceğini söyler.',
-  },
-  {
-    sekme: 'toprak',
-    ad: 'Toprak Sağlığı',
-    metin:
-      'Sahadaki ölçümü gir. Toprağa 100 üzerinden skor verir, kompost dozunu ve ekime ne zaman hazır olacağını hesaplar.',
-  },
-  {
-    sekme: 'kompost',
-    ad: 'Kompost Planlayıcı',
-    metin:
-      'Yemekhanenin günlük atığını gir. Ne kadar kompost çıkacağını, karışımı ve kaç metrekare toprağı onaracağını planlar.',
-  },
-];
 
 // Klipte molozun kalktığı, kompostun serildiği ve fidelerin büyüdüğü anlar.
 const ESIKLER = [0.1, 0.24, 0.45];
@@ -96,6 +13,54 @@ const EKIP = ['Şükrü', 'Bilgehan', 'Mert', 'Barış'];
 
 const buyukBaslik =
   'font-display text-6xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-8xl';
+const bolumBasligi =
+  'font-display text-5xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-6xl';
+
+// Döngüye kim ne verir, ne alır.
+const TARAFLAR = [
+  {
+    kim: 'Belediye',
+    verir: 'Tarlayı kaplayan molozu verir.',
+    alir: 'İnşaat demiri, parke taşı, yol dolgusu ve plastik boru alır.',
+  },
+  {
+    kim: 'Üniversiteler, yurtlar ve okullar',
+    verir: 'Yemekhanede tabakta kalan yemeği ayrı toplar.',
+    alir: 'Çöpe giden atığın toprağa dönüştüğünü kayıt kayıt görür.',
+  },
+  {
+    kim: 'Çiftçi',
+    verir: 'Ekemediği tarlayı açar.',
+    alir: 'Enkazı kalkmış, toprağı iyileşmiş, ekime hazır arazi alır.',
+  },
+];
+
+const ATIK_KAYNAKLARI = [
+  { yer: 'Üniversite yemekhaneleri', metin: 'Tabldotta kalan yemek ayrı kovaya gider.' },
+  { yer: 'Öğrenci yurtları', metin: 'Akşam yemeğinden artan aynı gün toplanır.' },
+  { yer: 'Okullar', metin: 'Kantin ve yemekhane atığı günlük kaydedilir.' },
+];
+
+// Aşağıdaki yanıtlar, paneldeki örnek verilerle yapılan gerçek model çağrılarından alındı.
+const MOLOZ_YANITI = [
+  { ad: 'Beton', oran: 48, hat: 'Tuğla / agrega hattı', urun: 'kırma agrega ve yol dolgusu' },
+  { ad: 'Tuğla', oran: 27, hat: 'Tuğla / agrega hattı', urun: 'parke taşı' },
+  { ad: 'Demir', oran: 7, hat: 'Demir hattı', urun: 'inşaat demiri' },
+  { ad: 'Diğer', oran: 18, hat: 'Bertaraf', urun: 'toprak ve çakıl' },
+];
+const TOPRAK_RISKLERI = [
+  'Asbest sınır üstü',
+  'Aşırı alkali pH',
+  'Kuraklık ve yüksek sıcaklık',
+  'Organik madde yetersiz',
+];
+const OLCUMLER = [
+  { ad: 'Asbest', bugun: '%0,80', hedef: '%0,10 altı' },
+  { ad: 'pH', bugun: '8,4', hedef: '6,0 – 7,0' },
+  { ad: 'Organik madde', bugun: '%0,9', hedef: '%3 ve üzeri' },
+  { ad: 'Nem', bugun: '%12', hedef: '%20 – 40' },
+  { ad: 'Sağlık skoru', bugun: '20 / 100', hedef: '70 ve üzeri' },
+];
 
 function Asama({ baslik, metin }: { baslik: string; metin: string }) {
   return (
@@ -103,6 +68,73 @@ function Asama({ baslik, metin }: { baslik: string; metin: string }) {
       <h2 className={buyukBaslik}>{baslik}</h2>
       <p className="max-w-xl text-lg text-white/85 md:text-2xl">{metin}</p>
     </div>
+  );
+}
+
+function Gorsel({ src, alt }: { src: string; alt: string }) {
+  return (
+    <div className="relative aspect-video overflow-hidden rounded-2xl">
+      <Image src={src} alt={alt} fill unoptimized loading="eager" className="object-cover" />
+    </div>
+  );
+}
+
+/** Yapay zekanın örnek veriye verdiği gerçek yanıt. */
+function Yanit({ arac, sekme, children }: { arac: string; sekme: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-5 rounded-2xl border border-aku-ink/15 bg-white p-5 md:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="font-semibold text-aku-green">Yapay zekanın yanıtı: {arac}</p>
+        <Link
+          href={`/panel#${sekme}`}
+          className="text-sm font-semibold underline underline-offset-4"
+        >
+          Kendi verinle dene
+        </Link>
+      </div>
+      {children}
+      <p className="text-xs text-aku-ink/60">
+        Paneldeki örnek veriyle yapılan gerçek model çağrısının sonucu.
+      </p>
+    </div>
+  );
+}
+
+function Sayi({ deger, birim, etiket }: { deger: string; birim: string; etiket: string }) {
+  return (
+    <div>
+      <p className="font-mono text-3xl font-semibold tabular-nums md:text-4xl">
+        {deger}
+        <span className="ml-1 text-sm font-normal text-aku-ink/60">{birim}</span>
+      </p>
+      <p className="text-sm text-aku-ink/70">{etiket}</p>
+    </div>
+  );
+}
+
+/** Hikâyenin bir adımı: numara, başlık, metin ve yanında görsel ya da yanıt. */
+function Adim({
+  no,
+  baslik,
+  children,
+  yan,
+}: {
+  no: number;
+  baslik: string;
+  children: ReactNode;
+  yan: ReactNode;
+}) {
+  return (
+    <li className="grid gap-8 border-t border-aku-ink/20 py-14 md:grid-cols-12 md:gap-10 md:py-20">
+      <div className="flex flex-col gap-5 md:col-span-5">
+        <p className="font-display text-3xl font-extrabold text-aku-ink/40">
+          {String(no).padStart(2, '0')}
+        </p>
+        <h3 className={bolumBasligi}>{baslik}</h3>
+        <div className="flex max-w-md flex-col gap-4 text-lg text-aku-ink/75">{children}</div>
+      </div>
+      <div className="flex flex-col gap-4 md:col-span-7">{yan}</div>
+    </li>
   );
 }
 
@@ -160,110 +192,299 @@ export default function AnaSayfa() {
         ]}
       />
 
-      {/* ── Döngü: iki hat, tek tarla ── */}
+      {/* ── Sorun ve taraflar ── */}
+      <section className="bg-aku-ink px-6 py-24 text-white md:px-12 md:py-36">
+        <div className="flex flex-col gap-16">
+          <div className="grid gap-8 md:grid-cols-12 md:gap-10">
+            <h2 className={`md:col-span-7 ${buyukBaslik}`}>Moloz kalksa da toprak iyileşmiyor.</h2>
+            <div className="flex flex-col gap-5 text-lg text-white/75 md:col-span-5 md:text-xl">
+              <p>
+                Depremden sonra enkaz tarım arazilerine döküldü. İçindeki asbest ve benzeri
+                maddeler toprağa karıştı; tarlalar üretimden çıktı.
+              </p>
+              <p>
+                Aynı şehirde, üniversite yemekhanelerinde ve okullarda her gün tabakta kalan yemek
+                çöpe gidiyor. Toprağın ihtiyacı olan organik madde tam olarak orada.
+              </p>
+            </div>
+          </div>
+
+          <ul>
+            {TARAFLAR.map((t) => (
+              <li
+                key={t.kim}
+                className="grid gap-2 border-t border-white/20 py-6 last:border-b md:grid-cols-12 md:gap-10 md:py-8"
+              >
+                <h3 className="font-display text-3xl font-extrabold tracking-tight uppercase md:col-span-4 md:text-4xl">
+                  {t.kim}
+                </h3>
+                <p className="text-lg text-white/75 md:col-span-4">{t.verir}</p>
+                <p className="text-lg text-white md:col-span-4">{t.alir}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ── Hikâye: sekiz adım ── */}
       <section className="bg-aku-sand px-6 py-24 text-aku-ink md:px-12 md:py-36">
         <div className="flex flex-col gap-16">
           <div className="flex flex-col gap-5">
-            <h2 className={buyukBaslik}>İki hat, tek tarla.</h2>
+            <h2 className={buyukBaslik}>Molozdan domatese sekiz adım.</h2>
             <p className="max-w-2xl text-lg text-aku-ink/75 md:text-xl">
-              Moloz geri dönüşümü de kompost da yeni değil. Yeni olan, birinin açtığı yarayı
-              diğeriyle kapatmak.
+              İki hat ayrı başlar, aynı tarlada biter. Yapay zeka üç yerde karar verir; her birini
+              aşağıda gerçek yanıtıyla görüyorsun.
             </p>
           </div>
 
-          <div className="flex flex-col gap-14">
-            {HATLAR.map((hat) => (
-              <div key={hat.ad} className="flex flex-col gap-6">
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <h3 className="font-display text-3xl font-extrabold tracking-tight uppercase md:text-4xl">
-                    {hat.ad}
-                  </h3>
-                  <p className="text-aku-ink/60">{hat.kaynak}</p>
-                </div>
-                <div className="grid gap-3 md:grid-cols-2">
-                  {hat.gorseller.map((g) => (
-                    <div
-                      key={g.src}
-                      className="relative aspect-video overflow-hidden rounded-2xl md:aspect-[2/1]"
-                    >
-                      <Image
-                        src={g.src}
-                        alt={g.alt}
-                        fill
-                        unoptimized
-                        loading="eager"
-                        className="object-cover"
+          <ol>
+            <Adim
+              no={1}
+              baslik="Enkaz tarladan kalkar."
+              yan={
+                <Gorsel
+                  src="/gorsel/moloz.webp"
+                  alt="Beton parçaları ve tuğlalarla kaplı bir tarla"
+                />
+              }
+            >
+              <p>
+                Kepçeler molozu araziden alır, kamyonlar ayrıştırma tesisine taşır. Tarla ilk kez
+                yeniden görünür.
+              </p>
+            </Adim>
+
+            <Adim
+              no={2}
+              baslik="Yapay zeka molozu ayrıştırır."
+              yan={
+                <Yanit arac="Moloz Analizi" sekme="moloz">
+                  <div className="flex flex-wrap items-end justify-between gap-4">
+                    <Sayi deger="%82" birim="" etiket="geri kazanılabilir" />
+                    <Rozet ton="yesil">Asbest riski: düşük</Rozet>
+                  </div>
+                  <div className="flex flex-col gap-4">
+                    {MOLOZ_YANITI.map((m) => (
+                      <OranSatiri
+                        key={m.ad}
+                        ad={m.ad}
+                        deger={`%${m.oran}`}
+                        oran={m.oran}
+                        ton={m.hat === 'Bertaraf' ? 'moloz' : 'toprak'}
+                        alt={`${m.hat}: ${m.urun}`}
                       />
+                    ))}
+                  </div>
+                </Yanit>
+              }
+            >
+              <p>
+                Tek bir fotoğraftan malzeme oranlarını çıkarır, asbest riskini tahmin eder ve her
+                parçayı gideceği hatta yönlendirir.
+              </p>
+              <p>
+                Kesin asbest tespiti laboratuvarda yapılır; yapay zeka neye öncelik verileceğini
+                söyler.
+              </p>
+            </Adim>
+
+            <Adim
+              no={3}
+              baslik="Moloz üç ürüne dönüşür."
+              yan={
+                <Gorsel
+                  src="/gorsel/urunler.webp"
+                  alt="Tarla kenarında istiflenmiş inşaat demiri, tuğla paleti ve plastik borular"
+                />
+              }
+            >
+              <p>
+                Demir hattından inşaat demiri, tuğla ve agrega hattından parke taşı ile yol
+                dolgusu, plastik hattından boru çıkar.
+              </p>
+              <p>Hepsi belediyenin zaten satın aldığı malzemeler.</p>
+            </Adim>
+
+            <Adim
+              no={4}
+              baslik="Toprak ölçülür."
+              yan={
+                <>
+                  <Gorsel
+                    src="/gorsel/toprak.webp"
+                    alt="Molozu kalkmış, çatlamış ve kurumuş toprak"
+                  />
+                  <Yanit arac="Toprak Sağlığı" sekme="toprak">
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                      <Sayi deger="20" birim="/ 100" etiket="toprak sağlık skoru" />
+                      <Rozet ton="domates">Ekime uygun değil</Rozet>
                     </div>
-                  ))}
-                </div>
-                <ol className="grid gap-y-8 md:grid-cols-4">
-                  {hat.duraklar.map((durak, i) => (
-                    <li key={durak.baslik} className={`relative border-t-4 pt-6 pr-6 ${hat.renk}`}>
-                      <span
-                        className={`absolute -top-3 left-0 flex h-5 w-5 items-center justify-center rounded-full border-4 ${
-                          durak.yz ? 'border-aku-green bg-aku-green' : `bg-aku-sand ${hat.renk}`
-                        }`}
-                      />
-                      <p className="text-sm text-aku-ink/50">
-                        {i + 1}. durak
-                        {durak.yz && (
-                          <span className="ml-2 font-semibold text-aku-green">yapay zeka</span>
-                        )}
-                      </p>
-                      <h4 className="mt-1 text-xl leading-snug font-semibold">{durak.baslik}</h4>
-                      <p className="mt-2 max-w-xs text-aku-ink/70">{durak.metin}</p>
+                    <Cubuk oran={20} ton="domates" />
+                    <ul className="flex flex-wrap gap-2">
+                      {TOPRAK_RISKLERI.map((r) => (
+                        <li key={r}>
+                          <Rozet ton="toprak">{r}</Rozet>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="grid grid-cols-2 gap-4">
+                      <Sayi deger="10" birim="ton / dönüm" etiket="önerilen kompost" />
+                      <Sayi deger="24" birim="hafta" etiket="ekime hazır olma tahmini" />
+                    </div>
+                  </Yanit>
+                </>
+              }
+            >
+              <p>
+                Enkaz gitti ama geride zehirlenmiş, kurumuş bir toprak kaldı. Sahadan gelen pH,
+                nem, sıcaklık, organik madde ve asbest ölçümleri sisteme girilir.
+              </p>
+              <p>
+                Yapay zeka toprağa 100 üzerinden skor verir, riskleri sıralar ve ne kadar kompost
+                gerektiğini hesaplar.
+              </p>
+            </Adim>
+
+            <Adim
+              no={5}
+              baslik="Yemek atığı toplanır."
+              yan={
+                <ul className="border-t border-aku-ink/20">
+                  {ATIK_KAYNAKLARI.map((k) => (
+                    <li
+                      key={k.yer}
+                      className="flex flex-col gap-1 border-b border-aku-ink/20 py-5 md:flex-row md:items-baseline md:gap-8"
+                    >
+                      <h4 className="font-display text-2xl font-extrabold tracking-tight uppercase md:w-1/2 md:text-3xl">
+                        {k.yer}
+                      </h4>
+                      <p className="text-aku-ink/75 md:w-1/2">{k.metin}</p>
                     </li>
                   ))}
-                </ol>
-              </div>
-            ))}
-
-            <div className="relative flex min-h-96 flex-col justify-end gap-3 overflow-hidden rounded-2xl bg-aku-green-dark p-8 text-white md:flex-row md:items-end md:justify-between md:p-12">
-              <Image
-                src="/gorsel/domates.webp"
-                alt=""
-                fill
-                unoptimized
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-aku-ink/85 to-aku-ink/10" />
-              <p className={`relative ${buyukBaslik}`}>Son durak: tarla.</p>
-              <p className="relative max-w-sm text-lg text-white/85">
-                Enkazı kalkmış arazi ile komposta kavuşmuş toprak burada buluşur.
+                </ul>
+              }
+            >
+              <p>
+                Her gün binlerce tabak. Yenmeyen yemek çöpe gitmek yerine ayrı toplanır ve
+                kilosuyla kaydedilir.
               </p>
-            </div>
+              <p>Kurum, atığının ne kadar toprağı iyileştirdiğini kendi kaydından görür.</p>
+            </Adim>
+
+            <Adim
+              no={6}
+              baslik="Atık komposta dönüşür."
+              yan={
+                <>
+                  <Gorsel
+                    src="/gorsel/kompost.webp"
+                    alt="Kuru toprağın üzerine serilen koyu renkli kompost"
+                  />
+                  <Yanit arac="Kompost Planlayıcı" sekme="kompost">
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4">
+                      <Sayi deger="1.850" birim="kg" etiket="günlük yemek atığı" />
+                      <Sayi deger="19.425" birim="kg" etiket="aylık kompost" />
+                      <Sayi deger="75" birim="gün" etiket="olgunlaşma süresi" />
+                      <Sayi deger="6.475" birim="m²" etiket="iyileşecek toprak" />
+                    </div>
+                    <OranSatiri ad="Verimlilik" deger="80 / 100" oran={80} ton="yesil" />
+                  </Yanit>
+                </>
+              }
+            >
+              <p>
+                Yapay zeka atık kaydına bakar; karışımı, olgunlaşma süresini ve çıkacak kompostla
+                kaç metrekare toprağın onarılacağını planlar.
+              </p>
+            </Adim>
+
+            <Adim
+              no={7}
+              baslik="Kompost toprağa verilir, fide dikilir."
+              yan={
+                <Gorsel
+                  src="/gorsel/fide.webp"
+                  alt="Koyu toprakta sıra sıra büyüyen domates fideleri"
+                />
+              }
+            >
+              <p>
+                Olgun kompost, molozun kalktığı tarlaya serilir. Toprak koyulaşır, su tutmaya
+                başlar; ilk fideler dikilir.
+              </p>
+            </Adim>
+
+            <Adim
+              no={8}
+              baslik="Yapay zeka tarlayı izler."
+              yan={
+                <div className="overflow-x-auto rounded-2xl border border-aku-ink/15 bg-white p-5 md:p-6">
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="border-b border-aku-ink/20 text-sm text-aku-ink/60">
+                        <th className="py-2 pr-4 font-normal">Ölçüm</th>
+                        <th className="py-2 pr-4 font-normal">Bugün</th>
+                        <th className="py-2 font-normal">Ekim için hedef</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {OLCUMLER.map((o) => (
+                        <tr key={o.ad} className="border-b border-aku-ink/10 last:border-0">
+                          <td className="py-3 pr-4 font-medium">{o.ad}</td>
+                          <td className="py-3 pr-4 font-mono font-semibold text-aku-tomato tabular-nums">
+                            {o.bugun}
+                          </td>
+                          <td className="py-3 font-mono font-semibold text-aku-green tabular-nums">
+                            {o.hedef}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              }
+            >
+              <p>
+                Her yeni ölçüm kayda eklenir. Skor yükseldikçe sistem dozu ve bekleme süresini
+                yeniden hesaplar; tarla hedefe ulaştığında ekime açılır.
+              </p>
+              <p>
+                Saha ölçümleri elle girilebilir; dron ve sensör verisi aynı kayda bağlanabilir.
+              </p>
+            </Adim>
+          </ol>
+
+          <div className="relative flex min-h-96 flex-col justify-end gap-3 overflow-hidden rounded-2xl bg-aku-green-dark p-8 text-white md:flex-row md:items-end md:justify-between md:p-12">
+            <Image src="/gorsel/domates.webp" alt="" fill unoptimized className="object-cover" />
+            <div className="absolute inset-0 bg-linear-to-t from-aku-ink/85 to-aku-ink/10" />
+            <p className={`relative ${buyukBaslik}`}>Son durak: tarla.</p>
+            <p className="relative max-w-sm text-lg text-white/85">
+              Enkazı kalkmış arazi ile komposta kavuşmuş toprak burada buluşur.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* ── Yapay zeka araçları ── */}
+      {/* ── Neden farklı ── */}
       <section className="bg-aku-ink px-6 py-24 text-white md:px-12 md:py-36">
-        <div className="flex flex-col gap-14">
-          <div className="flex flex-col gap-5">
-            <h2 className={buyukBaslik}>Üç araç da şu an çalışıyor.</h2>
-            <p className="max-w-2xl text-lg text-white/75 md:text-xl">
-              Fotoğraf yükle ya da ölçüm gir; yanıtı yapay zeka o anda üretir.
+        <div className="grid gap-10 md:grid-cols-12">
+          <h2 className={`md:col-span-7 ${buyukBaslik}`}>İki atık, tek döngü, sıfır çöp.</h2>
+          <div className="flex flex-col gap-6 text-lg text-white/75 md:col-span-5 md:text-xl">
+            <p>
+              Moloz geri dönüşümü de kompost da yeni değil. Yeni olan, birinin açtığı yarayı
+              diğeriyle kapatmak ve bunu baştan sona yapay zekayla yönetmek.
             </p>
+            <p>
+              Başarının tek ölçütü var: tarla yeniden ekilebilir hale geldi mi? Skor bunu her
+              ölçümde söyler.
+            </p>
+            <Link
+              href="/panel"
+              className="self-start rounded-xl bg-aku-tomato px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90"
+            >
+              Üç aracı kendin dene
+            </Link>
           </div>
-          <ul>
-            {ARACLAR.map((arac) => (
-              <li key={arac.sekme} className="border-t border-white/20 last:border-b">
-                <Link
-                  href={`/panel#${arac.sekme}`}
-                  className="group grid gap-3 py-8 transition-colors hover:bg-white/5 md:grid-cols-12 md:items-baseline md:gap-8 md:px-4 md:py-10"
-                >
-                  <h3 className="font-display text-4xl font-extrabold tracking-tight uppercase md:col-span-5 md:text-5xl">
-                    {arac.ad}
-                  </h3>
-                  <p className="text-lg text-white/75 md:col-span-5">{arac.metin}</p>
-                  <span className="font-semibold text-aku-sand underline underline-offset-4 md:col-span-2 md:text-right">
-                    Dene
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
@@ -274,12 +495,6 @@ export default function AnaSayfa() {
           <p className="max-w-xl text-lg text-white/80 md:text-2xl">
             Atık yoktur; yanlış yere konmuş kaynak vardır.
           </p>
-          <Link
-            href="/panel"
-            className="rounded-xl bg-aku-tomato px-6 py-3 font-semibold transition-opacity hover:opacity-90"
-          >
-            Yapay zekayı dene
-          </Link>
         </div>
         <footer className="flex flex-col gap-2 border-t border-white/20 pt-6 text-white/70 md:flex-row md:items-center md:justify-between">
           <p>Takım AKU, Gençlik 2053 Hackathon</p>
