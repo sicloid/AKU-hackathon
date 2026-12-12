@@ -4,9 +4,24 @@
 
 Gençlik 2053 Hackathon (Karabük Üniversitesi YZ Kulübü) projesi. Tema: *Yapay Zeka ile Sürdürülebilir Gelecek Tasarlamak*.
 
+## Sorun
+
+6 Şubat 2023 depremleri 100 milyon tonu aşkın moloz bıraktı. Çoğu ayrıştırılmadan döküm sahalarına gitti. Hatay'daki moloz döküm sahalarından alınan 7 örneğin 5'inde asbest bulundu; demir, bakır ve yol dolgusu olabilecek beton çöpe karıştı. Kentsel dönüşüm yıkımlarında aynı sorun her gün yaşanıyor.
+
+Yıkım sahasındaki sorumlunun sorusu basit: **Bu yığının içinde ne var, nereye gitmeli, nerede durmalıyım?** Bugün bunu hızlıca söyleyen bir araç yok.
+
 ## Ne yapıyor?
 
-Deprem molozu, ithal atık balyası veya yemekhane fazlası: üçünde de aynı soru var. Bu yığının içinde ne var, ne kadar var, nereye gitmeli?
+Saha sorumlusu bir fotoğraf çeker, il ve bina yaşını seçer. 30 saniyede **Yıkım Fişi** çıkar:
+
+- Asbest riski varsa önce kırmızı uyarı: "Dökme, uzman çağır."
+- Ayrıştırma talimatı: hangi malzeme hangi yığına.
+- Her kamyonun gideceği tesis, mesafe ve ton.
+- Kurtarılan değer (TL) ve önlenen CO₂.
+
+Aynı Atık Pasaportu ve aynı motor, gümrükteki ithal atık balyasında ve kampüs yemekhanesinin fazlasında da çalışır.
+
+## Nasıl karar veriyor?
 
 1. Kullanıcı fotoğraf yükler veya kısa bir açıklama yazar.
 2. **YZ** atığı tanır: malzemeler, kilogram aralığı, tehlike riski (asbest, kirli balya, gıda güvenliği).
