@@ -69,6 +69,9 @@ const ARACLAR = [
   },
 ];
 
+// Klipte molozun kalktığı, kompostun serildiği ve fidelerin büyüdüğü anlar.
+const ESIKLER = [0.1, 0.24, 0.45];
+
 const EKIP = ['Şükrü', 'Bilgehan', 'Mert', 'Barış'];
 
 const buyukBaslik =
@@ -99,6 +102,7 @@ export default function AnaSayfa() {
 
       <Donusum
         manifest={manifest}
+        esikler={ESIKLER}
         asamalar={[
           <div key="acilis" className="flex max-w-6xl flex-col gap-6">
             <h1 className={buyukBaslik}>

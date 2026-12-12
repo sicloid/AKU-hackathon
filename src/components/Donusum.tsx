@@ -13,6 +13,8 @@ interface DonusumProps {
   manifest: DonusumManifest | null;
   /** Scroll boyunca sırayla görünen bölümler. İlki açılıştır. */
   asamalar: ReactNode[];
+  /** Aşamaların başladığı scroll oranları (0–1), ilk aşama hariç. Klipteki anlara göre ayarlanır. */
+  esikler: number[];
 }
 
 const kareYolu = (varyant: string, k: number) =>
@@ -22,7 +24,7 @@ const kareYolu = (varyant: string, k: number) =>
  * Sayfaya yapışık tam ekran sahne: scroll ilerledikçe klibin kareleri ileri-geri oynar
  * ve aşama metinleri sırayla değişir. Sayfadaki tek hareketli an budur.
  */
-export function Donusum({ manifest, asamalar }: DonusumProps) {
+export function Donusum({ manifest, asamalar, esikler }: DonusumProps) {
   const iz = useRef<HTMLElement>(null);
   const tuval = useRef<HTMLCanvasElement>(null);
   const [asama, setAsama] = useState(0);
@@ -79,7 +81,7 @@ export function Donusum({ manifest, asamalar }: DonusumProps) {
       const r = izEl.getBoundingClientRect();
       const mesafe = r.height - window.innerHeight;
       hedef = mesafe > 0 ? Math.min(1, Math.max(0, -r.top / mesafe)) : 0;
-      setAsama(Math.min(adet - 1, Math.floor(hedef * adet)));
+      setAsama(Math.min(adet - 1, esikler.filter((e) => hedef >= e).length));
       iste();
     };
 
@@ -116,7 +118,7 @@ export function Donusum({ manifest, asamalar }: DonusumProps) {
         img.src = '';
       }
     };
-  }, [manifest, adet]);
+  }, [manifest, adet, esikler]);
 
   return (
     <section ref={iz} data-asama={asama} className="group relative h-[520svh] bg-aku-ink">

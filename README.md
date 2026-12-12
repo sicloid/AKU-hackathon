@@ -56,9 +56,13 @@ flowchart LR
 - Modelden şemaya uygun JSON istenir ([`src/lib/schemas.ts`](src/lib/schemas.ts)), yanıt `zod` ile doğrulanır. Şemaya uymayan yanıt kullanıcıya gösterilmez.
 - Talimatlar: [`src/lib/prompts.ts`](src/lib/prompts.ts).
 
-### b) Üretimde: site yapay zekayla yazıldı
+### b) Üretimde: sitenin kendisi de yapay zekayla üretildi
 
-Kodun tamamı Claude Code ile, ortak ekip kuralları ([`AKU_SYSTEM_PROMPT.md`](AKU_SYSTEM_PROMPT.md)) altında yazıldı: dört kişi, aynı tasarım dili ve güvenlik kurallarıyla, birbirinin dosyasına dokunmadan çalıştı.
+- **Açılış filmi:** ana sayfada scroll ile oynayan dönüşüm klibi Gemini ile üretildi, 160 kareye ayrıldı ve `canvas` üzerinde kare kare oynatılıyor. Kullanılan istem:
+
+  > Time-lapse, static wide shot of a farm field, camera never moves. The field starts covered with piles of grey concrete debris and bricks under an overcast sky. The debris clears away, dark brown compost spreads over the soil, rows of green seedlings sprout and grow into tall tomato plants full of ripe red tomatoes in warm golden light. No people, no text. Photorealistic, cinematic.
+
+- **Kod:** tamamı Claude Code ile, ortak ekip kuralları ([`AKU_SYSTEM_PROMPT.md`](AKU_SYSTEM_PROMPT.md)) altında yazıldı: dört kişi, aynı tasarım dili ve güvenlik kurallarıyla, birbirinin dosyasına dokunmadan çalıştı.
 
 ## 4. Teknik mimari
 
@@ -72,7 +76,7 @@ src/
   lib/                  ai.ts · prompts.ts · schemas.ts · rate-limit.ts
 ```
 
-- Tanıtım sayfası statik üretilir ve istemci JavaScript'i neredeyse yoktur; hızlı açılır.
+- Tanıtım sayfası statik üretilir. Açılıştaki sahne (`src/components/Donusum.tsx`) sayfaya yapışık bir `canvas`tır: scroll konumu kare numarasına çevrilir, kareler `object-fit: cover` mantığıyla çizilir. Yeni klip `npm run kareler -- klip.mp4` ile takılır.
 - Panel tek sayfadır; sekmeler adresle açılır (`/panel#moloz`, `#toprak`, `#kompost`).
 - Veritabanı ve giriş sistemi yoktur; toprak kayıtları oturum içinde tutulur.
 

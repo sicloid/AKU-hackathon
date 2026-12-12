@@ -86,10 +86,11 @@ for (const set of SETLER) {
   const klasor = path.join(hedef, set.ad);
   rmSync(klasor, { recursive: true, force: true });
   mkdirSync(klasor, { recursive: true });
-  const yukseklik = Math.round((set.genislik * bilgi.height) / bilgi.width / 2) * 2;
+  const genislik = Math.min(set.genislik, bilgi.width);
+  const yukseklik = Math.round((genislik * bilgi.height) / bilgi.width / 2) * 2;
   calistir(FFMPEG, [
     '-y', '-v', 'error', ...girdiArg,
-    '-vf', `${secim},scale=${set.genislik}:${yukseklik}:flags=lanczos`,
+    '-vf', `${secim},scale=${genislik}:${yukseklik}:flags=lanczos`,
     '-fps_mode', 'passthrough', '-frames:v', String(kareSayisi),
     '-c:v', 'libwebp', '-quality', KALITE, '-compression_level', '6', '-an',
     path.join(klasor, '%04d.webp'),
@@ -98,9 +99,9 @@ for (const set of SETLER) {
   const toplamKB = dosyalar.reduce((t, d) => t + statSync(path.join(klasor, d)).size, 0) / 1024;
   const ortalama = toplamKB / dosyalar.length;
   manifest.kareSayisi = manifest.kareSayisi ? Math.min(manifest.kareSayisi, dosyalar.length) : dosyalar.length;
-  manifest[set.ad] = { genislik: set.genislik, yukseklik };
+  manifest[set.ad] = { genislik, yukseklik };
   console.log(
-    `  ${set.ad.padEnd(8)} ${dosyalar.length} kare · ${set.genislik}×${yukseklik} · ortalama ${ortalama.toFixed(0)} KB · toplam ${(toplamKB / 1024).toFixed(1)} MB`,
+    `  ${set.ad.padEnd(8)} ${dosyalar.length} kare · ${genislik}×${yukseklik} · ortalama ${ortalama.toFixed(0)} KB · toplam ${(toplamKB / 1024).toFixed(1)} MB`,
   );
   if (set.ad === 'masaustu' && ortalama > BUTCE_KB) {
     console.warn(`  UYARI: kare başına hedef ${BUTCE_KB} KB. FILM_KALITE=60 ile tekrar dene.`);
