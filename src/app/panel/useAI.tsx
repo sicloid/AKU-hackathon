@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Check, LoaderCircle, RotateCcw, Sparkles, TriangleAlert } from 'lucide-react';
+import { Check, TriangleAlert } from 'lucide-react';
 import { Kart } from '@/components/ui';
 import { useTarlaVarsa, type Adim } from './tarla';
 
@@ -13,7 +13,7 @@ type Durum<T> =
 
 type Govde = FormData | object;
 
-const GENEL_HATA = 'Yapay zeka şu an yanıt veremedi.';
+const GENEL_HATA = 'Yapay zekadan yanıt alınamadı.';
 
 /**
  * Bir AI route'una istek atar; yükleniyor, hata ve sonuç durumlarını yönetir.
@@ -57,7 +57,7 @@ export function useAI<T>(yol: string, adim?: 'moloz' | 'toprak' | 'kompost') {
         bildir('hazir');
         return veri as T;
       } catch {
-        setDurum({ tur: 'hata', mesaj: 'Bağlantı kurulamadı.' });
+        setDurum({ tur: 'hata', mesaj: 'Sunucuya bağlanılamadı. İnternet bağlantını kontrol et.' });
         bildir('hata');
         return null;
       }
@@ -72,48 +72,42 @@ export function useAI<T>(yol: string, adim?: 'moloz' | 'toprak' | 'kompost') {
   return { durum, calistir, tekrar };
 }
 
-const VARSAYILAN_ADIMLAR = [
-  'Veri yapay zekaya gönderildi',
-  'Model veriyi inceliyor',
-  'Yanıt hazırlanıyor ve doğrulanıyor',
-];
+const VARSAYILAN_ADIMLAR = ['Veri gönderildi', 'Yapay zeka yanıtı hazırlıyor'];
 
-/** Bekleme: yapay zekanın ne yaptığını adım adım ve geçen süreyle gösterir. */
+/**
+ * Bekleme: yalnızca bilinenleri söyler. İsteğin gönderildiği kesindir; modelin içinde ne kadar
+ * ilerlediği bilinmez, bu yüzden sahte ilerleme yok: sadece geçen süre.
+ */
 function Bekleme({ adimlar }: { adimlar: string[] }) {
   const [saniye, setSaniye] = useState(0);
   useEffect(() => {
     const sayac = window.setInterval(() => setSaniye((s) => s + 1), 1000);
     return () => window.clearInterval(sayac);
   }, []);
-  // Yanıtlar genelde 10–20 saniyede gelir; adım 5 saniyede bir ilerler, son adım yanıt gelene kadar açık kalır.
-  const aktif = Math.min(adimlar.length - 1, Math.floor(saniye / 5));
+  const [gonderildi, ...bekleyen] = adimlar;
 
   return (
-    <Kart className="flex flex-col gap-5" mesgul>
-      <div className="flex items-baseline justify-between gap-3">
-        <p role="status" className="font-semibold text-aku-green">
-          Yapay zeka çalışıyor
-        </p>
-        <p className="font-mono text-sm text-aku-ink/60 tabular-nums">{saniye} sn</p>
-      </div>
-      <ol className="flex flex-col gap-3">
-        {adimlar.map((adim, i) => (
-          <li
-            key={adim}
-            className={`flex items-center gap-3 ${i > aktif ? 'text-aku-ink/40' : ''}`}
-          >
-            {i < aktif ? (
-              <Check className="h-4 w-4 text-aku-green" />
-            ) : i === aktif ? (
-              <LoaderCircle className="h-4 w-4 animate-spin text-aku-green" />
-            ) : (
-              <span className="h-4 w-4 rounded-full border border-aku-ink/20" />
-            )}
+    <Kart className="flex flex-col gap-3 border-t border-aku-ink/10 pt-5 lg:border-t-0 lg:pt-0" mesgul>
+      <p role="status" className="font-semibold">
+        Yanıt bekleniyor
+      </p>
+      <ul className="flex flex-col gap-1.5 text-sm">
+        {gonderildi && (
+          <li className="flex items-center gap-2">
+            <Check aria-hidden className="h-4 w-4 text-aku-green" />
+            {gonderildi}
+          </li>
+        )}
+        {bekleyen.map((adim) => (
+          <li key={adim} className="pl-6 text-aku-ink/60">
             {adim}
           </li>
         ))}
-      </ol>
-      <p className="text-sm text-aku-ink/60">Yanıt genelde 10–20 saniyede gelir.</p>
+      </ul>
+      <p className="text-sm text-aku-ink/70">
+        <span className="font-mono tabular-nums">{saniye}</span> saniye geçti. Yanıt genelde 10–20
+        saniyede gelir.
+      </p>
     </Kart>
   );
 }
@@ -121,9 +115,9 @@ function Bekleme({ adimlar }: { adimlar: string[] }) {
 interface SonucAlaniProps<T> {
   durum: Durum<T>;
   tekrar: () => void;
-  /** Beklerken gösterilen adımlar; verilmezse genel adımlar kullanılır. */
+  /** Beklerken gösterilen adımlar: ilki gönderimdir (kesin), kalanlar modelin işi (süreye bağlanmaz). */
   adimlar?: string[];
-  /** Henüz istek yokken gösterilen ipucu */
+  /** Henüz istek yokken gösterilen tek satır yönerge */
   ipucu: string;
   children: (veri: T) => ReactNode;
   /** Sonucun sonunda gösterilen "sonraki adım" düğmesi; tıklanınca o adıma gider. */
@@ -146,30 +140,25 @@ export function SonucAlani<T>({
 
   if (durum.tur === 'sonuc') {
     return (
-      <div aria-live="polite" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {kaynak === 'yz' ? (
-            <p className="flex items-center gap-2 text-sm font-medium text-aku-green">
-              <Sparkles className="h-4 w-4" />
-              Yapay zeka {(durum.sureMs / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}{' '}
-              saniyede yanıtladı
-            </p>
-          ) : (
-            <p className="text-sm font-medium text-aku-ink/70">Kayıtlı örnek yanıt</p>
-          )}
+      <div
+        aria-live="polite"
+        className="flex min-w-0 flex-col gap-4 border-t border-aku-ink/10 pt-5 lg:border-t-0 lg:pt-0"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p className="text-sm text-aku-ink/70">
+            {kaynak === 'yz'
+              ? `Yapay zeka tahmini, ${Math.max(1, Math.round(durum.sureMs / 1000))} saniyede geldi.`
+              : 'Kayıtlı örnek yanıt; model bu kez çağrılmadı.'}
+          </p>
           <button
             type="button"
             onClick={tekrar}
-            className="flex cursor-pointer items-center gap-1.5 text-sm font-medium underline underline-offset-4"
+            className="cursor-pointer text-sm font-medium text-aku-green-dark underline underline-offset-4 hover:text-aku-ink"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
             Yeniden üret
           </button>
         </div>
         {children(durum.veri)}
-        <p className="text-xs text-aku-ink/60">
-          Bu bir yapay zeka tahminidir. Sahada karar vermeden önce ölçümle ve uzmanla doğrulayın.
-        </p>
         {sonraki && (
           <button
             type="button"
@@ -177,10 +166,9 @@ export function SonucAlani<T>({
               if (git) git(sonraki.adim);
               else window.location.hash = sonraki.adim;
             }}
-            className="flex cursor-pointer items-center gap-2 self-start rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white transition-colors hover:bg-aku-green-dark"
+            className="cursor-pointer self-start rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white hover:bg-aku-green-dark"
           >
             {sonraki.etiket}
-            <ArrowRight className="h-4 w-4" />
           </button>
         )}
       </div>
@@ -191,20 +179,17 @@ export function SonucAlani<T>({
 
   if (durum.tur === 'hata') {
     return (
-      <Kart className="flex flex-col items-start gap-4">
-        <p role="alert" className="flex items-center gap-2 font-medium text-aku-tomato">
-          <TriangleAlert className="h-5 w-5" />
+      <Kart className="flex flex-col items-start gap-3 border-t border-aku-ink/10 pt-5 lg:border-t-0 lg:pt-0">
+        <p role="alert" className="flex items-start gap-2 font-semibold">
+          <TriangleAlert aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-aku-soil" />
           {durum.mesaj}
         </p>
-        <p className="text-sm text-aku-ink/70">
-          Girdiğin veri duruyor; aynı istek yeniden gönderilir.
-        </p>
+        <p className="text-sm text-aku-ink/70">Girdiğin değerler silinmedi; aynı isteği yeniden gönder.</p>
         <button
           type="button"
           onClick={tekrar}
-          className="flex cursor-pointer items-center gap-2 rounded-xl bg-aku-green px-4 py-2 font-medium text-white transition-colors hover:bg-aku-green-dark"
+          className="cursor-pointer rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white hover:bg-aku-green-dark"
         >
-          <RotateCcw className="h-4 w-4" />
           Tekrar dene
         </button>
       </Kart>
@@ -212,10 +197,9 @@ export function SonucAlani<T>({
   }
 
   return (
-    <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-aku-ink/20 p-6 text-center">
-      <Sparkles className="h-6 w-6 text-aku-rubble" />
-      <p className="max-w-xs text-sm text-aku-ink/70">{ipucu}</p>
-    </div>
+    <p className="max-w-prose border-t border-aku-ink/10 pt-5 text-aku-ink/70 lg:border-t-0 lg:pt-0">
+      {ipucu}
+    </p>
   );
 }
 
@@ -234,16 +218,15 @@ export function FormDugmeleri({
       <button
         type="submit"
         disabled={mesgul}
-        className="flex cursor-pointer items-center gap-2 rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white transition-colors hover:bg-aku-green-dark disabled:cursor-not-allowed disabled:opacity-50"
+        className="cursor-pointer rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white hover:bg-aku-green-dark disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <Sparkles className="h-4 w-4" />
         {gonderMetni}
       </button>
       <button
         type="button"
         disabled={mesgul}
         onClick={ornek}
-        className="cursor-pointer rounded-xl border border-aku-ink/20 px-5 py-2.5 font-medium transition-colors hover:bg-aku-ink/5 disabled:cursor-not-allowed disabled:opacity-50"
+        className="cursor-pointer rounded-xl border border-aku-ink/25 bg-white px-5 py-2.5 font-medium hover:border-aku-ink/50 disabled:cursor-not-allowed disabled:opacity-50"
       >
         Örnek veriyle dene
       </button>

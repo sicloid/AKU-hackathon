@@ -182,3 +182,69 @@ useEffect(() => {
 - Toprak: `olcumEkle({ asama: 'moloz-sonrasi', girdi, sonuc })`; "Yeniden üret"te `olcumEkle({ … }, eskiNo)`.
 - Kompost: `kompostKaydet(sonuc)`; kayıtlı yanıt gösterirken `kaynak="kayitli"`.
 - Kaydetme fonksiyonları adımın durumunu kendisi `hazir` yapar.
+
+---
+
+## Arayüz temizliği: sekme dosyaları (şablon ve "yapay zeka izi" kalıntıları)
+
+Ortak çerçeve temizlendi ve `main`'de. Sizi etkileyen değişiklikler:
+
+- `Kart` artık kutu çizmiyor (kenarlık, zemin, gölge yok); her adımın beyaz yaprağını Panel çiziyor. Sonuç içinde `Kart` yerine düz `div` kullanın.
+- `Etiket` artık büyük harfli küçük mono yazı değil, düz bir grup adı.
+- `Rozet` tek biçim: ince çerçeveli; durum için **kırmızı yok** (en ağır seviye mürekkep rengi). Rozetin metni seviyeyi de yazsın ("Asbest riski: orta").
+- `BuyukSayi` varsayılan olarak küçük; yalnızca toprak sağlık skoruna `ana` verin. Ekranda tek büyük sayı skor olsun.
+- Bekleme, hata ve boş durum metinlerini `SonucAlani` çiziyor; sonuç başlığı "Yapay zeka tahmini, N saniyede geldi." Her sonucun altındaki genel uyarı kalktı; sizin alana özgü tek notunuz kalsın.
+- Odak halkası koyu yeşil. Uyarı metinlerinde `text-aku-tomato` yerine `text-aku-soil`.
+
+Genel kurallar: süs ikonu yok (ikon yalnızca yön ve eylem için), düğme sonuna ok yok, orta noktayla (`·`) birleştirilmiş meta satırı yok, kesik çizgili boş kutu yok, aynı şeyi iki kez söyleyen yardım cümlesi yok. Satır numaraları yaklaşık; dosyanız değiştiyse metni arayın.
+
+### Mert · `MolozSekmesi.tsx`
+
+| # | Şimdi | Olacak |
+|---|---|---|
+| MS1 | "Yapay zeka malzemeleri tanır, asbest riskini tahmin eder ve her parçayı doğru hatta yönlendirir." | "Tarladaki molozun net bir fotoğrafını yükle." |
+| MS2 | Yükleme alanı: `border-dashed … bg-aku-sand … transition-colors hover:border-aku-green` | `rounded-xl border border-aku-ink/25 bg-white p-4 hover:border-aku-ink/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-aku-green-dark` |
+| MS3 | `<Upload … />` ikonu | Sil; "Fotoğraf seç" yazısı yeter |
+| MS4 | "JPEG, PNG veya WebP · en fazla 25 MB" | "JPEG, PNG ya da WebP; en fazla 25 MB" (M4'ten sonra sınırı güncelle) |
+| MS5 | `<Etiket>Asbest riski</Etiket>` + ikonlu rozet | Tek rozet: `Asbest riski: {seviye adı, küçük harf}`; `ShieldAlert` silinir |
+| MS6 | `<Etiket>Malzeme oranları ve yönlendirme</Etiket>` | `<h3 className="font-semibold">Malzeme ve gideceği hat</h3>` |
+| MS7 | `{HAT_ADI[m.hat]} <ArrowRight/> {m.urun}` | `<span className="font-medium">{HAT_ADI[m.hat]}:</span> {m.urun}` |
+| MS8 | İpucu: "Bir fotoğraf yükle; … burada görünecek." | "Henüz analiz yok. Fotoğraf seç ya da örnek fotoğrafla dene." |
+| MS9 | Uyarı `text-aku-tomato` | `text-aku-soil` |
+| MS10 | Bekleme adımları (üç adım) | `['Fotoğraf gönderildi', 'Malzemeler tanınıyor; asbest riski ve hatlar belirleniyor']` |
+| MS11 | "Örnek görsel yüklenemedi." | "Örnek fotoğraf açılamadı. Sayfayı yenileyip yeniden dene." |
+| MS12 | Sonuçta `<Kart className="flex flex-col gap-6">` | `<div className="flex flex-col gap-6">`; laboratuvar notu tek uyarı olarak kalsın |
+
+### Bilgehan · `ToprakSekmesi.tsx`
+
+| # | Şimdi | Olacak |
+|---|---|---|
+| TS1 | `<BuyukSayi etiket="Toprak sağlık skoru" …>` | `<BuyukSayi ana …>`: projenin tek ölçütü büyük görünsün |
+| TS2 | Senaryo "Kompost sonrası", asbest 0,08 | "Temizlik ve kompost sonrası"; seçilince altında: "Asbesti uzman temizliği düşürür; kompost organik maddeyi, nemi ve pH'ı düzeltir." (B0) |
+| TS3 | Sonuçta girdileri tekrarlayan beş `bg-aku-sand` kutucuk | Tüm blok silinsin; değerler formda ve tabloda var |
+| TS4 | İki `rounded-xl bg-aku-sand p-4` kutu, `Sprout` / `CalendarCheck` ikonlu | İkonsuz iki satır: "Kompost dozu … ton/dönüm", "Ekime hazır … hafta"; üstte ince çizgi, yalnızca sayı mono; notlar altta küçük |
+| TS5 | `<Etiket>Kayıt #{no} · {saat}</Etiket>` + "+N puan önceki ölçüme göre" | "Ölçüm {no}, saat {saat}"; fark yalnızca girdi değiştiyse gösterilsin (B2) |
+| TS6 | Riskler renkli rozet çipleri | Düz liste: `<li><span className="font-medium">{başlık}</span>, {seviye adı} risk</li>` |
+| TS7 | "… yapay zeka sağlık skorunu ve iyileştirme planını çıkarır" + `<Etiket>Hazır aşama seç</Etiket>` | "Tarladan alınan beş ölçümü gir ya da hazır bir aşama seç." + düz "Hazır aşama" |
+| TS8 | Düğme "Toprağı değerlendir" | "Ölçümü değerlendir" |
+| TS9 | İpucu: "Ölçümü gönder; … burada görünecek." | "Henüz ölçüm yok. Değerleri gir ya da örnek ölçümü gönder." |
+| TS10 | "Bu değerlendirme risk tahmini sunar; kesin asbest…" | "Kesin asbest tespiti laboratuvar analizi gerektirir." |
+| TS11 | "Ölçüm değerleri geçerli aralıklarda olmalı." (kırmızı) | "pH 0–14, nem ve organik madde %0–100, sıcaklık −20–60 °C arasında olmalı." (`text-aku-soil`) |
+| TS12 | Tablo: "Ölçüm kayıtları", `Bu oturum · n kayıt`, çöp kutulu "Temizle", mono büyük harf başlıklar, satırlarda rozet, hover | "Tarla izleme"; "{n} ölçüm"; "Ölçümleri sil" (ikonsuz); başlıklar `text-xs font-medium text-aku-ink/70`; durum düz metin; hover yok; B0b kilidi kalksın |
+
+### Barış · `KompostSekmesi.tsx`
+
+| # | Şimdi | Olacak |
+|---|---|---|
+| KS1 | "Yemekhane atık kaydı" / "Ayrı toplanan atığı gir…" / "Pişmiş yemek, yağ, et ve süt ürünleri için tesisin kabul koşullarına bak." | Başlık "Mutfak artığı"; yardım: "Yemekhane mutfağında kaynağında ayrılan sebze-meyve artığı ve çay-kahve posası."; not: "Pişmiş yemek ve tabak artığı ayrı tesise gider." |
+| KS2 | `<Rozet>Örnek senaryo / Yapay zeka önerisi</Rozet>` + "… kg/gün · ayda N gün" | "Girdi: günde {kg} kg, ayda {gün} toplama günü."; kaynak bilgisi `SonucAlani`'na `kaynak` ile (K0, K1) |
+| KS3 | Renkli mono sayılar, kg ve m² | "Aylık kompost: … ton", "Uygulanabilecek alan: … dönüm"; renk yok, yalnızca sayı mono |
+| KS4 | İki `BuyukSayi` (olgunlaşma, "Model skoru") + çubuk | "Olgunlaşma: {gün} gün (yaklaşık {hafta} hafta)"; "Karışım verimi: {n} / 100" düz satır, çubuksuz. Skorla yarışan ikinci "skor" olmasın |
+| KS5 | `rounded-xl bg-aku-sand p-3 text-xs` varsayım kutusu | Kutusuz küçük yazı: "Hesap: atığın %30–40'ı komposta döner; dönüme 2–4 ton uygulanır. Araziye uygulamadan önce toprak ve kompost analizi yapılır." (K2'den sonra dozu toprağın önerisinden al) |
+| KS6 | Düğme "Kompost planı çıkar" | "Kompostu planla" |
+| KS7 | "Günlük atık (kg)" / "Aylık toplama günü" | "Günlük mutfak artığı (kg)" / "Ayda kaç gün toplanır" |
+| KS8 | İpucu: "Atığı kaydet veya örnek veriyi kullan. … burada görünecek." | "Henüz plan yok. Günlük artığı ve türünü gir ya da örnekle dene." |
+| KS9 | `<Etiket>Öneriler</Etiket>` + yeşil `·` işareti + `key={o}` | `<h3 className="font-semibold">Öneriler</h3>` + `<ul className="list-disc pl-5 text-sm marker:text-aku-ink/40">` + `key={`${i}-${o}`}` |
+| KS10 | `<Etiket>Başlangıç karışımı</Etiket>`, `key={k.bilesen}` | `<h3 className="font-semibold">Başlangıç karışımı</h3>`, `key={`${i}-${k.bilesen}`}` |
+| KS11 | Bekleme adımları (üç adım) | `['Atık bilgisi gönderildi', 'Karışım, miktar ve süre hesaplanıyor']` |
+| KS12 | Uyarı `text-aku-tomato` | `text-aku-soil` |
