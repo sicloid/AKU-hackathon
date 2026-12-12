@@ -1,5 +1,5 @@
 // Örnek pasaportlar: YZ anahtarı yokken /api/analyze bunları döndürür, arayüz bunlarla geliştirilir.
-// SENTETİK. Sahibi: YZ rolü.
+// SENTETİK. Sahibi: Barış.
 import type { AtikPasaportu, Modul } from "../lib/types";
 
 export const ORNEKLER: Record<Modul, AtikPasaportu> = {

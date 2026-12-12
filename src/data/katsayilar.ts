@@ -1,5 +1,5 @@
 // ÖRNEK VE KABA VARSAYIMLAR — doğrulanmadı. Sunumdan önce kaynaklı değerlerle değiştirin.
-// Moloz demosundaki TL/ton ve kg CO2/ton değerleri kg başına çevrildi. Sahibi: Motor rolü.
+// Moloz demosundaki TL/ton ve kg CO2/ton değerleri kg başına çevrildi. Sahibi: Barış.
 import type { Malzeme } from "../lib/types";
 
 export const KATSAYILAR: Record<Malzeme, { tl_kg: number; co2_kg_kg: number }> = {

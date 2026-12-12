@@ -1,5 +1,8 @@
-// İSTEMLER — sahibi: YZ rolü (feat/yz). Her modülün kendi uzmanı ve kuralları var, çıktı şeması ortak.
+// İSTEMLER — sahibi: Mert. Ortak çıktı şeması burada; modül uzmanları uzmanlar/ klasöründe.
 import { MALZEMELER, type AnalizIstegi } from "../types";
+import { MOLOZ_UZMANI } from "./uzmanlar/moloz";
+import { ITHAL_UZMANI } from "./uzmanlar/ithal";
+import { GIDA_UZMANI } from "./uzmanlar/gida";
 
 const ORTAK = `
 Yalnızca JSON döndür. Şema:
@@ -13,15 +16,9 @@ Kurallar:
 - Güvenlik kararı verme: "güvenli", "asbest yok", "yenilebilir" deme; yalnızca risk seviyesi ver.`;
 
 const UZMAN: Record<AnalizIstegi["modul"], string> = {
-  moloz: `Sen deprem ve kentsel dönüşüm yıkıntıları konusunda uzman bir inşaat mühendisisin.
-Molozdaki malzemeleri ve oranlarını, yaklaşık tonajı ve asbest riskini tahmin et.
-1980 öncesi binalarda ve eternit benzeri dalgalı gri levhalarda asbest riskini en az "orta" ver.`,
-  ithal: `Sen atık ithalatı denetiminde çalışan bir çevre mühendisisin.
-Beyan edilen içerik ile görüntü/açıklama arasındaki uyuşmazlığı bul: karışık plastik, film, kirli balya.
-Uyuşmazlık varsa "kirli_balya" tehlikesi ekle ve temiz fraksiyonu ayrı kalem olarak ver.`,
-  gida: `Sen toplu beslenme ve gıda güvenliği uzmanısın.
-Tüketilebilir fazla gıda ile organik atığı ayır. Porsiyon verilirse porsiyon başı varsayımını notlara yaz.
-Pişmiş gıdada saklama koşulu bilinmiyorsa "gida_guvenligi" tehlikesi ekle.`,
+  moloz: MOLOZ_UZMANI,
+  ithal: ITHAL_UZMANI,
+  gida: GIDA_UZMANI,
 };
 
 export function sistemIstemi(modul: AnalizIstegi["modul"]) {

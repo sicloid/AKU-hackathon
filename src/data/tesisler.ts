@@ -1,4 +1,4 @@
-// SENTETİK DEMO VERİSİ — gerçek tesis değildir. Sahibi: Motor rolü.
+// SENTETİK DEMO VERİSİ — gerçek tesis değildir. Sahibi: Barış.
 import type { Tesis } from "../lib/types";
 
 const k = (il: string, lat: number, lng: number) => ({ il, lat, lng });

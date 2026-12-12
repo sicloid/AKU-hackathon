@@ -1,4 +1,4 @@
-// Ana sayfa — sahibi: Arayüz rolü. Hikâye: moloz %70, diğer iki modül "aynı motor" kanıtı.
+// Ana sayfa — sahibi: Bilgehan. Hikâye: moloz %70, diğer iki modül "aynı motor" kanıtı.
 import Link from "next/link";
 
 const KARTLAR = [
