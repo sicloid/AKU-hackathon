@@ -1,5 +1,16 @@
 # AKU görevler
 
+> **GÜNCEL DURUM (13 Aralık 01:45) — önce bunu oku.**
+> Panel hâlâ tek ürün gibi çalışmıyor; üç araç ve simülasyon birbirinden kopuk. Bunu tek elden bitirmek için **üç sekme dosyası, API route'ları ve panel sayfası şu andan itibaren Şükrü'nün ajanlarında.** Lütfen şu dosyalara dokunmayın ve bunlarla ilgili PR açmayın: `src/app/panel/**`, `src/app/api/ai/**`, `src/app/simulasyon/**`, `src/lib/**`, `src/components/**`, `src/app/page.tsx`.
+> **main'e yalnızca Şükrü birleştirir.** Kendi PR'ınızı kendiniz birleştirmeyin.
+>
+> Yeni görevler (kod değil, teslim için gerekli):
+> - **Mert:** (1) `ornek-moloz.jpg` fotoğrafının kaynağı ve kullanım hakkı: nereden alındı? Şükrü'ye yaz. (2) Sunum: 5 dakikalık akış ve slaytlar; canlı demo adımları "Örnek tarlayla başla" üzerinden.
+> - **Bilgehan:** Canlı siteyi (https://aku-hackathon.vercel.app) kendi telefonunda ve bir bilgisayarda baştan sona dene; gördüğün her hatayı ekran görüntüsüyle Şükrü'ye yaz (taşma, okunmayan yazı, yanlış sayı, takılan adım). Her yayından sonra tekrarla.
+> - **Barış:** README'yi son ürüne göre güncelle (aşağıdaki "Ortak kararlar"a uy), 60 saniyelik tanıtım videosunu son arayüzle yeniden çek; ekran görüntülerini yenile. Dosyalar: `README.md`, `docs/*`.
+>
+> Aşağıdaki eski görev tabloları (M1, B1, K1 … ve sekme temizlik listeleri) artık Şükrü'nün ajanlarının iş listesidir; bilgi için duruyor.
+
 Güncelleyen: Şükrü. Kaynak: 13 Aralık gecesi yapılan üç denetim (hikâye, yapay zeka arayüzleri, teknik). Teslim **13:00**; kod donması **11:30**.
 
 Kurallar değişmedi: `AKU_SYSTEM_PROMPT.md` ve `MARKA.md`. Herkes yalnızca kendi dosyasında çalışır, `main`'e PR açar, Şükrü birleştirir.
