@@ -24,10 +24,10 @@ export default function PanelSayfasi() {
           </Link>
           <div className="flex flex-col gap-2">
             <Logo />
-            <h1 className="mt-4 font-display text-5xl leading-none font-extrabold tracking-tight uppercase md:text-7xl">
-              Bir tarla, tek döngü
+            <h1 className="mt-4 font-display text-5xl leading-none font-extrabold tracking-tight uppercase md:text-6xl">
+              Bir tarla, tek döngü.
             </h1>
-            <p className="max-w-2xl text-aku-ink/70 md:text-lg">
+            <p className="max-w-2xl text-aku-ink/70">
               Moloz kalkar, toprak ölçülür, toprağın istediği kompost planlanır, tarla ekime
               açılır. Tanıma, skor ve dozu yapay zeka verir; ton, gün ve haftayı kod hesaplar.
             </p>
