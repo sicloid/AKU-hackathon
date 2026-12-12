@@ -1,34 +1,35 @@
 # Atıktan Kaynağa
 
-**Deprem molozunu belediye ürünlerine, yemekhane atığını toprağı iyileştiren komposta dönüştüren ve her adımı yapay zekayla yöneten döngü.**
+**Deprem molozunun geri kazanımını, yemekhane hazırlık artıklarından kompost üretimini ve toprak ölçümlerinin değerlendirilmesini bir araya getiren yapay zeka prototipi.**
 
 Takım AKU · Gençlik 2053 Hackathon · Tema: *Yapay Zeka ile Sürdürülebilir Gelecek Tasarlamak*
 
-- **Canlı demo:** _eklenecek (Vercel)_
-- **Tanıtım videosu:** _eklenecek_
+- **Canlı demo:** https://aku-hackathon.vercel.app
+- **Tanıtım videosu:** [60 saniyelik AKU demosu](docs/aku-tanitim.mp4)
 
-<!-- Ekran görüntüsü / GIF: docs/ altına koyup buraya bağla -->
-> _Ekran görüntüsü / GIF yeri_
+![Kompost Planlayıcı masaüstü örnek sonucu](docs/kompost-masaustu.png)
+
+[Mobil ekran görüntüsü](docs/kompost-mobil.png)
 
 ---
 
 ## 1. Sorun ve çözüm
 
-**Sorun.** Depremden sonra molozlar tarım arazilerini kapladı ve asbest gibi maddelerle toprağı zehirledi. Bu araziler üretimden çıktı.
+**Sorun.** Deprem enkazı tarım arazilerinin kullanımını engelleyebilir. Asbest şüphesi olan sahaların yeniden kullanımı uzman incelemesi gerektirir. Yemekhanelerde ise ayrı toplanabilen organik atıklar düzenli olarak oluşur. [Toprakta asbest yönetimi](https://www.epa.nsw.gov.au/Your-environment/Contaminated-land/other-contamination-issues/managing-asbestos-in-and-on-land) · [KTÜ kampüs uygulaması](https://dents.ktu.edu.tr/surdurulebilirlik/kampus-gida-atiklarinin-takibi-2025)
 
 **Çözüm iki koldan ilerler ve aynı tarlada buluşur:**
 
 | Kol | Girdi | Süreç | Çıktı |
 |---|---|---|---|
-| **Moloz** | Araziyi kaplayan enkaz | Kaldırma, yapay zekayla ayrıştırma | İnşaat demiri, tuğla / parke taşı / yol dolgusu, plastik boru |
-| **Toprak** | Üniversite yemekhanelerinde çöpe giden yemek | Toplama, kompostlama | Zehirlenen toprağı iyileştiren toprak katkısı |
+| **Moloz** | Araziyi kaplayan enkaz | Fotoğrafla ön sınıflandırma, uzman incelemesi ve tesiste ayrıştırma | Geri kazanıma uygun metal ve agrega |
+| **Toprak** | Üniversite yemekhanelerinden ayrılan hazırlık artığı | Kaynağında toplama ve kompostlama | Analiz sonrası uygun arazide kullanılabilecek toprak katkısı |
 
 ## 2. Temaya uygunluk ve sürdürülebilir etki
 
-- **İki atık, sıfır çöp.** Moloz düzenli depolamaya değil üretim hattına; yemek atığı çöpe değil toprağa gider.
-- **Kaybedilen tarım arazisi geri kazanılır.** Hedef ölçüt tek ve somut: arazi yeniden ekilebilir hale geldi mi?
+- **İki atık akışı.** Geri kazanıma uygun moloz üretim hattına, ayrıştırılmış hazırlık artığı kompost hattına yönlendirilir.
+- **Arazinin yeniden kullanımı.** Hedef, araziyi yeniden kullanıma hazırlamaktır. Ekim uygunluğunu sahada yapılan analiz ve uzman değerlendirmesi belirler.
 - **Yerel döngü.** Belediye kendi molozundan kendi altyapı malzemesini, kampüs kendi atığından çevresindeki toprağın gübresini üretir.
-- **Ölçülebilir.** Toprak sağlık skoru, asbest değeri ve kompost verimi kaydedilir; iyileşme tahmin değil veridir.
+- **Ölçülebilir.** Toprak ölçümleri oturumda kayıt altına alınır. Kompost miktarı ve uygulama alanı, açık varsayımlarla hesaplanan senaryo tahminleridir.
 
 ## 3. Yapay zeka entegrasyonu
 
@@ -38,7 +39,16 @@ Takım AKU · Gençlik 2053 Hackathon · Tema: *Yapay Zeka ile Sürdürülebilir
 |---|---|---|
 | **Moloz Analizi** | Moloz fotoğrafı | Malzeme oranları, asbest riski, her malzeme için üretim hattı ve çıkacak ürün |
 | **Toprak Sağlığı** | pH, nem, sıcaklık, organik madde, asbest | 0–100 sağlık skoru, riskler, iyileştirme adımları, kompost dozu, ekime hazır olma tahmini; ölçümler oturum boyunca kayıt tablosunda birikir |
-| **Kompost Planlayıcı** | Günlük atık (kg), atık türleri | Kompost miktarı ve süresi, karışım önerisi, iyileştirilecek alan (m²), verimlilik skoru |
+| **Kompost Planlayıcı** | Günlük ayrılmış atık (kg), aylık toplama günü, atık türleri | Modelden başlangıç karışımı, olgunlaşma süresi ve model skoru. Sunucuda hesaplanan kompost miktarı ve uygulama alanı aralıkları. |
+
+#### Kompost demosu ve varsayımları
+
+1. [Kompost Planlayıcı](https://aku-hackathon.vercel.app/panel#kompost) sekmesinde **Örnek veriyle dene** düğmesi, günlük 100 kg sebze-meyve hazırlık artığı ve çay-kahve posası ile ayda 22 toplama günü olan sentetik bir senaryo açar. Hazır karışım ve örnek skor, canlı model çağrısı gerektirmez.
+2. Sunucu aylık atığı günlük kg ile toplama gününü çarparak bulur. Örnek %30–40 dönüşüm oranıyla **660–880 kg** kompost öngörülür. Bu aralığı 2–4 kg/m² uygulama dozu varsayımıyla birleştirince **165–440 m²** elde edilir. Bu katsayılar demo girdileridir. Bir kampüsün gerçek verimi için giren atık, eklenen kuru malzeme ve çıkan kompost ayrı ayrı tartılır. [Kampüs kompostu kütle dengesi çalışması](https://www.ukm.my/jsm/pdf_files/SM-PDF-44-4-2015/06%20Chee%20Guan%20Ng.pdf)
+3. **Kompost planı çıkar** düğmesi canlı modelden karışım, tahmini olgunlaşma süresi ve karışım skoru ister. Bu skor model değerlendirmesidir. Yöntem, nem ve havalandırma olgunlaşma süresini etkiler. Et, süt, yağ ve tabak artıkları için tesisin kabul koşulları değerlendirilir. [Üniversiteler İçin Sıfır Atık Uygulama Kılavuzu](https://webdosya.csb.gov.tr/db/tuca/duyurular/un-vers-teler-ic-n-sifir-atik-yonet-m-s-stem--uygulama-kilavuzu-20240313084724.pdf#page=18) · [KTÜ kampüs uygulaması](https://dents.ktu.edu.tr/surdurulebilirlik/kampus-gida-atiklarinin-takibi-2025)
+4. Uygulama dozu toprak ve kompost analizine göre belirlenir. Asbest şüphesi olan bir arazinin yönetimi uzman incelemesi gerektirir. [Kompost uygulama rehberi](https://extension.illinois.edu/sites/default/files/2025-05/accessibledocuments/how-use-compost.pdf#page=2) · [Toprakta asbest yönetimi](https://www.epa.nsw.gov.au/Your-environment/Contaminated-land/other-contamination-issues/managing-asbestos-in-and-on-land)
+
+`/api/ai/kompost` belgelenen senaryoda `{ "ornek": true }` ile API anahtarı olmadan sonuç döndürür. Elle girilen kayıtta `gunlukKg`, `atikTurleri` ve isteğe bağlı `toplamaGunu` kullanılır.
 
 ```mermaid
 flowchart LR
@@ -93,7 +103,7 @@ src/
 
 ## 5. Özgünlük
 
-Moloz geri dönüşümü ve gıda atığından kompost ayrı ayrı bilinen işlerdir. Bizim yaptığımız, **iki atık akışını tek döngüde birleştirmek**: molozun zehirlediği toprağı, başka bir atıkla iyileştirmek. Biri sorunu kaldırır, diğeri hasarı onarır; ikisi aynı tarlada buluşur. Yapay zeka bu döngünün her halkasında karar verir: moloz nereye gidecek, toprak ne durumda, ne kadar kompost gerekli.
+Prototip, **iki atık akışını aynı panelde** ele alır. Yapay zeka molozun görünen içeriğini sınıflandırır, toprak ölçümlerini yorumlar ve kompost için başlangıç karışımı önerir. Tesis kabulü, tehlikeli atık işlemleri ve tarımsal uygulama kararları ilgili uzmanların değerlendirmesine dayanır.
 
 ## 6. Kurulum
 
