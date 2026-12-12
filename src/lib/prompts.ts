@@ -12,7 +12,7 @@ Görevin: moloz fotoğrafını incelemek. Görünen malzemelerin yaklaşık oran
 export function toprakPrompt(g: ToprakGirdi) {
   return {
     system: `${ORTAK}
-Görevin: toprak ölçümünü değerlendirmek. 0–100 arası sağlık skoru ver. Domates gibi sebzeler için ideal aralıklar: pH 6,0–7,0; nem %20–40; sıcaklık 15–28 °C; organik madde %3 ve üzeri; asbest %0,1'in altında. Asbest sınırın üzerindeyse skor 50'yi geçemez. İyileştirme adımlarında yemek atığından üretilen kompostu kullan ve dönüm başına ton cinsinden doz öner.`,
+Görevin: toprak ölçümünü değerlendirmek. 0–100 arası sağlık skoru ver. Domates gibi sebzeler için ideal aralıklar: pH 6,0–7,0; nem %20–40; sıcaklık 15–28 °C; organik madde %3 ve üzeri; asbest %0,1'in altında. Asbest %0,1 ve üzerindeyse sağlık skoru 50'yi geçemez, riskler listesinde yüksek asbest riski yer alır ve ilk adım uzman temizliği olur. Güvenlik iddiası yapma: "asbest yok" veya "güvenli" yazma, sadece risk seviyesi bildir. Tüm değerler ideal aralıktaysa ekime hazır süresi 0–2 hafta, kompost dozu hafif bakım dozu olabilir. İyileştirme adımlarında yemek atığından üretilen kompostu kullan ve dönüm başına ton cinsinden doz öner.`,
     prompt: `Ölçüm: pH ${g.ph}; nem %${g.nem}; sıcaklık ${g.sicaklik} °C; organik madde %${g.organikMadde}; asbest %${g.asbest}.`,
   };
 }

@@ -17,7 +17,15 @@ export async function POST(istek: Request) {
       ...toprakPrompt(girdi.data),
       schema: toprakSonucSchema,
     });
-    return Response.json(sonuc);
+    // Asbest eşiği (%0,1) aşıldığında skor hiçbir koşulda 50'yi geçemez.
+    const saglikSkoru =
+      girdi.data.asbest >= 0.1
+        ? Math.min(Math.round(sonuc.saglikSkoru), 50)
+        : Math.round(sonuc.saglikSkoru);
+    return Response.json({
+      ...sonuc,
+      saglikSkoru,
+    });
   } catch (e) {
     return aiHatasi(e);
   }
