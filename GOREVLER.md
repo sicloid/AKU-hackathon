@@ -127,3 +127,58 @@ Genel durum iyi: lint ve build temiz; canlı istemci paketinde anahtar ya da sa�
 - **Ağ:** salon Wi-Fi'ında jüri ve sunum bilgisayarı aynı IP'yi paylaşır; IP başına 10 istek sınırı sunumun ortasında dolabilir. Sunumu **mobil veri ya da ayrı hotspot** üzerinden yapın.
 - **Hareket ayarı:** Windows'ta "Animasyon efektleri" kapalıysa açılış filmi kendiliğinden oynamaz. Sunum bilgisayarında Ayarlar › Erişilebilirlik › Görsel efektler › Animasyon efektleri **açık** olsun; provada kontrol edin.
 - **Yedek:** yapay zeka yanıt vermezse ana sayfadaki kayıtlı gerçek yanıtlar gösterilebilir.
+
+---
+
+## Ş1 birleşti: ortak tarla sözleşmesi
+
+`git pull` ile gelir. M1, B1, K1 artık başlayabilir. Sekme dosyalarınız değişmedi; eskisi gibi derleniyor.
+
+```ts
+// src/app/panel/tarla.tsx
+export type Adim = 'moloz' | 'toprak' | 'kompost' | 'dongu';
+export type OlcumAsamasi = 'moloz-sonrasi' | 'kompost-sonrasi' | 'serbest';
+export interface Olcum { no: number; saat: string; asama: OlcumAsamasi; girdi: ToprakGirdi; sonuc: ToprakSonuc }
+export interface Tarla {
+  ad: string; alanDonum: number; molozTon: number;   // varsayılan: 'Örnek tarla', 5 dönüm, 400 ton
+  moloz: MolozSonuc | null;
+  olcumler: Olcum[];                                  // en yeni başta
+  kompost: KompostSonuc | null;
+  otomatik: boolean;                                  // "Örnek tarlayla başla" açar
+  durum: Record<'moloz' | 'toprak' | 'kompost', 'bos' | 'calisiyor' | 'hazir' | 'hata'>;
+}
+const { tarla, molozKaydet, olcumEkle, kompostKaydet, ayarla, ornekBaslat, sifirla, git } = useTarla();
+// olcumEkle(o, yerine?)  → yerine: değiştirilecek kaydın no'su ("Yeniden üret" için)
+
+// Hazır hesaplar (kod, yapay zeka değil); girdi eksikse null döner
+ilkOlcum(tarla)  sonOlcum(tarla)
+urunTonlari(tarla)          // [{ hat, urun, ton }]  molozTon × oran
+kompostIhtiyaciTon(tarla)   // ilk ölçümün dozu × alan
+gunlukKompostTon(tarla)  gerekliToplamaGunu(tarla)  ekimeKalanHafta(tarla)  donguIlerleme(tarla) // 0–4
+```
+
+```tsx
+// src/app/panel/useAI.tsx
+useAI<T>(yol, adim?)                       // adim verilirse çalışma durumu tarlaya bildirilir
+<SonucAlani … sonraki={{ etiket: 'Toprağı ölç', adim: 'toprak' }} kaynak="yz" | "kayitli" />
+```
+
+Sekmede kullanım (Moloz örneği):
+
+```tsx
+const { tarla, molozKaydet } = useTarla();
+const { durum, calistir, tekrar } = useAI<MolozSonuc>('/api/ai/moloz', 'moloz');
+const gonder = async (g: FormData) => { const s = await calistir(g); if (s) molozKaydet(s); };
+
+// Otomatik çalışma: setState'i effect gövdesinde çağırma; ref'i yalnızca effect içinde oku
+const calisti = useRef(false);
+useEffect(() => {
+  if (!tarla.otomatik || tarla.moloz || calisti.current) return;
+  calisti.current = true;
+  void ornek();   // kendi örnek gönderme fonksiyonun
+}, [tarla.otomatik, tarla.moloz]);
+```
+
+- Toprak: `olcumEkle({ asama: 'moloz-sonrasi', girdi, sonuc })`; "Yeniden üret"te `olcumEkle({ … }, eskiNo)`.
+- Kompost: `kompostKaydet(sonuc)`; kayıtlı yanıt gösterirken `kaynak="kayitli"`.
+- Kaydetme fonksiyonları adımın durumunu kendisi `hazir` yapar.
