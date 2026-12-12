@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { Logo } from '@/components/Logo';
+import TarlaKamerasi from '../simulasyon/TarlaKamerasi';
 import Panel from './Panel';
+import PanelKonumu from './PanelKonumu';
 
 export const metadata: Metadata = {
   title: 'Yapay Zeka Paneli',
@@ -22,18 +24,30 @@ export default function PanelSayfasi() {
             <ArrowLeft className="h-4 w-4" />
             Ana sayfaya dön
           </Link>
+          <Logo />
+        </header>
+        <section className="flex flex-col gap-4">
+          <h1 className="font-display text-5xl leading-none font-extrabold tracking-tight uppercase md:text-7xl">
+            Tarlayı canlı izle
+          </h1>
+          <p className="max-w-2xl text-aku-ink/70 md:text-lg">
+            Yemekhane atığından yapılan kompostu azalt ya da artır. Toprağın nemi, sağlığı ve
+            görüntüsü birkaç saniye içinde nasıl değişiyor, kamerada gör.
+          </p>
+          <TarlaKamerasi />
+        </section>
+        <PanelKonumu>
           <div className="flex flex-col gap-2">
-            <Logo />
-            <h1 className="mt-4 font-display text-5xl leading-none font-extrabold tracking-tight uppercase md:text-7xl">
+            <h2 className="font-display text-5xl leading-none font-extrabold tracking-tight uppercase md:text-7xl">
               Bir tarla, tek döngü
-            </h1>
+            </h2>
             <p className="max-w-2xl text-aku-ink/70 md:text-lg">
               Moloz kalkar, toprak ölçülür, toprağın istediği kompost planlanır, tarla ekime
               açılır. Tanıma, skor ve dozu yapay zeka verir; ton, gün ve haftayı kod hesaplar.
             </p>
           </div>
-        </header>
-        <Panel />
+          <Panel />
+        </PanelKonumu>
       </div>
     </main>
   );
