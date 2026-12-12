@@ -85,3 +85,45 @@ Dosyalar: `src/app/page.tsx`, `src/components/*`, `src/app/panel/Panel.tsx`, `ta
 3. **Birimler:** alan **dönüm**, kompost **ton**, süre **hafta** (olgunlaşma günle söylenebilir). m² ve kg yalnızca girdi alanlarında.
 4. **Gerçek ve kayıtlı yanıt ayrılır:** modelden gelmeyen hiçbir şeyin yanında "yapay zeka yanıtladı" yazmaz.
 5. **Bekleme:** yanıtlar 10–20 saniye sürüyor. Demo öncesi aynı ağdan tekrar tekrar deneme yapmayın; sağlayıcı sınırı dakikada 10 istek ve anahtar ortak.
+
+---
+
+## Teknik denetim ekleri (13 Aralık, canlı site ve kod)
+
+Genel durum iyi: lint ve build temiz; canlı istemci paketinde anahtar ya da sağlayıcı izi yok; hata yanıtları sızdırmıyor; 360–1440 px arasında yatay taşma yok.
+
+### Mert (ek)
+
+| # | İş | Efor |
+|---|---|---|
+| M3 | **Dosya içeriğini doğrula.** Route yalnızca istemcinin bildirdiği türe bakıyor; içinde `hello` yazan bir dosya `image/jpeg` diye gönderilince sağlayıcıya gidip kotadan yiyor. Gövdenin ilk baytlarına bak (JPEG `FF D8 FF`, PNG `89 50 4E 47`, WebP `RIFF….WEBP`); tutmuyorsa sağlayıcıya gitmeden 400 dön. | S |
+| M4 | **Boyut sınırı 4 MB.** Vercel gövde sınırı 4,5 MB; 4,5–5 MB arası küçültülmeyen dosya JSON olmayan 413 alıyor ve kullanıcı yanlış hata görüyor. `GORSEL_SINIRI`'nı 4 MB yap ya da her dosyayı JPEG'e yeniden kodla. | S |
+| M5 | Küçükler: yükleme alanına klavye odağı (`focus-within:outline-…`); "Örnek veriyle dene" istek bitene kadar kilitlensin; aynı dosya ikinci kez seçilebilsin (`e.target.value = ''`); önizleme adresini `dosyaAyarla` içinde, eskisi değişirken iptal et. | S |
+
+### Bilgehan (ek)
+
+| # | İş | Efor |
+|---|---|---|
+| B3 | `toprakGirdiSchema` istemci paketine zod'u taşıyor; formda basit aralık kontrolü yeterli, sunucu zaten doğruluyor. | S |
+
+### Barış (ek)
+
+| # | İş | Efor |
+|---|---|---|
+| K3 | README'nin en üstündeki görsel, modelin çağrılmadığı hazır kompost örneği. K0'dan sonra gerçek bir sonucun ekran görüntüsüyle değiştir. `docs/` içindeki eski ekran görüntülerini yenile. | S |
+| K4 | Model aynı bileşeni ya da öneriyi iki kez döndürürse React anahtarları çakışıyor (`KompostSekmesi.tsx` listeleri); anahtara sıra numarası ekle. | S |
+
+### Şükrü (ek; ajanlarım yapacak)
+
+- Telefonda açılış başlığının ilk satırı kesiliyor ve logo başlığa biniyor (390×664, 360×740).
+- `src/lib/ai.ts`: iki deneme toplamı 80 sn, Vercel sınırı 60 sn. İkinci deneme yalnızca 400/422'de yapılacak; 429 ve zaman aşımında yapılmayacak.
+- Mobilde seçili panel sekmesi ekran dışında kalıyor.
+- 768–1280 px'te büyük başlık ve sayılar sütunundan taşıyor.
+- Modelin serbest metinlerinde "güvenli / asbest yok" sunucuda süzülecek.
+- Kontrast, landmark yapısı, görsellerin geç yüklenmesi.
+
+### Sunum günü (kod değil)
+
+- **Ağ:** salon Wi-Fi'ında jüri ve sunum bilgisayarı aynı IP'yi paylaşır; IP başına 10 istek sınırı sunumun ortasında dolabilir. Sunumu **mobil veri ya da ayrı hotspot** üzerinden yapın.
+- **Hareket ayarı:** Windows'ta "Animasyon efektleri" kapalıysa açılış filmi kendiliğinden oynamaz. Sunum bilgisayarında Ayarlar › Erişilebilirlik › Görsel efektler › Animasyon efektleri **açık** olsun; provada kontrol edin.
+- **Yedek:** yapay zeka yanıt vermezse ana sayfadaki kayıtlı gerçek yanıtlar gösterilebilir.
