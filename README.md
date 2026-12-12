@@ -76,7 +76,7 @@ src/
 - Panel tek sayfadır; sekmeler adresle açılır (`/panel#moloz`, `#toprak`, `#kompost`).
 - Veritabanı ve giriş sistemi yoktur; toprak kayıtları oturum içinde tutulur.
 
-**Teknolojiler:** Next.js (App Router) · TypeScript · Tailwind CSS · zod · Google Gen AI SDK · lucide-react · Vercel
+**Teknolojiler:** Next.js (App Router) · TypeScript · Tailwind CSS · zod · OpenAI uyumlu model API'si (DeepSeek) · lucide-react · Vercel
 
 **Güvenlik önlemleri**
 
@@ -97,7 +97,7 @@ Gereksinim: Node.js 22+. Ayrıntı: [`KURULUM.md`](KURULUM.md).
 
 ```bash
 npm install
-cp .env.example .env.local   # AI_PROVIDER, AI_API_KEY, AI_MODEL
+cp .env.example .env.local   # AI_PROVIDER, AI_BASE_URL, AI_API_KEY, AI_MODEL
 npm run dev                  # http://localhost:3000
 ```
 

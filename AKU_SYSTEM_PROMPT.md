@@ -103,7 +103,7 @@ Sade, tipografi ağırlıklı, editoryal. Sayfa koyudan (moloz) açığa ve yeş
 - Bu Next.js sürümü bildiğinden farklı olabilir; bir API'yi kullanmadan önce `node_modules/next/dist/docs/` altına bak.
 - Branch: `feature/<isim>-<iş>`. İşe başlamadan ve PR açmadan önce `main`'i çek. PR `main`'e açılır, **sadece Şükrü merge eder.**
 - Commit: `feat(panel): toprak sonucu için kayıt tablosu`.
-- Ortam değişkenleri herkes için aynıdır; Şükrü iletir, sen `.env.local` dosyana yazarsın: `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`.
+- Ortam değişkenleri herkes için aynıdır; Şükrü iletir, sen `.env.local` dosyana yazarsın: `AI_PROVIDER`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`.
 
 ## Başlangıç
 
