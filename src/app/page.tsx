@@ -6,9 +6,9 @@ import { Logo } from '@/components/Logo';
 import { Cubuk, OranSatiri, Rozet } from '@/components/ui';
 
 // Filmde molozun kalktığı, kompostun serildiği ve fidelerin büyüdüğü anlar.
-const ESIKLER = [0.1, 0.24, 0.45];
+const ESIKLER = [0.08, 0.25, 0.45];
 const ASAMALAR = [
-  'Bugün: tarla molozun altında.',
+  'Bugün: tarım arazisinin yanında gerçek bir moloz sahası.',
   'Moloz kalkar, ürüne dönüşür.',
   'Yemekhane atığı kompost olur, toprağa verilir.',
   'Tarla geri döner.',

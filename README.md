@@ -68,10 +68,8 @@ flowchart LR
 
 ### b) Üretimde: sitenin kendisi de yapay zekayla üretildi
 
-- **Açılış filmi:** ana sayfanın açılışında kendi kendine dönen dönüşüm klibi Gemini ile üretildi. Kullanılan istem:
-
-  > Time-lapse, static wide shot of a farm field, camera never moves. The field starts covered with piles of grey concrete debris and bricks under an overcast sky. The debris clears away, dark brown compost spreads over the soil, rows of green seedlings sprout and grow into tall tomato plants full of ripe red tomatoes in warm golden light. No people, no text. Photorealistic, cinematic.
-
+- **Açılış filmi:** iki Gemini klibinin birleşimi. İlk yarı, gerçek bir moloz sahası fotoğrafından üretildi (aynı yer, aynı açı: moloz kalkar, toprak koyulaşır); ikinci yarı aynı toprakta fidelerin büyüyüp domates tarlasına dönüşmesi. Klipler ffmpeg ile kesilip birleştirildi.
+- **Görseller:** ürünler ve yemekhane görselleri Gemini ile, filmle aynı görsel dünyada üretildi. Sorun bölümündeki moloz sahası fotoğrafı gerçektir.
 - **Kod:** tamamı Claude Code ile, ortak ekip kuralları ([`AKU_SYSTEM_PROMPT.md`](AKU_SYSTEM_PROMPT.md)) altında yazıldı: dört kişi, aynı tasarım dili ve güvenlik kurallarıyla, birbirinin dosyasına dokunmadan çalıştı.
 
 ## 4. Teknik mimari
