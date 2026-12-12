@@ -1,4 +1,4 @@
-// MOTOR — sahibi: Motor rolü (feat/motor). Saf fonksiyonlar; YZ çağrısı yok, sayıları burası üretir.
+// MOTOR — sahibi: Kaptan. Saf fonksiyonlar; YZ çağrısı yok, sayıları burası üretir.
 // Bu ilk sürüm çalışır ama basittir. Geliştirme listesi en altta.
 import type { AtikPasaportu, Etki, Konum, Malzeme, Plan, PlanDisi, Tesis, Transfer } from "../types";
 import { KATSAYILAR } from "../../data/katsayilar.ts";
@@ -92,7 +92,7 @@ export function planla(pasaportlar: AtikPasaportu[], tesisler: Tesis[]) {
   return { sira, optimize, etki: etki(optimize, []) };
 }
 
-// GELİŞTİRME LİSTESİ (Motor rolü):
+// GELİŞTİRME LİSTESİ (Kaptan):
 // 1. optimizePlan'ı çok kaynaklı durumda gerçek en düşük ton-km'ye çevir (javascript-lp-solver veya basit ulaştırma problemi).
 // 2. Gıda: yardım kuruluşları arasında ihtiyaca orantılı paylaşım (FoodBridge mantığı) ekle.
 // 3. Asbest kuralını bina yaşıyla birleştir; sistem asla "asbest yok" demesin.

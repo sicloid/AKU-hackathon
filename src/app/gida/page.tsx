@@ -1,4 +1,4 @@
-// Sahibi: Arayüz rolü. Modüle özel ekran gerekirse buraya eklenir; ortak akış ModulEkrani'nda.
+// Sahibi: Bilgehan. Modüle özel ekran gerekirse buraya eklenir; ortak akış ModulEkrani'nda.
 import ModulEkrani from "@/components/ModulEkrani";
 
 export default function Sayfa() {

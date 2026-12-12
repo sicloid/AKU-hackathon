@@ -1,4 +1,4 @@
-// POST /api/plan — sahibi: Motor rolü.
+// POST /api/plan — sahibi: Kaptan.
 import { planla } from "@/lib/engine/index.ts";
 import { DEMO_TESISLER } from "@/data/tesisler.ts";
 import type { PlanIstegi, PlanYaniti } from "@/lib/types";

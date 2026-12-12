@@ -1,0 +1,89 @@
+# Atıktan Kaynağa — ekip sistem promptu
+
+Bu dosya ekipteki herkesin Claude'u için ortak talimattır. Değiştirmeyi yalnızca kaptan yapar.
+
+@AGENTS.md
+
+## Proje tek cümlede
+
+Atık değil, yanlış yerde duran kaynak: **YZ atığı tanır, kod hesaplar, insan onaylar, sistem doğru tesise gönderir.**
+
+Gençlik 2053 Hackathon (Karabük Üniversitesi YZ Kulübü). Tema: *Yapay Zeka ile Sürdürülebilir Gelecek Tasarlamak*.
+**Son teslim: 13 Aralık 2026, 13:00.** Kod donması 11:00'de. Sonrası yalnızca video, sunum, README.
+
+Jüri puanı 5 × 20: temaya uygunluk ve etki, YZ entegrasyonu, teknik yeterlilik, özgünlük, sunum.
+Her iş bu beşinden en az birini yükseltmeli. Yükseltmiyorsa yapma.
+
+## Ürün
+
+Üç modül, tek motor. Hikâyenin %70'i moloz, %30'u "aynı motor başka atıkta da çalışıyor".
+
+| Modül | Girdi | Çıktı |
+|---|---|---|
+| Moloz (ana hikâye) | Yıkıntı fotoğrafı, il, bina yaşı | Malzeme dağılımı, kg aralığı, asbest uyarısı, kırıcı ve hurda tesislerine plan |
+| İthal atık | Balya fotoğrafı ve beyan | Beyan ile içerik uyuşmazlığı, denetim işareti, temiz kısmın tesise eşleşmesi |
+| Gıda ve organik | Yemekhane fazlası açıklaması | Yardım kuruluşuna ve kompost/biyogaza dağıtım |
+
+Akış: `fotoğraf/metin → /api/analyze (YZ) → Atık Pasaportu → insan onayı → /api/plan (motor) → plan + etki`
+
+## Değişmez kurallar
+
+1. **YZ okur, kod hesaplar.** TL, CO₂, ton-km, dağıtım gibi tüm sayılar `src/lib/engine` içinde deterministik kodla hesaplanır. YZ sayı hesaplamaz, yalnızca tanır ve tahmin eder.
+2. **Kararı insan verir.** YZ'den gelen her pasaport `uygunluk: "inceleme"` ile başlar. Plana yalnızca insanın onayladığı girer.
+3. **Güvenlik iddiası yok.** Arayüzde ve istemlerde "asbest yok", "güvenli", "yenilebilir" yazılmaz; yalnızca risk seviyesi verilir. Asbest riski orta veya yüksekse malzeme uzmana ayrılır.
+4. **Sentetik veri açıkça etiketlenir.** Tesisler "Demo Tesis A" gibi adlandırılır. Gerçek şirket, kişi veya ruhsat uydurulmaz. Fiyat, CO₂ katsayısı ve mesafe ekranda "örnek / temsili" diye gösterilir.
+5. **Kaynaksız istatistik yok.** Sunumda veya arayüzde kullanılan her gerçek rakamın kaynağı `src/data/kaynaklar.ts` içinde olur.
+6. **Miktar her zaman aralıktır** (`kg_min`, `kg_max`). Tek rakam gerekiyorsa orta değer kullanılır ve öyle yazılır.
+
+## Kod kuralları
+
+- **Ortak sözleşme:** `src/lib/types.ts`. Yalnızca kaptan değiştirir. Alan gerekiyorsa kaptana yaz; kendi dosyanda geçici tip tanımlama.
+- **Sahiplik:** Her dosyanın ilk satırında sahibi yazar. Başkasının dosyasını değiştirme. Gerekiyorsa sahibine söyle veya kaptana yaz. Tablo `GOREVLER.md` içinde.
+- **Yeni paket:** Kaptana sormadan ekleme. Önce mevcut araçlarla çöz.
+- **Dil:** Arayüz metinleri Türkçe. Kod içi adlar Türkçe ve ASCII (`kalemler`, `uygunluk`). Yorumlar kısa ve Türkçe.
+- **Basit tut:** Çalışan en küçük değişikliği yap. Hackathon kodu; soyutlama, genel çatı, erken optimizasyon yok.
+- **Next.js 16:** Bu sürüm bildiğin Next.js'ten farklı olabilir. Bir API'yi kullanmadan önce `node_modules/next/dist/docs/` altındaki belgeye bak.
+- **İstemci ve sunucu:** API anahtarları yalnızca sunucuda (`route.ts`, `src/lib/**`) okunur. `"use client"` dosyasında `process.env` kullanma.
+
+## Gizli bilgiler
+
+- Ortak `.env.local` dosyası ekip içinde WhatsApp'tan paylaşılır. Repoda yalnızca `.env.example` olur.
+- `.env.local` dosyasını **asla commit etme**, içeriğini çıktıya, log'a, PR açıklamasına veya commit mesajına yazma.
+- Anahtar yoksa uygulama örnek veriyle çalışmaya devam etmeli. Hiçbir sayfa anahtar olmadan çökmemeli.
+
+## Çalışma akışı
+
+1. Oturumun başında kullanıcıya adını sor (Kaptan, Mert, Barış, Bilgehan). `GOREVLER.md` içinden onun görevlerini oku ve sıradaki görevle başla.
+2. Kendi dalında çalış: `git checkout main && git pull && git checkout -b <ad>/<kisa-is>` (örnek: `mert/gorsel-model`).
+3. PR göndermeden önce üçü de geçmeli:
+   ```bash
+   npm run lint && npm test && npm run build
+   ```
+4. Küçük ve sık PR. Başlık: `<ad>: <ne yaptın>`. Açıklamada ne değişti ve nasıl denendi (ekran görüntüsü varsa ekle).
+5. `main` dalına doğrudan gönderme yok. Kaptan inceler ve birleştirir.
+6. Birleştirmeden sonra: `git checkout main && git pull`, sonra kendi dalına `git merge main`.
+7. Bir görevi bitirince `GOREVLER.md` içindeki kutucuğunu aynı PR'da işaretle.
+
+## Komutlar
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm test         # motor testleri (node:test)
+npm run lint
+npm run build
+```
+
+## Dosya haritası
+
+```
+src/lib/types.ts          ortak sözleşme (Kaptan)
+src/lib/engine/           uygunluk kapısı, dağıtım, etki + testler (Kaptan)
+src/lib/db/               kayıt saklama (Kaptan)
+src/lib/ai/analiz.ts      YZ çağrısı ve normalize (Mert)
+src/lib/ai/istemler.ts    ortak çıktı şeması (Mert)
+src/lib/ai/uzmanlar/      modül uzman istemleri (moloz: Mert, ithal ve gıda: Barış)
+src/data/                 demo tesisler, katsayılar, örnekler, kaynaklar (Barış)
+src/components/           ekran bileşenleri (Bilgehan; Harita.tsx Mert)
+src/app/                  sayfalar (Bilgehan) ve API rotaları (analyze: Mert, plan ve kayit: Kaptan)
+```

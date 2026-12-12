@@ -1,5 +1,5 @@
 "use client";
-// ORTAK MODÜL EKRANI — sahibi: Arayüz rolü (feat/arayuz).
+// ORTAK MODÜL EKRANI — sahibi: Bilgehan.
 // Akış: girdi -> /api/analyze -> pasaport (insan onayı) -> /api/plan -> iki plan + etki.
 import { useState } from "react";
 import type { AtikPasaportu, Modul, PlanYaniti } from "@/lib/types";

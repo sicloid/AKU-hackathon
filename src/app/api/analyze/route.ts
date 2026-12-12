@@ -1,4 +1,4 @@
-// POST /api/analyze — sahibi: YZ rolü. API anahtarı yalnızca sunucuda kalır.
+// POST /api/analyze — sahibi: Mert. API anahtarı yalnızca sunucuda kalır.
 import { analizEt } from "@/lib/ai/analiz";
 import type { AnalizIstegi } from "@/lib/types";
 

@@ -38,7 +38,7 @@ Tesisler, fiyatlar ve CO₂ katsayıları **sentetik demo verisidir**. Mesafeler
 
 ```bash
 npm install
-cp .env.example .env.local   # anahtarları kendiniz girin, isterseniz boş bırakın
+# ekipten aldığınız .env.local dosyasını proje köküne koyun (yoksa örnek veriyle çalışır)
 npm run dev                  # http://localhost:3000
 npm test                     # motor testleri
 ```
@@ -47,9 +47,10 @@ npm test                     # motor testleri
 
 | Kişi | Rol |
 |---|---|
-| _(ad)_ | Kaptan: sözleşme, entegrasyon, sunum |
-| _(ad)_ | YZ |
-| _(ad)_ | Motor |
-| _(ad)_ | Arayüz |
+| Kaptan | Proje yöneticisi: motor, veritabanı, entegrasyon, yayın |
+| Mert | Fikir sahibi: YZ çekirdeği, moloz modülü, şehir haritası |
+| Barış | İçerik ve veri: kaynaklar, ithal ve gıda istemleri, demo verisi |
+| Bilgehan | Arayüz ve sunum: ekranlar, test seti, video |
 
-Çalışma kuralları: [CONTRIBUTING.md](CONTRIBUTING.md)
+Görevler: [GOREVLER.md](GOREVLER.md) · Ekip kuralları ve Claude talimatı: [CLAUDE.md](CLAUDE.md)
+

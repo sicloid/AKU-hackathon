@@ -1,4 +1,4 @@
-// YZ ÇEKİRDEĞİ — sahibi: YZ rolü (feat/yz). YZ okur ve tahmin eder; hesabı motor yapar.
+// YZ ÇEKİRDEĞİ — sahibi: Mert. YZ okur ve tahmin eder; hesabı motor yapar.
 import { MALZEMELER, type AnalizIstegi, type AtikKalemi, type AtikPasaportu, type Malzeme, type Seviye, type Tehlike } from "../types";
 import { ORNEKLER } from "../../data/ornekler";
 import { kullaniciIstemi, sistemIstemi } from "./istemler";
@@ -71,7 +71,7 @@ export async function analizEt(istek: AnalizIstegi): Promise<{ pasaport: AtikPas
   return { pasaport: normalize(json, istek), kaynak: "yz" };
 }
 
-// GELİŞTİRME LİSTESİ (YZ rolü):
+// GELİŞTİRME LİSTESİ (Mert):
 // 1. Görsel okuyan modeli seç ve .env.local'e yaz (DeepSeek metin içindir; görseli büyük olasılıkla okumaz).
 // 2. 20-30 etiketli örnekle doğruluk ölç: scripts/olcum.ts -> malzeme doğruluğu, tehlike yakalama oranı.
 // 3. Ölçü (en-boy-yükseklik) girilirse tonajı ölçüden hesaplat.
