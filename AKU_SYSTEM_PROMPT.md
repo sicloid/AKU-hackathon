@@ -29,12 +29,18 @@ Next.js (App Router) + TypeScript + Tailwind. Vercel'de deploy. Veritabanı ve g
 
 ### Görev dağılımı
 
+Herkes kod yazar. Çakışmamak için her kişinin bir ekranı vardır: o ekranın arayüzü, API route'u, promptu ve şeması onundur.
+
 | Kişi | Branch | Sadece bu dosyalar | İş |
 |---|---|---|---|
-| **Şükrü** (ekip lideri) | `main` + `feature/sukru-*` | Ortak çekirdek, deploy | Merge, Vercel, sunum ve son kontrol |
-| **Mert** | `feature/mert-panel` | `src/app/panel/*`, `src/app/api/ai/*`, `src/lib/*`, `public/panel/*` | Paneli gerçek anahtarla uçtan uca çalıştırmak, promptları ve şemaları iyileştirmek, gerçek bir örnek moloz fotoğrafı koymak |
-| **Bilgehan** | `feature/bilgehan-sayfa` | `src/app/page.tsx` | Tanıtım sayfasının metinleri ve mobil görünümü |
-| **Barış** | `feature/baris-teslim` | `README.md`, `docs/*` | README, ekran görüntüleri, 60 saniyelik tanıtım videosu, mobil ve masaüstü test |
+| **Şükrü** (ekip lideri) | `main` + `feature/sukru-*` | `src/app/page.tsx`, ortak çekirdek (`layout.tsx`, `globals.css`, `src/components/ui/*`, `src/lib/ai.ts`, `src/lib/api.ts`, `src/lib/rate-limit.ts`, `src/app/panel/Panel.tsx`, `page.tsx`, `useAI.tsx`, `package.json`) | Tanıtım sayfası, merge, Vercel, sunum |
+| **Mert** | `feature/mert-moloz` | `src/app/panel/MolozSekmesi.tsx`, `src/app/api/ai/moloz/*`, `public/panel/*` | **Moloz Analizi:** fotoğraf yükleme, gerçek anahtarla uçtan uca çalışması, sonuç ekranı, gerçek bir örnek moloz fotoğrafı |
+| **Bilgehan** | `feature/bilgehan-toprak` | `src/app/panel/ToprakSekmesi.tsx`, `src/app/api/ai/toprak/*` | **Toprak Sağlığı:** ölçüm formu, sonuç ekranı, kayıt tablosu |
+| **Barış** | `feature/baris-kompost` | `src/app/panel/KompostSekmesi.tsx`, `src/app/api/ai/kompost/*`, `README.md`, `docs/*` | **Kompost Planlayıcı:** form ve sonuç ekranı; ayrıca README, ekran görüntüleri ve 60 saniyelik video |
+
+**Ortak iki dosya:** `src/lib/prompts.ts` ve `src/lib/schemas.ts` içinde herkes **sadece kendi özelliğinin bölümünü** (moloz / toprak / kompost) değiştirir; başkasının bölümüne ve dosyanın başındaki ortak kısma dokunmaz. Böylece git çakışması çıkmaz.
+
+Her ekranın "bitti" tanımı aynı: gerçek anahtarla yanıt geliyor, "Örnek veriyle dene" çalışıyor, yükleniyor ve "Tekrar dene" durumları düzgün, mobilde taşma yok.
 
 Seninle çalışan kişi kim olduğunu söyler; **sadece onun satırındaki dosyalarda** çalış. Görevin belli değilse tahmin etme, sor.
 

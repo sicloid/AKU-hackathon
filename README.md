@@ -105,7 +105,7 @@ npm run dev                  # http://localhost:3000
 
 | | |
 |---|---|
-| **Şükrü** | Ekip lideri: ortak çekirdek, merge, deploy, sunum |
-| **Mert** | Yapay zeka paneli ve servisleri |
-| **Bilgehan** | Tanıtım sayfası |
-| **Barış** | README, tanıtım videosu, test |
+| **Şükrü** | Ekip lideri: tanıtım sayfası, ortak çekirdek, deploy, sunum |
+| **Mert** | Moloz Analizi |
+| **Bilgehan** | Toprak Sağlığı |
+| **Barış** | Kompost Planlayıcı, README ve tanıtım videosu |
