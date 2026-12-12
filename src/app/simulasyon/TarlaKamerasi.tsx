@@ -333,7 +333,7 @@ function TaramaSonucu({ r }: { r: Recete }) {
         <Satir ad="Toprak sıcaklığı" deger={`${sayi(r.sicaklik, 1)} °C`} not={`Hedef ${SICAKLIK_HEDEFI[0]}–${SICAKLIK_HEDEFI[1]} °C; ${yon(r.sicaklikFark, '°C')}`} />
         <Satir ad="Kompost dozu" deger={`${sayi(r.dozTonDonum, 1)} ton/dönüm`} />
         <Satir ad="Katman kalınlığı" deger={`${sayi(r.kalinlikCm, 2)} cm`} not={`Olgun kompost yaklaşık ${KOMPOST_YOGUNLUGU} kg/m³ varsayıldı`} />
-        <Satir ad="Parsel için toplam" deger={`${sayi(r.toplamTon, 1)} ton`} not={`${sayi(r.dozTonDonum, 1)} × ${sayi(r.alanDonum)} dönüm; Kompost adımı bu miktar için toplama gününü planlar`} />
+        <Satir ad="Parsel için toplam" deger={`${sayi(r.toplamTon, 1)} ton`} not={`${sayi(r.dozTonDonum, 1)} × ${sayi(r.alanDonum)} dönüm`} />
       </dl>
       <p className="text-sm font-medium">{r.adim}</p>
     </div>
