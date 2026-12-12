@@ -4,7 +4,7 @@
 
 Takım AKU · Gençlik 2053 Hackathon · Tema: *Yapay Zeka ile Sürdürülebilir Gelecek Tasarlamak*
 
-- **Canlı demo:** _eklenecek (Vercel)_
+- **Canlı demo:** https://aku-hackathon.vercel.app
 - **Tanıtım videosu:** _eklenecek_
 
 <!-- Ekran görüntüsü / GIF: docs/ altına koyup buraya bağla -->
