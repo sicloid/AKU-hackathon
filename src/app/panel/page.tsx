@@ -19,7 +19,7 @@ export default function PanelSayfasi() {
             className="flex items-center gap-2 self-start text-sm font-medium text-aku-green hover:text-aku-green-dark"
           >
             <ArrowLeft className="h-4 w-4" />
-            Filme dön
+            Ana sayfaya dön
           </Link>
           <div className="flex flex-col gap-2">
             <p className="font-mono text-xs tracking-widest text-aku-soil uppercase">
