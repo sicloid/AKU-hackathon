@@ -56,7 +56,7 @@ Seninle çalışan kişi kim olduğunu söyler; **sadece onun satırındaki dosy
 
 ## Tasarım dili
 
-Sade, tipografi ağırlıklı, editoryal. Sayfa koyudan (moloz) açığa ve yeşile (tarla) doğru ilerler.
+**Tek kaynak: [`MARKA.md`](MARKA.md).** Logo, renk, yazı tipi, görsel dil ve ses orada tanımlıdır; arayüze dokunmadan önce oku. Özet aşağıda.
 
 1. **Tema renkleri (`globals.css` → `@theme`):**
    | Token | Hex | Kullanım |
@@ -68,7 +68,7 @@ Sade, tipografi ağırlıklı, editoryal. Sayfa koyudan (moloz) açığa ve yeş
    | `aku-rubble` | `#8a8f98` | Moloz, soluk metin |
    | `aku-sand` | `#f6f1e7` | Açık zemin |
    | `aku-ink` | `#1c1917` | Metin, koyu zemin |
-2. **Tipografi:** Geist. Büyük, kısa başlıklar; altında tek cümle. Küçük etiketler `font-mono`, büyük harf, aralıklı. Tüm metin Türkçe, kendinden emin ve kısa.
+2. **Tipografi:** başlıklar Big Shoulders (`font-display`, büyük harf), metin Geist. Başlıklar kısa; üstlerine küçük etiket konmaz. Tüm metin Türkçe, kendinden emin ve kısa.
 3. **Bileşenler:** ince kenarlık ve ayırıcı çizgiler, `rounded-xl` / `rounded-2xl`, en fazla `shadow-sm`. Süs için ikon kullanma; ikon sadece yön ve eylem gösterir.
 4. **İkonografi:** sadece `lucide-react`.
 5. **Panel bileşenleri:** `src/components/ui` içindeki `Kart`, `Rozet`, `Cubuk`, `OranSatiri`, `BuyukSayi` kullanılır; yenisini uydurma.

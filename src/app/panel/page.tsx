@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { Logo } from '@/components/Logo';
 import Panel from './Panel';
 
 export const metadata: Metadata = {
@@ -22,10 +23,8 @@ export default function PanelSayfasi() {
             Ana sayfaya dön
           </Link>
           <div className="flex flex-col gap-2">
-            <p className="font-mono text-xs tracking-widest text-aku-soil uppercase">
-              AKU · Atıktan Kaynağa
-            </p>
-            <h1 className="text-3xl font-semibold tracking-tight md:text-5xl">
+            <Logo />
+            <h1 className="mt-4 font-display text-5xl leading-none font-extrabold tracking-tight uppercase md:text-7xl">
               Yapay zeka her adımda
             </h1>
             <p className="max-w-2xl text-aku-ink/70 md:text-lg">

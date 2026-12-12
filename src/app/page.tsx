@@ -1,5 +1,7 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { Donusum } from '@/components/Donusum';
+import { Logo } from '@/components/Logo';
 import { manifestOku } from '@/lib/film-manifest';
 
 interface Durak {
@@ -8,11 +10,20 @@ interface Durak {
   yz?: boolean;
 }
 
-const HATLAR: { ad: string; kaynak: string; renk: string; duraklar: Durak[] }[] = [
+const HATLAR: {
+  ad: string;
+  kaynak: string;
+  renk: string;
+  gorsel: string;
+  gorselMetni: string;
+  duraklar: Durak[];
+}[] = [
   {
     ad: 'Moloz hattı',
     kaynak: 'Araziyi kaplayan enkazdan başlar',
     renk: 'border-aku-rubble',
+    gorsel: '/gorsel/moloz.webp',
+    gorselMetni: 'Beton parçaları ve tuğlalarla kaplı bir tarla',
     duraklar: [
       { baslik: 'Enkaz kaldırılır', metin: 'Moloz araziden alınır, tesise taşınır.' },
       {
@@ -31,6 +42,8 @@ const HATLAR: { ad: string; kaynak: string; renk: string; duraklar: Durak[] }[] 
     ad: 'Toprak hattı',
     kaynak: 'Yemekhanede çöpe giden yemekten başlar',
     renk: 'border-aku-soil',
+    gorsel: '/gorsel/kompost.webp',
+    gorselMetni: 'Kuru toprağın üzerine serilen koyu renkli kompost',
     duraklar: [
       { baslik: 'Yemek atığı toplanır', metin: 'Üniversite yemekhaneleri ve yurtlardan, her gün.' },
       {
@@ -92,9 +105,7 @@ export default function AnaSayfa() {
   return (
     <main>
       <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-6 py-5 text-white md:px-12">
-        <p className="font-display text-2xl font-extrabold tracking-tight uppercase">
-          Atıktan Kaynağa
-        </p>
+        <Logo />
         <Link href="/panel" className="font-medium underline underline-offset-4">
           Yapay zeka paneli
         </Link>
@@ -162,6 +173,15 @@ export default function AnaSayfa() {
                   </h3>
                   <p className="text-aku-ink/60">{hat.kaynak}</p>
                 </div>
+                <div className="relative aspect-video overflow-hidden rounded-2xl md:aspect-[3/1]">
+                  <Image
+                    src={hat.gorsel}
+                    alt={hat.gorselMetni}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                </div>
                 <ol className="grid gap-y-8 md:grid-cols-4">
                   {hat.duraklar.map((durak, i) => (
                     <li key={durak.baslik} className={`relative border-t-4 pt-6 pr-6 ${hat.renk}`}>
@@ -184,9 +204,17 @@ export default function AnaSayfa() {
               </div>
             ))}
 
-            <div className="flex flex-col gap-3 rounded-2xl bg-aku-green-dark p-8 text-white md:flex-row md:items-end md:justify-between md:p-12">
-              <p className={buyukBaslik}>Son durak: tarla.</p>
-              <p className="max-w-sm text-lg text-white/80">
+            <div className="relative flex min-h-96 flex-col justify-end gap-3 overflow-hidden rounded-2xl bg-aku-green-dark p-8 text-white md:flex-row md:items-end md:justify-between md:p-12">
+              <Image
+                src="/gorsel/domates.webp"
+                alt=""
+                fill
+                unoptimized
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-linear-to-t from-aku-ink/85 to-aku-ink/10" />
+              <p className={`relative ${buyukBaslik}`}>Son durak: tarla.</p>
+              <p className="relative max-w-sm text-lg text-white/85">
                 Enkazı kalkmış arazi ile komposta kavuşmuş toprak burada buluşur.
               </p>
             </div>
