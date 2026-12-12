@@ -36,8 +36,8 @@ const TARAFLAR = [
 ];
 
 const ATIK_KAYNAKLARI = [
-  { yer: 'Üniversite yemekhaneleri', metin: 'Tabldotta kalan yemek ayrı kovaya gider.' },
-  { yer: 'Öğrenci yurtları', metin: 'Akşam yemeğinden artan aynı gün toplanır.' },
+  { yer: 'Üniversite yemekhaneleri', metin: 'Mutfaktaki sebze ve meyve artığı ayrı kovaya gider.' },
+  { yer: 'Öğrenci yurtları', metin: 'Çay ve kahve posası her gün ayrı toplanır.' },
   { yer: 'Okullar', metin: 'Kantin ve yemekhane atığı günlük kaydedilir.' },
 ];
 
@@ -47,6 +47,11 @@ const MOLOZ_YANITI = [
   { ad: 'Tuğla', oran: 27, hat: 'Tuğla / agrega hattı', urun: 'parke taşı' },
   { ad: 'Demir', oran: 7, hat: 'Demir hattı', urun: 'inşaat demiri' },
   { ad: 'Diğer', oran: 18, hat: 'Bertaraf', urun: 'toprak ve çakıl' },
+];
+const KOMPOST_KARISIMI = [
+  { ad: 'Sebze ve meyve hazırlık artığı', oran: 50 },
+  { ad: 'Kuru yaprak', oran: 35 },
+  { ad: 'Çay ve kahve posası', oran: 15 },
 ];
 const TOPRAK_RISKLERI = [
   'Asbest sınır üstü',
@@ -80,7 +85,17 @@ function Gorsel({ src, alt }: { src: string; alt: string }) {
 }
 
 /** Yapay zekanın örnek veriye verdiği gerçek yanıt. */
-function Yanit({ arac, sekme, children }: { arac: string; sekme: string; children: ReactNode }) {
+function Yanit({
+  arac,
+  sekme,
+  not = 'Paneldeki örnek veriyle yapılan gerçek model çağrısının sonucu.',
+  children,
+}: {
+  arac: string;
+  sekme: string;
+  not?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-5 rounded-2xl border border-aku-ink/15 bg-white p-5 md:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -93,9 +108,7 @@ function Yanit({ arac, sekme, children }: { arac: string; sekme: string; childre
         </Link>
       </div>
       {children}
-      <p className="text-xs text-aku-ink/60">
-        Paneldeki örnek veriyle yapılan gerçek model çağrısının sonucu.
-      </p>
+      <p className="text-xs text-aku-ink/60">{not}</p>
     </div>
   );
 }
@@ -365,8 +378,8 @@ export default function AnaSayfa() {
               }
             >
               <p>
-                Her gün binlerce tabak. Yenmeyen yemek çöpe gitmek yerine ayrı toplanır ve
-                kilosuyla kaydedilir.
+                Her gün binlerce tabak hazırlanıyor. Mutfakta çıkan sebze ve meyve artığı ile çay
+                ve kahve posası çöpe gitmek yerine kaynağında ayrılır ve kilosuyla kaydedilir.
               </p>
               <p>Kurum, atığının ne kadar toprağı iyileştirdiğini kendi kaydından görür.</p>
             </Adim>
@@ -380,14 +393,29 @@ export default function AnaSayfa() {
                     src="/gorsel/kompost.webp"
                     alt="Kuru toprağın üzerine serilen koyu renkli kompost"
                   />
-                  <Yanit arac="Kompost Planlayıcı" sekme="kompost">
+                  <Yanit
+                    arac="Kompost Planlayıcı"
+                    sekme="kompost"
+                    not="Günde 1.850 kg ayrılmış atık için gerçek model çağrısının sonucu. Karışım, süre ve verimlilik modelden; miktar ve alan sabit dönüşüm oranlarıyla hesaplanır."
+                  >
                     <div className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4">
                       <Sayi deger="1.850" birim="kg" etiket="günlük yemek atığı" />
-                      <Sayi deger="19.425" birim="kg" etiket="aylık kompost" />
+                      <Sayi deger="14.245" birim="kg" etiket="aylık kompost" />
                       <Sayi deger="75" birim="gün" etiket="olgunlaşma süresi" />
-                      <Sayi deger="6.475" birim="m²" etiket="iyileşecek toprak" />
+                      <Sayi deger="4.748" birim="m²" etiket="iyileşecek toprak" />
                     </div>
-                    <OranSatiri ad="Verimlilik" deger="80 / 100" oran={80} ton="yesil" />
+                    <div className="flex flex-col gap-4">
+                      {KOMPOST_KARISIMI.map((k) => (
+                        <OranSatiri
+                          key={k.ad}
+                          ad={k.ad}
+                          deger={`%${k.oran}`}
+                          oran={k.oran}
+                          ton="toprak"
+                        />
+                      ))}
+                      <OranSatiri ad="Verimlilik" deger="80 / 100" oran={80} ton="yesil" />
+                    </div>
                   </Yanit>
                 </>
               }
