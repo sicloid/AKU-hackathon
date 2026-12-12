@@ -61,7 +61,7 @@ Gemini için hazır istem kalıbı (klipteki dünyayla aynı):
 
 - Köşeler `rounded-xl` (düğme, giriş) ve `rounded-2xl` (görsel, kart). Gölge en fazla `shadow-sm`.
 - Bölümler ince çizgiyle ayrılır; kart ızgarası yapılmaz.
-- Hareket tek yerde: ana sayfanın açılışında kendi kendine dönen film. Başka yerde giriş animasyonu yok.
+- Hareket tek yerde: ana sayfanın açılışında scroll ile oynayan, kimse dokunmazsa kendi kendine akan film. Başka yerde giriş animasyonu yok.
 
 ## Ses
 

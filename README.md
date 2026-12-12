@@ -84,7 +84,7 @@ src/
   lib/                  ai.ts · prompts.ts · schemas.ts · rate-limit.ts
 ```
 
-- Tanıtım sayfası statik üretilir. Açılıştaki sahne (`src/components/Donusum.tsx`) sessiz, sürekli dönen bir videodur; alttaki cümle filmin o anki aşamasını izler. Az hareket tercih edenlerde film kendiliğinden başlamaz, düğmeyle oynatılır.
+- Tanıtım sayfası statik üretilir. Açılıştaki sahne (`src/components/Donusum.tsx`) scroll ile ileri-geri oynayan bir kare dizisidir (`npm run kareler -- klip.mp4` ile üretilir); kimse dokunmazsa üç saniye sonra film kendi kendine sonuna kadar akar, ilk dokunuşta denetim kullanıcıya geçer ve sahnedeki düğmeyle akış durdurulabilir. Az hareket tercih edenlerde film yalnızca scroll ile ilerler.
 - Panel tek sayfadır; sekmeler adresle açılır (`/panel#moloz`, `#toprak`, `#kompost`).
 - Veritabanı ve giriş sistemi yoktur; toprak kayıtları oturum içinde tutulur.
 

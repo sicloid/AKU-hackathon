@@ -4,9 +4,12 @@ import Link from 'next/link';
 import { Donusum } from '@/components/Donusum';
 import { Logo } from '@/components/Logo';
 import { Cubuk, OranSatiri, Rozet } from '@/components/ui';
+import { manifestOku } from '@/lib/film-manifest';
 
-// Filmde molozun kalktığı, kompostun serildiği ve fidelerin büyüdüğü anlar.
-const ESIKLER = [0.12, 0.3, 0.55];
+// Açılış filmindeki anlar (film oranı 0–1; 150 karelik sette kare numarası = oran × 149).
+// 0,12: kepçeler molozu kaldırıyor (~18. kare) · 0,23: moloz kalktı, koyu toprak serildi (~34. kare)
+// · 0,52: sıralar ve fideler çıkıyor (~78. kare). Klip değişirse kareleri inceleyip yeniden ayarla.
+const ESIKLER = [0.12, 0.23, 0.52];
 const ASAMALAR = [
   'Bugün: tarım arazisinin yanında gerçek bir moloz sahası.',
   'Moloz kalkar, ürüne dönüşür.',
@@ -158,7 +161,7 @@ export default function AnaSayfa() {
         </Link>
       </header>
 
-      <Donusum asamalar={ASAMALAR} esikler={ESIKLER}>
+      <Donusum manifest={manifestOku()} asamalar={ASAMALAR} esikler={ESIKLER}>
         <div className="flex max-w-6xl flex-col gap-6">
           <h1 className={buyukBaslik}>
             Bir atık toprağı zehirledi. Başka bir atık onu iyileştirecek.
