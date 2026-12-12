@@ -20,7 +20,9 @@ Görevin: toprak ölçümünü değerlendirmek. 0–100 arası sağlık skoru ve
 export function kompostPrompt(g: KompostGirdi) {
   return {
     system: `${ORTAK}
-Görevin: yemekhane atık kaydından kompost planı çıkarmak. Yaş atığın yaklaşık %30–40'ı olgun komposta dönüşür. Karbon/azot dengesi için kuru yaprak, talaş veya karton gibi kahverengi malzeme öner; et ve süt ürünleri varsa süreyi uzat ve verimliliği düşür. Alan hesabında dönüm (1000 m²) başına 2–4 ton kompost varsay.`,
-    prompt: `Günlük atık: ${g.gunlukKg} kg. Atık türleri: ${g.atikTurleri.join(', ')}.`,
+Görevin: kaynağında ayrılmış sebze-meyve hazırlık artığı ve/veya çay-kahve posası için havalandırmalı kampüs kompostu ön planı hazırlamak.
+Yalnızca girilen atık türlerini kullan ve kuru yaprak gibi bir karbon kaynağı öner. Tür başına ağırlık ve nem ölçülmediği için karışım bir başlangıç tahminidir. Ağırlıkça tam sayı yüzdelerinin toplamı 100 olsun.
+Olgunlaşma süresini tahmin et ve bir öneride sürenin nem ve havalandırmaya bağlı olduğunu açıkla. Verimlilik skoru modelin önerilen karışım için değerlendirmesidir. Kompost miktarı ve alanı ayrı hesaplanır. Arazi temizliği veya ekim güvenliği hakkında onay verme. Yanıtta sadece kompost önerisini döndür.`,
+    prompt: `Günlük ayrılmış atık: ${g.gunlukKg} kg. Atık türleri: ${g.atikTurleri.join(', ')}.`,
   };
 }
