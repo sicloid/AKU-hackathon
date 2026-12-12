@@ -1,41 +1,68 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Kart, Etiket, Rozet, Cubuk, skorTonu, sayi } from '@/components/ui';
 import { adim, BASLANGIC, saglikSeviyesi, type Durum, type Kontrol } from './model';
 
 const W = 640;
 const H = 359;
 const GECMIS = 60;
-// Fide kırpığı (tarla-kamera-fide.png) görüntü içindeki yeri; eğilme haritası aynı kırpıkla hizalı.
+// Fide kırpığı (tarla-kamera-fide.png) görüntü içindeki yeri.
 const FX = 212;
 const FY = 26;
 const FW = 216;
 const FH = 250;
+// Fide yatay şeritlere bölünür; her şerit boyuna göre ağırlıkla yana kayar (SVG filtresi yok, her tarayıcıda çalışır).
+const NB = 60;
+const BH = FH / NB;
+const OV = 1; // şeritler 1 birim bindirir: dikiş boşluğu kalmaz
+const smooth = (a: number, b: number, v: number) => {
+  const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+const SERITLER = Array.from({ length: NB }, (_, i) => {
+  const y = (i + 0.5) * BH;
+  return {
+    y: FY + i * BH,
+    egilme: Math.pow(Math.min(1, Math.max(0, (240 - y) / 230)), 1.6), // taban (y≈240) 0, tepe 1
+    yaprak: 1 - smooth(90, 110, y), // yalnız yapraklar titrer
+  };
+});
 const ONAYARLAR: { ad: string; k: Kontrol }[] = [
-  { ad: 'Kompostsuz toprak', k: { kompost: 0, sulama: 40, ruzgar: 10 } },
-  { ad: 'Kompostlu toprak', k: { kompost: 80, sulama: 40, ruzgar: 10 } },
+  { ad: 'Kompostsuz toprak', k: { kompost: 0, sulama: 40, ruzgar: 20 } },
+  { ad: 'Kompostlu toprak', k: { kompost: 80, sulama: 40, ruzgar: 20 } },
 ];
-const hareketAzalt = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HAREKET = '(prefers-reduced-motion: reduce)';
+const hareketDinle = (cb: () => void) => {
+  const m = window.matchMedia(HAREKET);
+  m.addEventListener('change', cb);
+  return () => m.removeEventListener('change', cb);
+};
+const hareketAzalt = () => window.matchMedia(HAREKET).matches;
 
 type Gecmis = { nem: number[]; sicaklik: number[]; saglik: number[]; organik: number[] };
 const BOS: Gecmis = { nem: [], sicaklik: [], saglik: [], organik: [] };
 
 export default function TarlaKamerasi() {
-  const [k, setK] = useState<Kontrol>({ kompost: 60, sulama: 40, ruzgar: 10 });
+  const [k, setK] = useState<Kontrol>({ kompost: 60, sulama: 40, ruzgar: 20 });
   const [d, setD] = useState<Durum>(BASLANGIC);
   const [gecmis, setGecmis] = useState<Gecmis>(BOS);
   const [simdi, setSimdi] = useState<Date | null>(null);
   const kRef = useRef(k);
   const dRef = useRef(d);
+  const azaltTercih = useSyncExternalStore(hareketDinle, hareketAzalt, () => false);
   const azalt = useRef(false);
   const kanvas = useRef<HTMLCanvasElement>(null);
-  const egilme = useRef<SVGFEDisplacementMapElement>(null);
-  const kipirti = useRef<SVGFEDisplacementMapElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const fide = useRef<SVGGElement>(null);
 
   useEffect(() => {
     kRef.current = k;
   }, [k]);
+
+  useEffect(() => {
+    azalt.current = azaltTercih;
+  }, [azaltTercih]);
 
   // Sensör döngüsü: saniyede bir; sekme gizliyken durur.
   useEffect(() => {
@@ -72,7 +99,6 @@ export default function TarlaKamerasi() {
 
   // Görüntü döngüsü: fidenin rüzgârda sallanması ve rüzgârla savrulan toz.
   useEffect(() => {
-    azalt.current = hareketAzalt();
     const cv = kanvas.current;
     const ctx = cv?.getContext('2d');
     if (!cv || !ctx) return;
@@ -86,6 +112,7 @@ export default function TarlaKamerasi() {
       cv.height = Math.round(cv.clientHeight * dpr);
     };
     boyut();
+    const bantlar = Array.from(fide.current?.querySelectorAll('image') ?? []);
     const ro = new ResizeObserver(boyut);
     ro.observe(cv);
     let raf = 0;
@@ -118,15 +145,17 @@ export default function TarlaKamerasi() {
         }
         ctx.globalAlpha = 1;
       }
-      const sal = azalt.current ? 0 : r;
-      // Yalnız fide sallanır: eğilme haritası gövdeyi tabandan tepeye doğru artan şekilde yatırır.
+      const sal = azalt.current ? 0 : Math.sqrt(r); // düşük rüzgârda da hareket görünsün; 0'da tamamen durur, 60'ta değişmez
+      // Yalnız fide sallanır: şeritler tabandan tepeye doğru artan oranda yana kayar.
       faz += dt * (1.1 + sal * 1.9); // sarkaç: düşük rüzgârda ~5 sn, yüksekte ~2 sn periyot
       faz2 += dt * (2.6 + sal * 3.4);
       const esinti = (Math.sin(t / 3100) + 0.6 * Math.sin(t / 1900 + 2) + 0.3 * Math.sin(t / 1300 + 4)) / 1.9; // yavaş, düzensiz
-      const yat = sal * (0.6 + 0.3 * esinti + 0.25 * Math.sin(faz)); // tepe sapması oranı
+      const yat = sal * (0.55 + 0.35 * esinti + 0.3 * Math.sin(faz)); // tepe sapması oranı
       const titre = sal * (0.7 * Math.sin(faz2) + 0.3 * Math.sin(faz2 * 1.7 + 1));
-      egilme.current?.setAttribute('scale', (2 * 15 * yat).toFixed(2)); // sapma = scale / 2, yalnız yana
-      kipirti.current?.setAttribute('scale', (2 * 2.5 * titre).toFixed(2)); // yapraklar yana hafifçe salınır
+      for (let i = 0; i < bantlar.length; i++) {
+        const b = SERITLER[i];
+        bantlar[i].setAttribute('transform', `translate(${(15 * yat * b.egilme + 2.5 * titre * b.yaprak).toFixed(2)} 0)`);
+      }
       raf = requestAnimationFrame(kare);
     };
     const baslat = () => { onceki = performance.now(); raf = requestAnimationFrame(kare); };
@@ -142,6 +171,10 @@ export default function TarlaKamerasi() {
 
   const sag = d.saglik / 100;
   const doygunluk = (0.15 + sag * 1.2).toFixed(2);
+  // Doygunluk CSS filtresiyle (SVG filtre ilkeli yok); değer CSS değişkeniyle taşınır.
+  useEffect(() => {
+    svg.current?.style.setProperty('--doygunluk', doygunluk);
+  }, [doygunluk]);
   const soluk = ((1 - sag) * 0.45).toFixed(2);
   const seviye = saglikSeviyesi(d.saglik);
   const tarih = simdi?.toLocaleDateString('tr-TR') ?? '--.--.----';
@@ -151,24 +184,23 @@ export default function TarlaKamerasi() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="flex flex-col gap-6">
         <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-aku-ink shadow-sm">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Simülasyon: tarladaki fide kamera görüntüsü" className="absolute inset-0 h-full w-full">
+          <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Simülasyon: tarladaki fide kamera görüntüsü" className="absolute inset-0 h-full w-full [filter:saturate(var(--doygunluk,1))]">
             <defs>
-              <filter id="kamera-filtre" colorInterpolationFilters="sRGB">
-                <feColorMatrix type="saturate" values={doygunluk} />
-              </filter>
-              {/* Haritada R: tabandan tepeye artan yatış ağırlığı, G: yaprak ağırlığı, B: sabit 0,5 (kayma yok). */}
-              <filter id="fide-salinim" filterUnits="userSpaceOnUse" x={FX - 24} y={FY - 24} width={FW + 48} height={FH + 48} colorInterpolationFilters="sRGB">
-                <feImage href="/panel/tarla-kamera-egilme.png" x={FX} y={FY} width={FW} height={FH} preserveAspectRatio="none" result="h" />
-                <feDisplacementMap ref={egilme} in="SourceGraphic" in2="h" scale="0" xChannelSelector="R" yChannelSelector="B" result="e" />
-                <feDisplacementMap ref={kipirti} in="e" in2="h" scale="0" xChannelSelector="G" yChannelSelector="B" result="y" />
-                <feGaussianBlur in="y" stdDeviation="0.4" />
-              </filter>
+              {SERITLER.map((b, i) => (
+                <clipPath key={i} id={`fide-bant-${i}`}>
+                  <rect x={FX - 40} y={b.y} width={FW + 80} height={BH + OV} />
+                </clipPath>
+              ))}
             </defs>
             <g transform={`translate(${W / 2} ${H / 2}) scale(1.06) translate(${-W / 2} ${-H / 2})`}>
-              <g filter="url(#kamera-filtre)">
-                {/* Sabit zemin: fidesi silinmiş plaka; sensörler fotoğrafın içinde. Üstte yalnız fide kırpığı sallanır. */}
-                <image href="/panel/tarla-kamera-zemin.png" width={W} height={H} preserveAspectRatio="xMidYMid slice" />
-                <image href="/panel/tarla-kamera-fide.png" x={FX} y={FY} width={FW} height={FH} filter="url(#fide-salinim)" />
+              {/* Sabit zemin: fidesi silinmiş plaka; sensörler fotoğrafın içinde. Üstte yalnız fide şeritleri sallanır. */}
+              <image href="/panel/tarla-kamera-zemin.png" width={W} height={H} preserveAspectRatio="xMidYMid slice" />
+              <g ref={fide}>
+                {SERITLER.map((b, i) => (
+                  <g key={i} clipPath={`url(#fide-bant-${i})`}>
+                    <image href="/panel/tarla-kamera-fide.png" x={FX} y={FY} width={FW} height={FH} />
+                  </g>
+                ))}
               </g>
               <rect width={W} height={H} className="fill-aku-sand" opacity={soluk} />
             </g>
@@ -209,6 +241,7 @@ export default function TarlaKamerasi() {
           <Kaydirici ad="Kompost (gübre) seviyesi" deger={k.kompost} birim="%" max={100} onDegis={(v) => setK({ ...k, kompost: v })} />
           <Kaydirici ad="Sulama" deger={k.sulama} birim="%" max={100} onDegis={(v) => setK({ ...k, sulama: v })} />
           <Kaydirici ad="Rüzgâr hızı" deger={k.ruzgar} birim="km/sa" max={60} onDegis={(v) => setK({ ...k, ruzgar: v })} />
+          {azaltTercih && <p className="text-sm text-aku-ink/60">Cihazında hareket azaltma açık; rüzgâr hareketi gösterilmiyor.</p>}
         </Kart>
       </div>
 
