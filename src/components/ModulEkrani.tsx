@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { AtikPasaportu, Modul, PlanYaniti } from "@/lib/types";
 
 const ILLER = ["Hatay", "Kahramanmaraş", "Osmaniye", "Adana", "Mersin", "Karabük"];
-const VARSAYILAN_IL: Record<Modul, string> = { moloz: "Hatay", ithal: "Adana", gida: "Karabük" };
+const VARSAYILAN_IL: Record<Modul, string> = { moloz: "Hatay", ithal: "Adana", kampus: "Karabük" };
 
 async function kucult(file: File): Promise<string> {
   const img = await createImageBitmap(file);
@@ -80,14 +80,13 @@ export default function ModulEkrani({ modul, ornekMetin }: { modul: Modul; ornek
       {plan && (
         <section className="grid gap-3 rounded-lg border p-4">
           <h2 className="text-xl font-bold">Transfer planı</h2>
-          <p>Sıra yöntemi: <b>{plan.sira.ton_km}</b> ton-km · Önerilen: <b>{plan.optimize.ton_km}</b> ton-km (kuş uçuşu, temsili)</p>
           <p>Planlanan: <b>{(plan.etki.planlanan_kg / 1000).toFixed(1)} t</b> · Değer: <b>{plan.etki.deger_tl.toLocaleString("tr")} TL</b> · Önlenen CO₂: <b>{(plan.etki.co2_kg / 1000).toFixed(1)} t</b> (örnek katsayılar)</p>
           <table className="w-full text-left text-sm">
             <thead><tr><th>Malzeme</th><th>Tesis</th><th>kg</th><th>km</th></tr></thead>
-            <tbody>{plan.optimize.transferler.map((t, i) => <tr key={i} className="border-t"><td>{t.malzeme}</td><td>{t.tesis_id}</td><td>{t.kg.toLocaleString("tr")}</td><td>{t.mesafe_km}</td></tr>)}</tbody>
+            <tbody>{plan.plan.transferler.map((t, i) => <tr key={i} className="border-t"><td>{t.malzeme}</td><td>{t.tesis_id}</td><td>{t.kg.toLocaleString("tr")}</td><td>{t.mesafe_km}</td></tr>)}</tbody>
           </table>
-          {plan.optimize.plan_disi.length > 0 && (
-            <ul className="text-sm">{plan.optimize.plan_disi.map((x, i) => <li key={i}>Plan dışı: {x.malzeme} {x.kg.toLocaleString("tr")} kg — {x.neden}</li>)}</ul>
+          {plan.plan.plan_disi.length > 0 && (
+            <ul className="text-sm">{plan.plan.plan_disi.map((x, i) => <li key={i}>Plan dışı: {x.malzeme} {x.kg.toLocaleString("tr")} kg — {x.neden}</li>)}</ul>
           )}
         </section>
       )}

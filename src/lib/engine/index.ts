@@ -38,19 +38,22 @@ export function kapi(pasaportlar: AtikPasaportu[]): { talepler: Talep[]; plan_di
   return { talepler, plan_disi };
 }
 
-function dagit(talepler: Talep[], tesisler: Tesis[], sirala: (t: Talep, adaylar: Tesis[]) => Tesis[], yontem: Plan["yontem"]): Plan {
+/** Eşleştirme: her malzeme, kapasitesi olan en yakın uygun tesise gider; dolarsa bir sonrakine. */
+export function dagit(talepler: Talep[], tesisler: Tesis[]): Plan {
   const kalan = new Map<string, number>(); // tesis_id|malzeme -> kalan kapasite
   for (const t of tesisler) for (const k of t.kabul) kalan.set(`${t.id}|${k.malzeme}`, k.kapasite_kg);
   const transferler: Transfer[] = [];
   const plan_disi: PlanDisi[] = [];
   for (const talep of talepler) {
-    const adaylar = tesisler.filter((t) => t.kabul.some((k) => k.malzeme === talep.malzeme));
+    const adaylar = tesisler
+      .filter((t) => t.kabul.some((k) => k.malzeme === talep.malzeme))
+      .sort((x, y) => mesafeKm(talep.pasaport.konum, x.konum) - mesafeKm(talep.pasaport.konum, y.konum));
     if (!adaylar.length) {
       plan_disi.push({ pasaport_id: talep.pasaport.id, malzeme: talep.malzeme, kg: talep.kg, neden: "uygun_tesis_yok" });
       continue;
     }
     let ihtiyac = talep.kg;
-    for (const t of sirala(talep, adaylar)) {
+    for (const t of adaylar) {
       const key = `${t.id}|${talep.malzeme}`;
       const al = Math.min(ihtiyac, kalan.get(key) ?? 0);
       if (al <= 0) continue;
@@ -61,16 +64,8 @@ function dagit(talepler: Talep[], tesisler: Tesis[], sirala: (t: Talep, adaylar:
     }
     if (ihtiyac > 0) plan_disi.push({ pasaport_id: talep.pasaport.id, malzeme: talep.malzeme, kg: ihtiyac, neden: "kapasite_yetersiz" });
   }
-  const ton_km = Math.round(transferler.reduce((s, x) => s + (x.kg / 1000) * x.mesafe_km, 0) * 10) / 10;
-  return { yontem, transferler, plan_disi, ton_km };
+  return { transferler, plan_disi };
 }
-
-/** Referans yöntem: tesis listesindeki sırayla doldur (bugünkü "ilk bulduğuna gönder" alışkanlığı). */
-export const siraPlani = (talepler: Talep[], tesisler: Tesis[]) => dagit(talepler, tesisler, (_, a) => a, "sira");
-
-/** Önerilen yöntem: en yakından başlayarak doldur. */
-export const optimizePlan = (talepler: Talep[], tesisler: Tesis[]) =>
-  dagit(talepler, tesisler, (t, a) => [...a].sort((x, y) => mesafeKm(t.pasaport.konum, x.konum) - mesafeKm(t.pasaport.konum, y.konum)), "optimize");
 
 export function etki(plan: Plan, kapiDisi: PlanDisi[]): Etki {
   const planlanan_kg = plan.transferler.reduce((s, t) => s + t.kg, 0);
@@ -82,18 +77,10 @@ export function etki(plan: Plan, kapiDisi: PlanDisi[]): Etki {
   };
 }
 
-/** Tek çağrıda tüm hat: kapı -> iki plan -> etki. /api/plan bunu kullanır. */
+/** Tek çağrıda tüm hat: kapı -> eşleştirme -> etki. /api/plan bunu kullanır. */
 export function planla(pasaportlar: AtikPasaportu[], tesisler: Tesis[]) {
   const { talepler, plan_disi } = kapi(pasaportlar);
-  const sira = siraPlani(talepler, tesisler);
-  const optimize = optimizePlan(talepler, tesisler);
-  sira.plan_disi.unshift(...plan_disi);
-  optimize.plan_disi.unshift(...plan_disi);
-  return { sira, optimize, etki: etki(optimize, []) };
+  const plan = dagit(talepler, tesisler);
+  plan.plan_disi.unshift(...plan_disi);
+  return { plan, etki: etki(plan, []) };
 }
-
-// GELİŞTİRME LİSTESİ (Kaptan):
-// 1. optimizePlan'ı çok kaynaklı durumda gerçek en düşük ton-km'ye çevir (javascript-lp-solver veya basit ulaştırma problemi).
-// 2. Gıda: yardım kuruluşları arasında ihtiyaca orantılı paylaşım (FoodBridge mantığı) ekle.
-// 3. Asbest kuralını bina yaşıyla birleştir; sistem asla "asbest yok" demesin.
-// 4. Her kural için birim testi yaz (engine.test.ts).

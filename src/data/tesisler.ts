@@ -14,8 +14,7 @@ export const DEMO_TESISLER: Tesis[] = [
   { id: "t-plastik-a", ad: "Demo Plastik Geri Dönüşüm A", tur: "plastik_geri_donusum", konum: k("Adana", 36.99, 35.33), kabul: [{ malzeme: "pet", kapasite_kg: 25000 }], veri_kaynagi: "sentetik" },
   { id: "t-plastik-b", ad: "Demo Plastik Geri Dönüşüm B", tur: "plastik_geri_donusum", konum: k("Mersin", 36.81, 34.64), kabul: [{ malzeme: "pet", kapasite_kg: 15000 }], veri_kaynagi: "sentetik" },
   { id: "t-kagit-a", ad: "Demo Kâğıt Geri Dönüşüm A", tur: "kagit_geri_donusum", konum: k("Adana", 37.02, 35.28), kabul: [{ malzeme: "karton_kagit", kapasite_kg: 30000 }], veri_kaynagi: "sentetik" },
-  // Karabük çevresi — gıda / organik (kampüs)
-  { id: "t-yardim-a", ad: "Demo Yardım Kuruluşu A", tur: "yardim_kurulusu", konum: k("Karabük", 41.20, 32.63), kabul: [{ malzeme: "tuketilebilir_gida", kapasite_kg: 60 }], veri_kaynagi: "sentetik" },
-  { id: "t-yardim-b", ad: "Demo Yardım Kuruluşu B", tur: "yardim_kurulusu", konum: k("Safranbolu", 41.25, 32.69), kabul: [{ malzeme: "tuketilebilir_gida", kapasite_kg: 40 }], veri_kaynagi: "sentetik" },
+  // Karabük çevresi — kampüs
+  { id: "t-kampus-geri", ad: "Demo Geri Dönüşüm Firması K", tur: "plastik_geri_donusum", konum: k("Karabük", 41.20, 32.63), kabul: [{ malzeme: "pet", kapasite_kg: 2000 }, { malzeme: "karton_kagit", kapasite_kg: 2000 }], veri_kaynagi: "sentetik" },
   { id: "t-kompost-a", ad: "Demo Kompost/Biyogaz A", tur: "kompost_biyogaz", konum: k("Karabük", 41.18, 32.60), kabul: [{ malzeme: "organik_atik", kapasite_kg: 500 }], veri_kaynagi: "sentetik" },
 ];

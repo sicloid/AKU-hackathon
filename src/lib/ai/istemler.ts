@@ -2,23 +2,23 @@
 import { MALZEMELER, type AnalizIstegi } from "../types";
 import { MOLOZ_UZMANI } from "./uzmanlar/moloz";
 import { ITHAL_UZMANI } from "./uzmanlar/ithal";
-import { GIDA_UZMANI } from "./uzmanlar/gida";
+import { KAMPUS_UZMANI } from "./uzmanlar/kampus";
 
 const ORTAK = `
 Yalnızca JSON döndür. Şema:
 {"baslik": string, "kalemler":[{"malzeme": string, "oran": number, "kg_min": number, "kg_max": number, "oneri": string}],
- "tehlikeler":[{"tur":"asbest|agir_metal|kirli_balya|gida_guvenligi|diger","seviye":"dusuk|orta|yuksek","gerekce": string}],
+ "tehlikeler":[{"tur":"asbest|agir_metal|kirli_balya|diger","seviye":"dusuk|orta|yuksek","gerekce": string}],
  "guven":"dusuk|orta|yuksek", "notlar":[string]}
 Kurallar:
 - "malzeme" yalnızca şunlardan biri olabilir: ${MALZEMELER.join(", ")}. Emin değilsen "karisik_diger".
 - Miktarları kilogram cinsinden ARALIK olarak ver. Bilmiyorsan aralığı geniş tut ve notlara yaz.
 - Belgede/görüntüde olmayan bir şeyi uydurma; emin olmadığını notlara yaz.
-- Güvenlik kararı verme: "güvenli", "asbest yok", "yenilebilir" deme; yalnızca risk seviyesi ver.`;
+- Güvenlik kararı verme: "güvenli" veya "asbest yok" deme; yalnızca risk seviyesi ver.`;
 
 const UZMAN: Record<AnalizIstegi["modul"], string> = {
   moloz: MOLOZ_UZMANI,
   ithal: ITHAL_UZMANI,
-  gida: GIDA_UZMANI,
+  kampus: KAMPUS_UZMANI,
 };
 
 export function sistemIstemi(modul: AnalizIstegi["modul"]) {

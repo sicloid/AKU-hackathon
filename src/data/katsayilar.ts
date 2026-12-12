@@ -14,7 +14,6 @@ export const KATSAYILAR: Record<Malzeme, { tl_kg: number; co2_kg_kg: number }> =
   karisik_plastik: { tl_kg: 0, co2_kg_kg: 0 },
   karton_kagit: { tl_kg: 1, co2_kg_kg: 0.9 },
   metal_hurda: { tl_kg: 9, co2_kg_kg: 1.5 },
-  tuketilebilir_gida: { tl_kg: 0, co2_kg_kg: 2.5 },
   organik_atik: { tl_kg: 0, co2_kg_kg: 0.5 },
   karisik_diger: { tl_kg: 0, co2_kg_kg: 0 },
 };

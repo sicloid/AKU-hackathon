@@ -21,7 +21,7 @@ export function normalize(ham: unknown, istek: AnalizIstegi): AtikPasaportu {
     return { malzeme, oran: Math.min(100, sayi(k.oran)), kg_min, kg_max, oneri: typeof k.oneri === "string" ? k.oneri : undefined };
   });
   const tehlikeler: Tehlike[] = (Array.isArray(o.tehlikeler) ? o.tehlikeler : []).map((t: Record<string, unknown>) => ({
-    tur: (["asbest", "agir_metal", "kirli_balya", "gida_guvenligi"].includes(t.tur as string) ? t.tur : "diger") as Tehlike["tur"],
+    tur: (["asbest", "agir_metal", "kirli_balya"].includes(t.tur as string) ? t.tur : "diger") as Tehlike["tur"],
     seviye: seviye(t.seviye, "orta"),
     gerekce: typeof t.gerekce === "string" ? t.gerekce : "",
   }));

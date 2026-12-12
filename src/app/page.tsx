@@ -4,7 +4,7 @@ import Link from "next/link";
 const KARTLAR = [
   { href: "/moloz", ad: "Moloz", metin: "Yıkıntı fotoğrafından malzeme, tonaj ve asbest riski; kırıcı ve hurda tesislerine plan." },
   { href: "/ithal", ad: "İthal atık", metin: "Beyan ile içerik uyuşmuyor mu? Kirli balyayı denetime işaretle, temiz kısmı tesise eşleştir." },
-  { href: "/gida", ad: "Gıda ve organik", metin: "Yemekhane fazlası yardım kuruluşuna, organik atık kompost ve biyogaza." },
+  { href: "/kampus", ad: "Kampüs atığı", metin: "Yemekhane tepsisinden israf oranı ve plastik; yemek artığı komposta, ambalaj geri dönüşüme." },
 ];
 
 export default function Ana() {
@@ -12,7 +12,7 @@ export default function Ana() {
     <div className="grid gap-8 py-6">
       <section className="grid gap-3">
         <h1 className="text-4xl font-bold leading-tight">Atık değil, yanlış yerde duran kaynak.</h1>
-        <p className="max-w-2xl text-lg opacity-80">YZ atığı tanır, motor değeri ve riski hesaplar, kapasiteye göre doğru tesise gönderir. Son kararı her zaman yetkili insan verir.</p>
+        <p className="max-w-2xl text-lg opacity-80">Fotoğraftan atığın cinsini, miktarını ve tehlikesini tahmin eder; geri kazanılabilir kısmı en yakın uygun alıcıya yönlendirir. Son kararı her zaman yetkili insan verir.</p>
       </section>
       <section className="grid gap-4 sm:grid-cols-3">
         {KARTLAR.map((k) => (

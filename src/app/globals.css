@@ -23,7 +23,7 @@
   /* Modüller: harita çizgileri, kart şeritleri, rozetler */
   --moloz: #78716c;
   --ithal: #2563eb;
-  --gida: #65a30d;
+  --kampus: #65a30d;
 }
 
 @theme inline {
@@ -39,7 +39,7 @@
   --color-basari: var(--basari);
   --color-moloz: var(--moloz);
   --color-ithal: var(--ithal);
-  --color-gida: var(--gida);
+  --color-kampus: var(--kampus);
   --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
 }
 

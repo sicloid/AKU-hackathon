@@ -1,8 +1,8 @@
 // ORTAK SÖZLEŞME — yalnızca kaptan değiştirir.
 // Değişiklik gerekiyorsa PR açma, kaptana yaz; herkesin kodu buna bağlı.
 
-/** Ürünün üç modülü. Moloz ana hikâye, diğer ikisi aynı motorun farklı kullanımı. */
-export type Modul = "moloz" | "ithal" | "gida";
+/** Ürünün üç modu. Moloz ana hikâye, diğer ikisi aynı çekirdeğin kısa gösterimi. */
+export type Modul = "moloz" | "ithal" | "kampus";
 
 /** Sabit malzeme sınıfları. YZ yalnızca bunlardan birini döndürebilir. */
 export const MALZEMELER = [
@@ -10,8 +10,8 @@ export const MALZEMELER = [
   "beton", "tugla", "insaat_demiri", "ahsap", "cam", "kablo_bakir", "alci",
   // ithal / endüstriyel
   "pet", "karisik_plastik", "karton_kagit", "metal_hurda",
-  // gıda / organik
-  "tuketilebilir_gida", "organik_atik",
+  // kampüs (yemekhane)
+  "organik_atik",
   // her modülde
   "karisik_diger",
 ] as const;
@@ -41,7 +41,7 @@ export interface AtikKalemi {
 }
 
 export interface Tehlike {
-  tur: "asbest" | "agir_metal" | "kirli_balya" | "gida_guvenligi" | "diger";
+  tur: "asbest" | "agir_metal" | "kirli_balya" | "diger";
   seviye: Seviye;
   gerekce: string;
 }
@@ -78,7 +78,6 @@ export type TesisTuru =
   | "ahsap_degerlendirme"
   | "plastik_geri_donusum"
   | "kagit_geri_donusum"
-  | "yardim_kurulusu"
   | "kompost_biyogaz"
   | "uzman_bertaraf";
 
@@ -113,10 +112,8 @@ export interface PlanDisi {
 }
 
 export interface Plan {
-  yontem: "sira" | "optimize";
   transferler: Transfer[];
   plan_disi: PlanDisi[];
-  ton_km: number;
 }
 
 export interface Etki {
@@ -132,7 +129,6 @@ export interface PlanIstegi {
   tesisler?: Tesis[]; // verilmezse demo tesisler
 }
 export interface PlanYaniti {
-  sira: Plan;
-  optimize: Plan;
+  plan: Plan;
   etki: Etki;
 }

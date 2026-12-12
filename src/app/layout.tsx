@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const MODULLER = [
   { href: "/moloz", ad: "Moloz" },
   { href: "/ithal", ad: "İthal atık" },
-  { href: "/gida", ad: "Gıda ve organik" },
+  { href: "/kampus", ad: "Kampüs" },
 ];
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
