@@ -151,6 +151,7 @@ export default function MolozSekmesi() {
       </Kart>
 
       <SonucAlani
+        adimlar={['Fotoğraf yapay zekaya gönderildi', 'Malzemeler tanınıyor ve oranlanıyor', 'Asbest riski ve üretim hatları belirleniyor']}
         durum={durum}
         tekrar={tekrar}
         ipucu="Bir fotoğraf yükle; malzeme oranları, asbest riski ve üretim hattı yönlendirmesi burada görünecek."

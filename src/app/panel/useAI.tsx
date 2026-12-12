@@ -1,14 +1,14 @@
 'use client';
 
-import { useCallback, useRef, useState, type ReactNode } from 'react';
-import { LoaderCircle, RotateCcw, Sparkles, TriangleAlert } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Check, LoaderCircle, RotateCcw, Sparkles, TriangleAlert } from 'lucide-react';
 import { Kart } from '@/components/ui';
 
 type Durum<T> =
   | { tur: 'bos' }
   | { tur: 'yukleniyor' }
   | { tur: 'hata'; mesaj: string }
-  | { tur: 'sonuc'; veri: T };
+  | { tur: 'sonuc'; veri: T; sureMs: number };
 
 type Govde = FormData | object;
 
@@ -22,6 +22,7 @@ export function useAI<T>(yol: string) {
   const calistir = useCallback(
     async (govde: Govde): Promise<T | null> => {
       sonGovde.current = govde;
+      const basla = performance.now();
       setDurum({ tur: 'yukleniyor' });
       try {
         const yanit = await fetch(yol, {
@@ -39,7 +40,7 @@ export function useAI<T>(yol: string) {
           setDurum({ tur: 'hata', mesaj });
           return null;
         }
-        setDurum({ tur: 'sonuc', veri: veri as T });
+        setDurum({ tur: 'sonuc', veri: veri as T, sureMs: performance.now() - basla });
         return veri as T;
       } catch {
         setDurum({ tur: 'hata', mesaj: 'Bağlantı kurulamadı.' });
@@ -56,34 +57,97 @@ export function useAI<T>(yol: string) {
   return { durum, calistir, tekrar };
 }
 
+const VARSAYILAN_ADIMLAR = [
+  'Veri yapay zekaya gönderildi',
+  'Model veriyi inceliyor',
+  'Yanıt hazırlanıyor ve doğrulanıyor',
+];
+
+/** Bekleme: yapay zekanın ne yaptığını adım adım ve geçen süreyle gösterir. */
+function Bekleme({ adimlar }: { adimlar: string[] }) {
+  const [saniye, setSaniye] = useState(0);
+  useEffect(() => {
+    const sayac = window.setInterval(() => setSaniye((s) => s + 1), 1000);
+    return () => window.clearInterval(sayac);
+  }, []);
+  // Yanıtlar genelde 5–10 saniyede gelir; son adım yanıt gelene kadar açık kalır.
+  const aktif = Math.min(adimlar.length - 1, Math.floor(saniye / 3));
+
+  return (
+    <Kart className="flex flex-col gap-5" mesgul>
+      <div className="flex items-baseline justify-between gap-3">
+        <p role="status" className="font-semibold text-aku-green">
+          Yapay zeka çalışıyor
+        </p>
+        <p className="font-mono text-sm text-aku-ink/60 tabular-nums">{saniye} sn</p>
+      </div>
+      <ol className="flex flex-col gap-3">
+        {adimlar.map((adim, i) => (
+          <li
+            key={adim}
+            className={`flex items-center gap-3 ${i > aktif ? 'text-aku-ink/40' : ''}`}
+          >
+            {i < aktif ? (
+              <Check className="h-4 w-4 text-aku-green" />
+            ) : i === aktif ? (
+              <LoaderCircle className="h-4 w-4 animate-spin text-aku-green" />
+            ) : (
+              <span className="h-4 w-4 rounded-full border border-aku-ink/20" />
+            )}
+            {adim}
+          </li>
+        ))}
+      </ol>
+      <p className="text-sm text-aku-ink/60">Yanıt genelde 5–10 saniyede gelir.</p>
+    </Kart>
+  );
+}
+
 interface SonucAlaniProps<T> {
   durum: Durum<T>;
   tekrar: () => void;
+  /** Beklerken gösterilen adımlar; verilmezse genel adımlar kullanılır. */
+  adimlar?: string[];
   /** Henüz istek yokken gösterilen ipucu */
   ipucu: string;
   children: (veri: T) => ReactNode;
 }
 
 /** Sonuç sütunu: boş, yükleniyor, "Tekrar dene" ve sonuç durumları. */
-export function SonucAlani<T>({ durum, tekrar, ipucu, children }: SonucAlaniProps<T>) {
-  if (durum.tur === 'sonuc') return <div aria-live="polite">{children(durum.veri)}</div>;
-
-  if (durum.tur === 'yukleniyor') {
+export function SonucAlani<T>({
+  durum,
+  tekrar,
+  adimlar = VARSAYILAN_ADIMLAR,
+  ipucu,
+  children,
+}: SonucAlaniProps<T>) {
+  if (durum.tur === 'sonuc') {
     return (
-      <Kart className="flex flex-col gap-5" mesgul>
-        <p role="status" className="flex items-center gap-2 text-sm font-medium text-aku-green">
-          <LoaderCircle className="h-4 w-4 animate-spin" />
-          Yapay zeka analiz ediyor…
-        </p>
-        <div className="h-14 w-40 animate-pulse rounded-xl bg-aku-ink/10" />
-        <div className="flex flex-col gap-3">
-          <div className="h-3 w-full animate-pulse rounded-full bg-aku-ink/10" />
-          <div className="h-3 w-5/6 animate-pulse rounded-full bg-aku-ink/10" />
-          <div className="h-3 w-2/3 animate-pulse rounded-full bg-aku-ink/10" />
+      <div aria-live="polite" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="flex items-center gap-2 text-sm font-medium text-aku-green">
+            <Sparkles className="h-4 w-4" />
+            Yapay zeka {(durum.sureMs / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}{' '}
+            saniyede yanıtladı
+          </p>
+          <button
+            type="button"
+            onClick={tekrar}
+            className="flex cursor-pointer items-center gap-1.5 text-sm font-medium underline underline-offset-4"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Yeniden üret
+          </button>
         </div>
-      </Kart>
+        {children(durum.veri)}
+        <p className="text-xs text-aku-ink/60">
+          Bu bir yapay zeka tahminidir. Sahada karar vermeden önce ölçümle ve uzmanla doğrulayın.
+        </p>
+      </div>
     );
   }
+
+  if (durum.tur === 'yukleniyor') return <Bekleme adimlar={adimlar} />;
 
   if (durum.tur === 'hata') {
     return (

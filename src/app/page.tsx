@@ -4,10 +4,15 @@ import Link from 'next/link';
 import { Donusum } from '@/components/Donusum';
 import { Logo } from '@/components/Logo';
 import { Cubuk, OranSatiri, Rozet } from '@/components/ui';
-import { manifestOku } from '@/lib/film-manifest';
 
-// Klipte molozun kalktığı, kompostun serildiği ve fidelerin büyüdüğü anlar.
+// Filmde molozun kalktığı, kompostun serildiği ve fidelerin büyüdüğü anlar.
 const ESIKLER = [0.1, 0.24, 0.45];
+const ASAMALAR = [
+  'Bugün: tarla molozun altında.',
+  'Moloz kalkar, ürüne dönüşür.',
+  'Yemekhane atığı kompost olur, toprağa verilir.',
+  'Tarla geri döner.',
+];
 
 const EKIP = ['Şükrü', 'Bilgehan', 'Mert', 'Barış'];
 
@@ -67,15 +72,6 @@ const OLCUMLER = [
   { ad: 'Nem', bugun: '%12', hedef: '%20 – 40' },
   { ad: 'Sağlık skoru', bugun: '22 / 100', hedef: '70 ve üzeri' },
 ];
-
-function Asama({ baslik, metin }: { baslik: string; metin: string }) {
-  return (
-    <div className="flex max-w-5xl flex-col gap-4">
-      <h2 className={buyukBaslik}>{baslik}</h2>
-      <p className="max-w-xl text-lg text-white/85 md:text-2xl">{metin}</p>
-    </div>
-  );
-}
 
 function Gorsel({ src, alt }: { src: string; alt: string }) {
   return (
@@ -153,8 +149,6 @@ function Adim({
 }
 
 export default function AnaSayfa() {
-  const manifest = manifestOku();
-
   return (
     <main>
       <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-6 py-5 text-white md:px-12">
@@ -164,47 +158,25 @@ export default function AnaSayfa() {
         </Link>
       </header>
 
-      <Donusum
-        manifest={manifest}
-        esikler={ESIKLER}
-        asamalar={[
-          <div key="acilis" className="flex max-w-6xl flex-col gap-6">
-            <h1 className={buyukBaslik}>
-              Bir atık toprağı zehirledi. Başka bir atık onu iyileştirecek.
-            </h1>
-            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-              <p className="max-w-xl text-lg text-white/85 md:text-xl">
-                Deprem molozunu belediyelerin kullanacağı ürünlere, yemekhane atığını zehirlenen
-                tarım toprağını onaran komposta dönüştürüyoruz.
-              </p>
-              <div className="flex items-center gap-6">
-                <Link
-                  href="/panel"
-                  className="rounded-xl bg-aku-tomato px-6 py-3 font-semibold transition-opacity hover:opacity-90"
-                >
-                  Yapay zekayı dene
-                </Link>
-                <p className="text-white/70">Dönüşümü görmek için kaydır</p>
-              </div>
-            </div>
-          </div>,
-          <Asama
-            key="moloz"
-            baslik="Moloz kalkar, ürüne dönüşür."
-            metin="Yapay zeka fotoğraftan malzemeyi tanır; demiri, tuğlayı ve plastiği kendi hattına ayırır."
-          />,
-          <Asama
-            key="kompost"
-            baslik="Yemek atığı toprağın ilacı olur."
-            metin="Yemekhanede çöpe giden yemek komposta dönüşür ve zehirlenen toprağa verilir."
-          />,
-          <Asama
-            key="tarla"
-            baslik="Tarla geri döner."
-            metin="Molozun olduğu yerde yeniden domates yetişir."
-          />,
-        ]}
-      />
+      <Donusum asamalar={ASAMALAR} esikler={ESIKLER}>
+        <div className="flex max-w-6xl flex-col gap-6">
+          <h1 className={buyukBaslik}>
+            Bir atık toprağı zehirledi. Başka bir atık onu iyileştirecek.
+          </h1>
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <p className="max-w-xl text-lg text-white/85 md:text-xl">
+              Deprem molozunu belediyelerin kullanacağı ürünlere, yemekhane atığını zehirlenen
+              tarım toprağını onaran komposta dönüştürüyoruz.
+            </p>
+            <Link
+              href="/panel"
+              className="self-start rounded-xl bg-aku-tomato px-6 py-3 font-semibold transition-opacity hover:opacity-90 md:self-auto"
+            >
+              Yapay zekayı dene
+            </Link>
+          </div>
+        </div>
+      </Donusum>
 
       {/* ── Sorun ve taraflar ── */}
       <section className="bg-aku-ink px-6 py-24 text-white md:px-12 md:py-36">
@@ -222,6 +194,22 @@ export default function AnaSayfa() {
               </p>
             </div>
           </div>
+
+          <figure className="flex flex-col gap-3">
+            <div className="relative aspect-video overflow-hidden rounded-2xl">
+              <Image
+                src="/gorsel/gercek-moloz.webp"
+                alt="Havadan görünüm: zeytinliklerin ve tarlaların yanına dökülmüş geniş bir moloz sahası"
+                fill
+                unoptimized
+                className="object-cover"
+              />
+            </div>
+            <figcaption className="text-white/60">
+              Gerçek görüntü: deprem sonrası tarım arazilerinin yanına dökülen moloz. Sitedeki diğer
+              görseller ve açılış filmi yapay zekayla üretildi.
+            </figcaption>
+          </figure>
 
           <ul>
             {TARAFLAR.map((t) => (

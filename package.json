@@ -6,8 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "kareler": "node scripts/kareler.mjs"
+    "lint": "eslint"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",

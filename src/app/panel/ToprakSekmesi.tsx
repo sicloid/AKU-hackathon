@@ -300,6 +300,7 @@ export default function ToprakSekmesi() {
         </Kart>
 
         <SonucAlani
+          adimlar={['Ölçüm yapay zekaya gönderildi', 'Değerler ideal aralıklarla karşılaştırılıyor', 'Skor, kompost dozu ve süre hesaplanıyor']}
           durum={durum}
           tekrar={tekrarDene}
           ipucu="Ölçümü gönder; sağlık skoru, riskler, kompost dozu ve ekime hazır olma tahmini burada görünecek."

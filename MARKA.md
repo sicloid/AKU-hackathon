@@ -48,7 +48,7 @@ Kural: **kırmızı az kullanılır.** Bir ekranda tek bir kırmızı öğe olur
 ## Görsel dil
 
 - **Tek dünya:** bütün görseller aynı tarladan gelir. Düz ufuk, geniş açı, gerçekçi fotoğraf görünümü; kapalı gri gökyüzünden altın saate.
-- Kaynak: ana sayfadaki dönüşüm klibi ve ondan alınan kareler (`public/film/`, `public/gorsel/`). Yeni görsel gerekiyorsa aynı tarlada, aynı ışıkta üretilir.
+- Kaynak: ana sayfadaki dönüşüm klibi ve ondan alınan kareler (`public/film/`, `public/gorsel/`); tek istisna sorun bölümündeki gerçek moloz fotoğrafıdır. Yeni görsel gerekiyorsa aynı tarlada, aynı ışıkta üretilir.
 - Görselde insan, araç, yazı ve logo yok.
 - Çizim, ikon seti illüstrasyonu, 3B karakter, stok fotoğraf kullanılmaz. İkon sadece işlev için ve sadece `lucide-react`.
 - Görselin üstüne yazı gelecekse alttan yukarı koyu karartma kullanılır; bulanıklık ve cam efekti yok.
@@ -61,7 +61,7 @@ Gemini için hazır istem kalıbı (klipteki dünyayla aynı):
 
 - Köşeler `rounded-xl` (düğme, giriş) ve `rounded-2xl` (görsel, kart). Gölge en fazla `shadow-sm`.
 - Bölümler ince çizgiyle ayrılır; kart ızgarası yapılmaz.
-- Hareket tek yerde: ana sayfadaki scroll sahnesi. Başka yerde giriş animasyonu yok.
+- Hareket tek yerde: ana sayfanın açılışında kendi kendine dönen film. Başka yerde giriş animasyonu yok.
 
 ## Ses
 

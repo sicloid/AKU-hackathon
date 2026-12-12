@@ -68,7 +68,7 @@ flowchart LR
 
 ### b) Üretimde: sitenin kendisi de yapay zekayla üretildi
 
-- **Açılış filmi:** ana sayfada scroll ile oynayan dönüşüm klibi Gemini ile üretildi, 160 kareye ayrıldı ve `canvas` üzerinde kare kare oynatılıyor. Kullanılan istem:
+- **Açılış filmi:** ana sayfanın açılışında kendi kendine dönen dönüşüm klibi Gemini ile üretildi. Kullanılan istem:
 
   > Time-lapse, static wide shot of a farm field, camera never moves. The field starts covered with piles of grey concrete debris and bricks under an overcast sky. The debris clears away, dark brown compost spreads over the soil, rows of green seedlings sprout and grow into tall tomato plants full of ripe red tomatoes in warm golden light. No people, no text. Photorealistic, cinematic.
 
@@ -86,7 +86,7 @@ src/
   lib/                  ai.ts · prompts.ts · schemas.ts · rate-limit.ts
 ```
 
-- Tanıtım sayfası statik üretilir. Açılıştaki sahne (`src/components/Donusum.tsx`) sayfaya yapışık bir `canvas`tır: scroll konumu kare numarasına çevrilir, kareler `object-fit: cover` mantığıyla çizilir. Yeni klip `npm run kareler -- klip.mp4` ile takılır.
+- Tanıtım sayfası statik üretilir. Açılıştaki sahne (`src/components/Donusum.tsx`) sessiz, sürekli dönen bir videodur; alttaki cümle filmin o anki aşamasını izler. Az hareket tercih edenlerde film kendiliğinden başlamaz, düğmeyle oynatılır.
 - Panel tek sayfadır; sekmeler adresle açılır (`/panel#moloz`, `#toprak`, `#kompost`).
 - Veritabanı ve giriş sistemi yoktur; toprak kayıtları oturum içinde tutulur.
 

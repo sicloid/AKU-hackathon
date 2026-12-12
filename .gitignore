@@ -47,3 +47,6 @@ next-env.d.ts
 *.mov
 
 .vercel
+
+# Açılış filmi repoda durur
+!public/film/*.mp4

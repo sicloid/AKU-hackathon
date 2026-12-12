@@ -136,6 +136,7 @@ export default function KompostSekmesi() {
       </Kart>
 
       <SonucAlani
+        adimlar={['Atık kaydı yapay zekaya gönderildi', 'Karışım ve karbon dengesi kuruluyor', 'Süre ve verimlilik değerlendiriliyor']}
         durum={durum}
         tekrar={tekrar}
         ipucu="Atığı kaydet veya örnek veriyi kullan. Kompost tahmini ve karışım önerisi burada görünecek."
