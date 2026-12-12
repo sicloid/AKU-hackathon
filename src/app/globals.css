@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* AKU tema renkleri. Projede bu yedi renk dışında hex kullanılmaz. */
+@theme static {
+  --color-aku-green: #2e7d32;
+  --color-aku-green-dark: #1b5e20;
+  --color-aku-soil: #5b3a24;
+  --color-aku-tomato: #d9381e;
+  --color-aku-rubble: #8a8f98;
+  --color-aku-sand: #f6f1e7;
+  --color-aku-ink: #1c1917;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-aku-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-aku-ink);
+}
