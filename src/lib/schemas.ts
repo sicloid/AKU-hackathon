@@ -43,18 +43,26 @@ export type ToprakGirdi = z.infer<typeof toprakGirdiSchema>;
 
 export const toprakSonucSchema = z.object({
   saglikSkoru: z.number().min(0).max(100),
-  durum: z.string().describe('En fazla 4 kelimelik hüküm, örn. "Ekime uygun değil"'),
+  durum: z
+    .string()
+    .min(1)
+    .describe('En fazla 4 kelimelik hüküm; "güvenli" veya "asbest yok" yazma, örn. "Ekime uygun değil"'),
   riskler: z
-    .array(z.object({ baslik: z.string().describe('En fazla 6 kelime'), seviye: z.enum(SEVIYELER) }))
+    .array(
+      z.object({
+        baslik: z.string().min(1).describe('En fazla 6 kelime; sadece risk seviyesi bildir'),
+        seviye: z.enum(SEVIYELER),
+      }),
+    )
     .max(4),
-  adimlar: z.array(z.string().describe('Tek kısa cümle')).min(1).max(4),
+  adimlar: z.array(z.string().min(1).describe('Tek kısa cümle')).min(1).max(4),
   kompostDozu: z.object({
     tonDonum: z.number().min(0).describe('Dönüm başına ton kompost'),
-    not: z.string().describe('Tek kısa cümle'),
+    not: z.string().min(1).describe('Tek kısa cümle'),
   }),
   ekimeHazir: z.object({
     hafta: z.number().min(0).describe('Ekime hazır olana kadar tahmini hafta'),
-    not: z.string().describe('Tek kısa cümle'),
+    not: z.string().min(1).describe('Tek kısa cümle'),
   }),
 });
 export type ToprakSonuc = z.infer<typeof toprakSonucSchema>;
