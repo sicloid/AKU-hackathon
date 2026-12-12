@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Kart, Etiket, Rozet, Cubuk, skorTonu, sayi } from '@/components/ui';
-import { adim, BASLANGIC, saglikSeviyesi, type Durum, type Kontrol } from './model';
+import { adim, BASLANGIC, KOMPOST_YOGUNLUGU, NEM_HEDEFI, SICAKLIK_HEDEFI, recete, saglikSeviyesi, type Durum, type Kontrol, type Recete } from './model';
 
 const W = 640;
 const H = 359;
@@ -32,6 +32,9 @@ const ONAYARLAR: { ad: string; k: Kontrol }[] = [
   { ad: 'Kompostsuz toprak', k: { kompost: 0, sulama: 40, ruzgar: 20 } },
   { ad: 'Kompostlu toprak', k: { kompost: 80, sulama: 40, ruzgar: 20 } },
 ];
+// Tarama aşamaları (ürün döngüsüyle aynı sıra: moloz, toprak, ölçüm, plan); her biri 1 sn.
+const ASAMALAR = ['Moloz kalıntısı taranıyor', 'Toprak yüzeyi okunuyor', 'Sensör verisi eşleştiriliyor', 'Kompost reçetesi hesaplanıyor'];
+const ASAMA_MS = 1000;
 const HAREKET = '(prefers-reduced-motion: reduce)';
 const hareketDinle = (cb: () => void) => {
   const m = window.matchMedia(HAREKET);
@@ -55,6 +58,9 @@ export default function TarlaKamerasi() {
   const kanvas = useRef<HTMLCanvasElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const fide = useRef<SVGGElement>(null);
+  const cizgi = useRef<HTMLDivElement>(null);
+  const [tarama, setTarama] = useState(-1); // -1: beklemede, 0..3: aşama
+  const [sonuc, setSonuc] = useState<Recete | null>(null);
 
   useEffect(() => {
     kRef.current = k;
@@ -96,6 +102,28 @@ export default function TarlaKamerasi() {
       document.removeEventListener('visibilitychange', gorunurluk);
     };
   }, []);
+
+  // Tarama: aşamalar sırayla ilerler; bitince reçete o anki sensör durumundan hesaplanır.
+  useEffect(() => {
+    if (tarama < 0) return;
+    const id = window.setTimeout(() => {
+      if (tarama < ASAMALAR.length - 1) setTarama(tarama + 1);
+      else {
+        setSonuc(recete(dRef.current));
+        setTarama(-1);
+      }
+    }, ASAMA_MS);
+    return () => window.clearTimeout(id);
+  }, [tarama]);
+
+  const taraBaslat = () => {
+    setSonuc(null);
+    setTarama(0);
+    // Tarama çizgisi: yukarıdan aşağı ve geri, toplam 4 sn; hareket azaltmada çizgi yok.
+    if (!azalt.current) {
+      cizgi.current?.animate([{ top: '0%', opacity: 1 }, { top: '100%', opacity: 1 }], { duration: (ASAMA_MS * ASAMALAR.length) / 2, iterations: 2, direction: 'alternate', easing: 'linear' });
+    }
+  };
 
   // Görüntü döngüsü: fidenin rüzgârda sallanması ve rüzgârla savrulan toz.
   useEffect(() => {
@@ -205,6 +233,7 @@ export default function TarlaKamerasi() {
               <rect width={W} height={H} className="fill-aku-sand" opacity={soluk} />
             </g>
           </svg>
+          <div ref={cizgi} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-aku-sand opacity-0" />
           <canvas ref={kanvas} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
           <div aria-hidden className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 font-mono text-[10px] leading-tight tracking-wider text-aku-sand uppercase sm:p-4 sm:text-xs">
             <div className="flex justify-between gap-2">
@@ -228,6 +257,18 @@ export default function TarlaKamerasi() {
             <span key={c} aria-hidden className={`pointer-events-none absolute h-4 w-4 border-aku-sand/80 ${c}`} />
           ))}
         </div>
+
+        <Kart className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={taraBaslat} disabled={tarama >= 0} className="min-h-11 rounded-xl bg-aku-ink px-5 text-sm font-semibold text-aku-sand hover:bg-aku-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aku-green-dark disabled:opacity-50">
+              Araziyi tara
+            </button>
+            <p role="status" aria-live="polite" className="text-sm text-aku-ink/70">
+              {tarama >= 0 ? `Aşama ${tarama + 1}/${ASAMALAR.length}: ${ASAMALAR[tarama]}` : sonuc ? 'Tarama tamamlandı.' : 'Kamera görüntüsünden reçete çıkarmak için taramayı başlat.'}
+            </p>
+          </div>
+          {sonuc && <TaramaSonucu r={sonuc} />}
+        </Kart>
 
         <Kart className="flex flex-col gap-5">
           <Etiket>Kontroller</Etiket>
@@ -263,6 +304,38 @@ export default function TarlaKamerasi() {
           <Olcum ad="Rüzgâr hızı" deger={sayi(d.ruzgar)} birim="km/sa" />
         </div>
       </div>
+    </div>
+  );
+}
+
+function Satir({ ad, deger, not }: { ad: string; deger: string; not?: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 border-t border-aku-ink/10 pt-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+      <dt className="text-sm text-aku-ink/70">{ad}</dt>
+      <dd className="font-mono text-sm font-semibold tabular-nums sm:text-right">{deger}{not && <span className="block font-sans text-xs font-normal text-aku-ink/60">{not}</span>}</dd>
+    </div>
+  );
+}
+
+const yon = (f: number, birim: string) => (f === 0 ? 'aralıkta' : `hedefin ${sayi(Math.abs(f), 1)} ${birim} ${f < 0 ? 'altında' : 'üstünde'}`);
+
+function TaramaSonucu({ r }: { r: Recete }) {
+  return (
+    <div aria-live="polite" className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <Etiket>Tarama sonucu</Etiket>
+        <Rozet ton="moloz">Örnek veri</Rozet>
+      </div>
+      <p className="text-sm text-aku-ink/70">Örnek tarla, {sayi(r.alanDonum)} dönüm. Değerler tarama anındaki durumdur.</p>
+      <dl className="flex flex-col gap-2">
+        <Satir ad="Toprak sağlığı" deger={`${sayi(r.saglik)} / 100, ${r.seviye}`} />
+        <Satir ad="Toprak nemi" deger={`% ${sayi(r.nem, 1)}`} not={`Hedef % ${NEM_HEDEFI[0]}–${NEM_HEDEFI[1]}; ${yon(r.nemFark, 'puan')}`} />
+        <Satir ad="Toprak sıcaklığı" deger={`${sayi(r.sicaklik, 1)} °C`} not={`Hedef ${SICAKLIK_HEDEFI[0]}–${SICAKLIK_HEDEFI[1]} °C; ${yon(r.sicaklikFark, '°C')}`} />
+        <Satir ad="Kompost dozu" deger={`${sayi(r.dozTonDonum, 1)} ton/dönüm`} />
+        <Satir ad="Katman kalınlığı" deger={`${sayi(r.kalinlikCm, 2)} cm`} not={`Olgun kompost yaklaşık ${KOMPOST_YOGUNLUGU} kg/m³ varsayıldı`} />
+        <Satir ad="Parsel için toplam" deger={`${sayi(r.toplamTon, 1)} ton`} not={`${sayi(r.dozTonDonum, 1)} × ${sayi(r.alanDonum)} dönüm`} />
+      </dl>
+      <p className="text-sm font-medium">{r.adim}</p>
     </div>
   );
 }

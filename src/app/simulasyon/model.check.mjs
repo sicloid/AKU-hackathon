@@ -1,6 +1,6 @@
 // Çalıştır: node src/app/simulasyon/model.check.mjs
 import assert from 'node:assert/strict';
-import { adim, BASLANGIC } from './model.ts';
+import { adim, BASLANGIC, recete, DOZ_ARALIGI, ALAN_DONUM, KOMPOST_YOGUNLUGU } from './model.ts';
 
 let s = 1;
 const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647); // sabit tohumlu
@@ -19,4 +19,18 @@ assert.ok(kos({ ...norm, kompost: 0 }).organik < kos(norm).organik, 'organik mad
 assert.ok(kos({ ...norm, ruzgar: 55 }).nem < kos({ ...norm, ruzgar: 0 }).nem - 10, 'rüzgâr nemi düşürmeli');
 assert.ok(kos({ ...norm, sulama: 90 }).nem > kos({ ...norm, sulama: 10 }).nem, 'sulama nemi artırmalı');
 assert.deepEqual(adim(BASLANGIC, norm, 1, () => 0.5), adim(BASLANGIC, norm, 1, () => 0.5), 'deterministik');
+// Tarama reçetesi
+for (const saglik of [0, 30, 50, 85, 100]) {
+  const r = recete({ ...BASLANGIC, saglik });
+  assert.ok(r.dozTonDonum >= DOZ_ARALIGI[0] && r.dozTonDonum <= DOZ_ARALIGI[1], 'doz aralıkta');
+  assert.ok(Math.abs(r.kalinlikCm - (r.dozTonDonum / KOMPOST_YOGUNLUGU) * 100) < 1e-9, 'kalınlık dozdan çıkar');
+  assert.ok(r.kalinlikCm < 1, 'ince katman');
+  assert.ok(Math.abs(r.toplamTon - r.dozTonDonum * ALAN_DONUM) < 1e-9, 'toplam = doz × alan');
+}
+assert.equal(recete({ ...BASLANGIC, saglik: 0 }).dozTonDonum, 4, 'en kötü sağlıkta üst doz');
+assert.equal(recete({ ...BASLANGIC, saglik: 100 }).dozTonDonum, 2, 'sağlıklı toprakta bakım dozu');
+assert.ok(recete({ ...BASLANGIC, nem: 12 }).nemFark < 0 && recete({ ...BASLANGIC, nem: 60 }).nemFark > 0 && recete(BASLANGIC).nemFark === 0, 'nem farkı yönü');
+for (const d of [{ ...BASLANGIC, saglik: -50, nem: 0, sicaklik: -5 }, { ...BASLANGIC, saglik: 500, nem: 99, sicaklik: 99 }]) {
+  for (const v of Object.values(recete(d))) assert.ok(typeof v !== 'number' || Number.isFinite(v), 'NaN yok');
+}
 console.log('model.check: tamam');
