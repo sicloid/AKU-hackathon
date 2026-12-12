@@ -14,8 +14,8 @@
 
 ## Şu an ne durumda
 
-- **Canlı:** https://aku-hackathon.vercel.app, `1307863` commit'inden yayınlandı. `main` ondan ileride: Mert'in simülasyonu (PR #7) **canlıda değil**.
-- **Yayın:** Vercel projesi Şükrü'nün hesabında (`aku-hackathon`), GitHub'a bağlı değil; yayın elle yapılıyor: `npx vercel --prod --yes`. Bu makinede oturum açık; Mert'in makinesinde açık olmayabilir. Ortam değişkenleri Vercel'de tanımlı (`AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`).
+- **Canlı:** https://aku-hackathon.vercel.app. Vercel projesi GitHub reposuna bağlı: **`main`'e giren her commit kendiliğinden yayınlanır.** Mert'in simülasyonu (PR #7) dahil `main`'deki her şey canlıda.
+- **Yayın:** Vercel projesi Şükrü'nün hesabında (`aku-hackathon`). Akış: PR açılır, Şükrü birleştirir, Vercel yayınlar. Elle yayın gerekmez (gerekirse Şükrü'nün makinesinde `npx vercel --prod --yes`). **Bozuk bir commit `main`'e girerse doğrudan canlıya çıkar;** PR'da `npm run lint` ve `npm run build` temiz olmadan birleştirmeyin. Ortam değişkenleri Vercel'de tanımlı (`AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`).
 - **Yerel:** `.env.local` gerekir (`.env.example`'ı kopyala, yalnızca `AI_API_KEY` satırını doldur). Anahtarı Şükrü verir; dosyayı okuma, yazdırma, commit etme.
 - **Sağlayıcı:** Experiential Labs, `deepseek-v4.1-flash-1017`, OpenAI uyumlu. Yanıtlar 10–25 sn. Ücretsiz planda dakikada ~10 istek, anahtar ortak. Denemelerde canlı çağrıyı az tut.
 
@@ -39,7 +39,7 @@ Sıra: sekmeler bağlanır → uçtan uca "Örnek tarlayla başla" gerçek model
 
 ## Karar bekleyenler (Şükrü)
 
-1. **`main` yayınlansın mı?** Simülasyon "canlı kamera" gibi sunuluyor ama ölçüm ya da yapay zeka değil; panelin en üstünde ve asıl ürünü aşağı itiyor. Nasıl sunulacağı (yeri, adı, "simülasyon" etiketi) Mert ile kararlaştırılmalı.
+1. **Simülasyonun sunumu.** Simülasyon şu an canlıda; "canlı kamera" gibi sunuluyor ama ölçüm ya da yapay zeka değil; panelin en üstünde ve asıl ürünü aşağı itiyor. Nasıl sunulacağı (yeri, adı, "simülasyon" etiketi) Mert ile kararlaştırılmalı.
 2. **`ornek-moloz.jpg` kaynağı.** Ana sayfada "Dron görüntüsü, Hatay" diye gerçek görüntü olarak kullanılıyor; kaynağı ve kullanım hakkı belli değil.
 3. **Yemekhane görseli** (5. adım) masalarda tepsiler gösteriyor; metin artık "mutfak artığı" diyor.
 4. `main` için dal koruması yok; PR #7 sahibi tarafından birleştirildi.
