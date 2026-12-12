@@ -43,10 +43,11 @@ const ATIK_KAYNAKLARI = [
 
 // Aşağıdaki yanıtlar, paneldeki örnek verilerle yapılan gerçek model çağrılarından alındı.
 const MOLOZ_YANITI = [
-  { ad: 'Beton', oran: 48, hat: 'Tuğla / agrega hattı', urun: 'kırma agrega ve yol dolgusu' },
-  { ad: 'Tuğla', oran: 27, hat: 'Tuğla / agrega hattı', urun: 'parke taşı' },
-  { ad: 'Demir', oran: 7, hat: 'Demir hattı', urun: 'inşaat demiri' },
-  { ad: 'Diğer', oran: 18, hat: 'Bertaraf', urun: 'toprak ve çakıl' },
+  { ad: 'Beton', oran: 65, hat: 'Tuğla / agrega hattı', urun: 'yol dolgusu ve agrega' },
+  { ad: 'Tuğla', oran: 15, hat: 'Tuğla / agrega hattı', urun: 'parke taşı ve agrega' },
+  { ad: 'Demir', oran: 5, hat: 'Demir hattı', urun: 'inşaat demiri' },
+  { ad: 'Plastik', oran: 3, hat: 'Plastik hattı', urun: 'plastik boru' },
+  { ad: 'Ahşap ve diğer', oran: 12, hat: 'Bertaraf', urun: 'geri kazanılamayan kısım' },
 ];
 const KOMPOST_KARISIMI = [
   { ad: 'Sebze ve meyve hazırlık artığı', oran: 50 },
@@ -54,17 +55,17 @@ const KOMPOST_KARISIMI = [
   { ad: 'Çay ve kahve posası', oran: 15 },
 ];
 const TOPRAK_RISKLERI = [
-  'Asbest sınır üstü',
-  'Aşırı alkali pH',
-  'Kuraklık ve yüksek sıcaklık',
-  'Organik madde yetersiz',
+  'Yüksek asbest riski',
+  'pH yüksekliği',
+  'Nem düşüklüğü',
+  'Organik madde düşüklüğü',
 ];
 const OLCUMLER = [
   { ad: 'Asbest', bugun: '%0,80', hedef: '%0,10 altı' },
   { ad: 'pH', bugun: '8,4', hedef: '6,0 – 7,0' },
   { ad: 'Organik madde', bugun: '%0,9', hedef: '%3 ve üzeri' },
   { ad: 'Nem', bugun: '%12', hedef: '%20 – 40' },
-  { ad: 'Sağlık skoru', bugun: '20 / 100', hedef: '70 ve üzeri' },
+  { ad: 'Sağlık skoru', bugun: '22 / 100', hedef: '70 ve üzeri' },
 ];
 
 function Asama({ baslik, metin }: { baslik: string; metin: string }) {
@@ -88,7 +89,7 @@ function Gorsel({ src, alt }: { src: string; alt: string }) {
 function Yanit({
   arac,
   sekme,
-  not = 'Paneldeki örnek veriyle yapılan gerçek model çağrısının sonucu.',
+  not = 'Paneldeki örnek veriyle yapılan gerçek model çağrısının sonucu. Model her çağrıda küçük farklarla yanıt verir.',
   children,
 }: {
   arac: string;
@@ -273,8 +274,8 @@ export default function AnaSayfa() {
               yan={
                 <Yanit arac="Moloz Analizi" sekme="moloz">
                   <div className="flex flex-wrap items-end justify-between gap-4">
-                    <Sayi deger="%82" birim="" etiket="geri kazanılabilir" />
-                    <Rozet ton="yesil">Asbest riski: düşük</Rozet>
+                    <Sayi deger="%85" birim="" etiket="geri kazanılabilir" />
+                    <Rozet ton="toprak">Asbest riski: orta</Rozet>
                   </div>
                   <div className="flex flex-col gap-4">
                     {MOLOZ_YANITI.map((m) => (
@@ -329,10 +330,10 @@ export default function AnaSayfa() {
                   />
                   <Yanit arac="Toprak Sağlığı" sekme="toprak">
                     <div className="flex flex-wrap items-end justify-between gap-4">
-                      <Sayi deger="20" birim="/ 100" etiket="toprak sağlık skoru" />
+                      <Sayi deger="22" birim="/ 100" etiket="toprak sağlık skoru" />
                       <Rozet ton="domates">Ekime uygun değil</Rozet>
                     </div>
-                    <Cubuk oran={20} ton="domates" />
+                    <Cubuk oran={22} ton="domates" />
                     <ul className="flex flex-wrap gap-2">
                       {TOPRAK_RISKLERI.map((r) => (
                         <li key={r}>
@@ -341,8 +342,8 @@ export default function AnaSayfa() {
                       ))}
                     </ul>
                     <div className="grid grid-cols-2 gap-4">
-                      <Sayi deger="10" birim="ton / dönüm" etiket="önerilen kompost" />
-                      <Sayi deger="24" birim="hafta" etiket="ekime hazır olma tahmini" />
+                      <Sayi deger="4" birim="ton / dönüm" etiket="önerilen kompost" />
+                      <Sayi deger="12" birim="hafta" etiket="ekime hazır olma tahmini" />
                     </div>
                   </Yanit>
                 </>
