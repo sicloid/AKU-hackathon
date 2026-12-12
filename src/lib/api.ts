@@ -20,5 +20,8 @@ export function gecersizGirdi() {
 export function aiHatasi(e: unknown) {
   // Sadece hata türü loglanır; anahtar ve sağlayıcı yanıtı loga yazılmaz.
   console.error('[ai]', e instanceof AIError ? e.kod : 'beklenmeyen');
+  if (e instanceof AIError && e.kod === 'kota') {
+    return hata(429, 'Yapay zeka kotası doldu. Bir dakika sonra tekrar dene.');
+  }
   return hata(502, 'Yapay zeka şu an yanıt veremedi. Tekrar dene.');
 }
