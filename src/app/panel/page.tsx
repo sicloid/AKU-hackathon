@@ -7,7 +7,7 @@ import Panel from './Panel';
 export const metadata: Metadata = {
   title: 'Yapay Zeka Paneli',
   description:
-    'Moloz fotoğrafını analiz et, toprak sağlığını ölç, yemekhane atığından kompost planı çıkar.',
+    'Bir tarlanın döngüsü: moloz kalkar, toprak ölçülür, kompost planlanır, tarla ekime hazırlanır.',
 };
 
 export default function PanelSayfasi() {
@@ -25,11 +25,11 @@ export default function PanelSayfasi() {
           <div className="flex flex-col gap-2">
             <Logo />
             <h1 className="mt-4 font-display text-5xl leading-none font-extrabold tracking-tight uppercase md:text-7xl">
-              Yapay zeka her adımda
+              Bir tarla, tek döngü
             </h1>
             <p className="max-w-2xl text-aku-ink/70 md:text-lg">
-              Molozu tanır, toprağı ölçer, kompostu planlar. Üç araç da canlı yapay zeka
-              yanıtıyla çalışır.
+              Moloz kalkar, toprak ölçülür, toprağın istediği kompost planlanır, tarla ekime
+              açılır. Tanıma, skor ve dozu yapay zeka verir; ton, gün ve haftayı kod hesaplar.
             </p>
           </div>
         </header>

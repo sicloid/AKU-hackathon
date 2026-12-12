@@ -180,6 +180,20 @@ export function urunTonlari(t: Tarla): { hat: string; urun: string; ton: number 
   }));
 }
 
+/** Ürüne giden toplam ton: bertaraf hattı hariç `urunTonlari` toplamı. */
+export function uruneGidenTon(t: Tarla): number | null {
+  const satirlar = urunTonlari(t);
+  if (!satirlar) return null;
+  return satirlar.filter((s) => s.hat !== 'bertaraf').reduce((top, s) => top + s.ton, 0);
+}
+
+/** Bertaraf hattına giden ton. */
+export function bertarafTon(t: Tarla): number | null {
+  const satirlar = urunTonlari(t);
+  if (!satirlar) return null;
+  return satirlar.filter((s) => s.hat === 'bertaraf').reduce((top, s) => top + s.ton, 0);
+}
+
 /** İlk ölçümün kompost dozu (ton/dönüm) × alan (dönüm). */
 export function kompostIhtiyaciTon(t: Tarla): number | null {
   const ilk = ilkOlcum(t);
