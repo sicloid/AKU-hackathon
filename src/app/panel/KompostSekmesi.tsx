@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { BuyukSayi, Cubuk, Etiket, Kart, OranSatiri, Rozet, sayi, skorTonu } from '@/components/ui';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Kart, OranSatiri, sayi } from '@/components/ui';
 import {
   KOMPOST_ORNEGI,
   KOMPOST_PLAN_TURLERI,
@@ -9,6 +9,7 @@ import {
   type KompostGirdi,
   type KompostSonuc,
 } from '@/lib/schemas';
+import { gerekliToplamaGunu, ilkOlcum, kompostIhtiyaciTon, useTarla } from './tarla';
 import { FormDugmeleri, SonucAlani, useAI } from './useAI';
 
 type AtikTuru = (typeof KOMPOST_PLAN_TURLERI)[number];
@@ -22,12 +23,26 @@ const aralik = ([alt, ust]: [number, number]) =>
   [alt, ust].map((deger) => sayi(deger, ust < 1 ? 2 : ust < 10 ? 1 : 0)).join(' – ');
 
 export default function KompostSekmesi() {
-  const { durum, calistir, tekrar } = useAI<KompostSonuc>('/api/ai/kompost');
-  const [gunlukKg, setGunlukKg] = useState('');
-  const [toplamaGunu, setToplamaGunu] = useState(String(KOMPOST_VARSAYIMLARI.toplamaGunu));
-  const [turler, setTurler] = useState<AtikTuru[]>([]);
+  const { tarla, kompostKaydet } = useTarla();
+  const { durum, calistir, tekrar } = useAI<KompostSonuc>('/api/ai/kompost', 'kompost');
+  const onceki = tarla.kompost?.girdi;
+  const [gunlukKg, setGunlukKg] = useState(onceki ? String(onceki.gunlukKg) : '');
+  const [toplamaGunu, setToplamaGunu] = useState(
+    String(onceki?.toplamaGunu ?? KOMPOST_VARSAYIMLARI.toplamaGunu),
+  );
+  const [turler, setTurler] = useState<AtikTuru[]>([...KOMPOST_PLAN_TURLERI]);
   const [uyari, setUyari] = useState<string | null>(null);
   const mesgul = durum.tur === 'yukleniyor';
+  const otomatikCalisti = useRef(false);
+  // Doz ve ihtiyaç toprak ölçümünden gelir (Toprak adımı tarlaya yazınca burada görünür).
+  const ihtiyac = kompostIhtiyaciTon(tarla);
+  const ilkDoz = ilkOlcum(tarla)?.sonuc.kompostDozu.tonDonum;
+  const dozTonDonum = ilkDoz !== undefined && ilkDoz > 0 ? ilkDoz : undefined;
+
+  const gonder = async (girdi: KompostGirdi | { ornek: true; dozTonDonum?: number }) => {
+    const sonuc = await calistir(girdi);
+    if (sonuc) kompostKaydet(sonuc);
+  };
 
   const formGonder = (e: FormEvent) => {
     e.preventDefault();
@@ -40,8 +55,9 @@ export default function KompostSekmesi() {
       gunlukKg: Number(gunlukKg),
       toplamaGunu: Number(toplamaGunu),
       atikTurleri: turler,
+      dozTonDonum,
     };
-    void calistir(girdi);
+    void gonder(girdi);
   };
 
   const ornekGoster = () => {
@@ -49,22 +65,45 @@ export default function KompostSekmesi() {
     setToplamaGunu(String(KOMPOST_ORNEGI.toplamaGunu));
     setTurler(KOMPOST_ORNEGI.atikTurleri);
     setUyari(null);
-    void calistir({ ornek: true });
+    void gonder({ ornek: true, dozTonDonum });
   };
+
+  // "Örnek tarlayla başla": ilk ölçüm var ve plan yoksa örnek bir kez kendiliğinden çalışır (plan gelince bayrak sıfırlanır).
+  useEffect(() => {
+    if (tarla.kompost) {
+      otomatikCalisti.current = false;
+      return;
+    }
+    if (!tarla.otomatik || tarla.olcumler.length === 0 || otomatikCalisti.current) return;
+    otomatikCalisti.current = true;
+    ornekGoster();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnızca otomatik/ölçüm/plan değişince tetiklenir
+  }, [tarla.otomatik, tarla.olcumler.length, tarla.kompost]);
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Kart className="self-start">
         <form onSubmit={formGonder} className="flex flex-col gap-5">
           <div className="flex flex-col gap-1">
-            <h2 className="text-xl font-semibold">Yemekhane atık kaydı</h2>
+            <h2 className="text-xl font-semibold">Mutfak artığı</h2>
             <p className="text-sm text-aku-ink/70">
-              Ayrı toplanan atığı gir. Tahmini kompost miktarını ve karışım önerisini gör.
+              Yemekhane mutfağında kaynağında ayrılan sebze-meyve artığı ve çay-kahve posası.
+            </p>
+            <p className="text-sm text-aku-ink/70">
+              {ihtiyac !== null ? (
+                <>
+                  Bu tarlanın ihtiyacı:{' '}
+                  <span className="font-mono tabular-nums">{sayi(ihtiyac, 1)}</span> ton (Toprak
+                  Sağlığı&apos;ndan).
+                </>
+              ) : (
+                'Kompost dozu toprak ölçümünden gelir; Toprak adımında ölçüm yapınca bu tarlanın ihtiyacı burada görünür.'
+              )}
             </p>
           </div>
           <fieldset disabled={mesgul} className="grid gap-4 sm:grid-cols-2">
             <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
-              <span>Günlük atık (kg)</span>
+              <span>Günlük mutfak artığı (kg)</span>
               <input
                 type="number"
                 required
@@ -78,7 +117,7 @@ export default function KompostSekmesi() {
               />
             </label>
             <label className="flex min-w-0 flex-col gap-1.5 text-sm font-medium">
-              <span>Aylık toplama günü</span>
+              <span>Ayda kaç gün toplanır</span>
               <input
                 type="number"
                 required
@@ -119,16 +158,16 @@ export default function KompostSekmesi() {
               })}
             </div>
             <p className="text-xs text-aku-ink/70">
-              Pişmiş yemek, yağ, et ve süt ürünleri için tesisin kabul koşullarına bak.
+              Pişmiş yemek ve tabak artığı ayrı tesise gider.
             </p>
           </fieldset>
           {uyari && (
-            <p role="alert" className="text-sm font-medium text-aku-tomato">
+            <p role="alert" className="text-sm font-medium text-aku-soil">
               {uyari}
             </p>
           )}
           <FormDugmeleri
-            gonderMetni="Kompost planı çıkar"
+            gonderMetni="Kompostu planla"
             mesgul={mesgul}
             ornek={ornekGoster}
           />
@@ -136,77 +175,112 @@ export default function KompostSekmesi() {
       </Kart>
 
       <SonucAlani
-        adimlar={['Atık kaydı yapay zekaya gönderildi', 'Karışım ve karbon dengesi kuruluyor', 'Süre ve verimlilik değerlendiriliyor']}
+        adimlar={['Atık bilgisi gönderildi', 'Karışım, miktar ve süre hesaplanıyor']}
         durum={durum}
         tekrar={tekrar}
-        ipucu="Atığı kaydet veya örnek veriyi kullan. Kompost tahmini ve karışım önerisi burada görünecek."
+        ipucu="Henüz plan yok. Günlük artığı ve türünü gir ya da örnekle dene."
+        sonraki={{ etiket: 'Kompost sonrası ölçüm', adim: 'toprak' }}
+        kaynak={durum.tur === 'sonuc' && durum.veri.kaynak === 'kayitli' ? 'kayitli' : 'yz'}
       >
-        {(v) => (
-          <Kart className="flex flex-col gap-6">
-            <div className="flex flex-wrap items-center gap-3">
-              <Rozet ton={v.kaynak === 'ornek' ? 'toprak' : 'yesil'}>
-                {v.kaynak === 'ornek' ? 'Örnek senaryo' : 'Yapay zeka önerisi'}
-              </Rozet>
+        {(v) => {
+          const gun = gerekliToplamaGunu({ ...tarla, kompost: v });
+          const doz = v.girdi.dozTonDonum;
+          return (
+            <div className="flex flex-col gap-6">
               <p className="text-sm text-aku-ink/75">
-                {sayi(v.girdi.gunlukKg, Number.isInteger(v.girdi.gunlukKg) ? 0 : 2)} kg/gün · ayda {v.girdi.toplamaGunu} gün
+                Girdi: günde{' '}
+                <span className="font-mono tabular-nums">
+                  {sayi(v.girdi.gunlukKg, Number.isInteger(v.girdi.gunlukKg) ? 0 : 2)}
+                </span>{' '}
+                kg, ayda <span className="font-mono tabular-nums">{v.girdi.toplamaGunu}</span> toplama günü.
               </p>
-            </div>
-            <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
-              <div className="min-w-0">
-                <Etiket>Aylık kompost tahmini</Etiket>
-                <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-aku-soil">
-                  {aralik(v.aylikKompostAraligiKg)} <span className="text-base">kg</span>
+              {v.kaynak === 'kayitli' && (
+                <p className="text-sm text-aku-soil">
+                  Model yanıt vermedi; karışım ve süre kayıtlı örnekten alındı, miktar ve alan senin girdinden hesaplandı.
                 </p>
-              </div>
-              <div className="min-w-0">
-                <Etiket>Tahmini uygulama alanı</Etiket>
-                <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-aku-green">
-                  {aralik(v.alanAraligiM2)} <span className="text-base">m²</span>
+              )}
+              <dl className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <dt>Aylık kompost</dt>
+                  <dd>
+                    <span className="font-mono text-lg font-semibold tabular-nums">
+                      {v.aylikKompostAraligiKg.map((kg) => sayi(kg / 1000, 1)).join(' – ')}
+                    </span>{' '}
+                    ton
+                  </dd>
+                </div>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <dt>Uygulanabilecek alan</dt>
+                  <dd>
+                    <span className="font-mono text-lg font-semibold tabular-nums">
+                      {aralik(v.alanAraligiDonumAylik)}
+                    </span>{' '}
+                    dönüm
+                  </dd>
+                </div>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <dt>Olgunlaşma</dt>
+                  <dd>
+                    <span className="font-mono tabular-nums">{sayi(v.sureGun)}</span> gün (yaklaşık{' '}
+                    <span className="font-mono tabular-nums">{sayi(v.sureGun / 7, 1)}</span> hafta)
+                  </dd>
+                </div>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <dt>Karışım verimi</dt>
+                  <dd>
+                    <span className="font-mono tabular-nums">{sayi(v.verimlilikSkoru)}</span> / 100
+                  </dd>
+                </div>
+                {gun !== null && ihtiyac !== null && (
+                  <>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                      <dt>Tarlanın ihtiyacı için gereken toplama</dt>
+                      <dd>
+                        <span className="font-mono tabular-nums">{sayi(gun)}</span> gün
+                      </dd>
+                    </div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                      <dt>Kompost hazır</dt>
+                      <dd>
+                        <span className="font-mono tabular-nums">{sayi(gun + v.sureGun)}</span>. gün
+                      </dd>
+                    </div>
+                  </>
+                )}
+              </dl>
+              {gun === null && (
+                <p className="text-sm text-aku-ink/70">
+                  Tarlanın ihtiyacı ve hazır olma günü, Toprak adımında ölçüm yapılınca hesaplanır.
                 </p>
-              </div>
-            </div>
-            <p className="rounded-xl bg-aku-sand p-3 text-xs leading-relaxed text-aku-ink/80">
-              Hesapta günlük atık ve toplama günüyle birlikte %{KOMPOST_VARSAYIMLARI.donusumOrani.join('–')}
-              {' '}dönüşüm ve dönüm başına {KOMPOST_VARSAYIMLARI.dozKgDonum.map((kg) => kg / 1000).join('–')} ton uygulama varsayılır.
-              Araziye uygulamadan önce toprak ve kompost analizi değerlendirilir.
-            </p>
-            <div className="grid grid-cols-2 gap-4">
-              <BuyukSayi etiket="Tahmini olgunlaşma" deger={sayi(v.sureGun)} birim="gün" />
-              <div className="flex flex-col gap-2">
-                <BuyukSayi
-                  etiket={v.kaynak === 'ornek' ? 'Örnek skor' : 'Model skoru'}
-                  deger={sayi(v.verimlilikSkoru)}
-                  birim="/ 100"
-                  ton={skorTonu(v.verimlilikSkoru)}
-                />
-                <Cubuk oran={v.verimlilikSkoru} ton={skorTonu(v.verimlilikSkoru)} />
-              </div>
-            </div>
-            <div className="flex flex-col gap-4">
-              <Etiket>Başlangıç karışımı</Etiket>
-              {v.karisim.map((k) => (
-                <OranSatiri
-                  key={k.bilesen}
-                  ad={k.bilesen}
-                  deger={`%${sayi(k.oran)}`}
-                  oran={k.oran}
-                  ton="toprak"
-                />
-              ))}
-            </div>
-            <div className="flex flex-col gap-2">
-              <Etiket>Öneriler</Etiket>
-              <ul className="flex flex-col gap-2 text-sm">
-                {v.oneriler.map((o) => (
-                  <li key={o} className="flex gap-3">
-                    <span className="font-semibold text-aku-green">·</span>
-                    {o}
-                  </li>
+              )}
+              <p className="text-xs leading-relaxed text-aku-ink/70">
+                Hesap: atığın %{KOMPOST_VARSAYIMLARI.donusumOrani.join('–')}&apos;ı komposta döner; dönüme{' '}
+                {doz ? `${sayi(doz, 1)} ton (toprak ölçümünün önerisi)` : KOMPOST_VARSAYIMLARI.dozKgDonum.map((kg) => kg / 1000).join('–') + ' ton'}{' '}
+                uygulanır. Araziye uygulamadan önce toprak ve kompost analizi yapılır.
+              </p>
+              <div className="flex flex-col gap-4">
+                <h3 className="font-semibold">Başlangıç karışımı</h3>
+                {v.karisim.map((k, i) => (
+                  <OranSatiri
+                    key={`${i}-${k.bilesen}`}
+                    ad={k.bilesen}
+                    deger={`%${sayi(k.oran)}`}
+                    oran={k.oran}
+                    ton="toprak"
+                  />
                 ))}
-              </ul>
+              </div>
+              <div className="flex flex-col gap-2">
+                <h3 className="font-semibold">Öneriler</h3>
+                <ul className="list-disc pl-5 text-sm marker:text-aku-ink/40">
+                  {v.oneriler.map((o, i) => (
+                    <li key={`${i}-${o}`}>{o}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
-          </Kart>
-        )}
+          );
+        }}
       </SonucAlani>
     </div>
   );
