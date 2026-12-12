@@ -1,5 +1,21 @@
 # AKU görevler
 
+> **GÜNCEL SAHİPLİK (13 Aralık 02:50, Şükrü'nün kararı)**
+> **Yapay zeka sayfalarının tamamı Mert'te:** `src/app/panel/**` (Panel.tsx, tarla.tsx, useAI.tsx, sekmeler, page.tsx dahil), `src/app/simulasyon/**`, `src/app/api/ai/**`, `src/lib/prompts.ts`, `src/lib/schemas.ts`. Hedef: panel, projede planladığımız akışın (moloz kalkar → toprak ölçülür → kompost planlanır → toprak yeniden ölçülür → tarla ekime açılır) kendisi olsun.
+> **Şükrü:** ana sayfa (`src/app/page.tsx`, `src/components/Donusum.tsx`, `Logo.tsx`), `src/lib/ai.ts`, `api.ts`, `rate-limit.ts`, PR birleştirme, yayın. `src/components/ui` ortak: panel için değişmesi gerekirse Mert değiştirir, PR'da belirtir.
+> **main'e yalnızca Şükrü birleştirir.** Vercel her birleşmeyi kendiliğinden yayınlıyor; PR'da lint ve build temiz olmalı.
+>
+> **Durum (02:45, yerelde gerçek modelle denendi):** PR #8, #10 ve #11 birleşince "Örnek tarlayla başla" döngüyü yaklaşık 70 saniyede baştan sona yürüttü: 360 ton ürüne, skor 18 → 92, 40 ton kompost, ekime 19 hafta. Dört adım da "tamam" oldu.
+>
+> **Panelde açık kalanlar (Mert için bulgular; sıra ve çözüm Mert'in):**
+> 1. Sayfa simülasyonla açılıyor ("Tarlayı canlı izle"); asıl akış ekranın altında kalıyor. Planlanan akış ilk ekranda görünmeli.
+> 2. Simülasyon "canlı" ve kamera gibi sunuluyor; ölçüm, kamera ya da yapay zeka değil. Adı ve etiketi bunu açıkça söylemeli; döngüdeki tarlanın değerlerinden beslenirse akışın parçası olur.
+> 3. Otomatik akış bitince sayfa Moloz adımında kalıyor; "Döngü özeti"ne kendiliğinden geçmiyor ve o anda ne olduğunu söyleyen bir satır yok.
+> 4. İkinci ölçümde skor 18'den 92'ye çıkıyor; jüri "tek kompostla bu kadar mı" diye sorar. Örnek değerler ve "asbesti temizlik düşürdü, kalanını kompost düzeltti" açıklaması özet ekranında net olmalı.
+> 5. Sayfa başlığı ve sekme adı hâlâ "Yapay Zeka Paneli"; ürünün adı bu değil.
+> 6. `GOREVLER.md` içindeki sekme temizlik listelerinden (MS, TS, KS) uygulanmayanlar.
+> 7. Demo riski: dört model çağrısı art arda gidiyor; sağlayıcı sınırı dakikada 10 istek ve yanıtlar 10–25 sn. Bir adım hata verirse akış orada kalıyor mu, "Tekrar dene" ile sürüyor mu, denenmeli.
+
 Güncelleyen: Şükrü. Kaynak: 13 Aralık gecesi yapılan üç denetim (hikâye, yapay zeka arayüzleri, teknik). Teslim **13:00**; kod donması **11:30**.
 
 Kurallar değişmedi: `AKU_SYSTEM_PROMPT.md` ve `MARKA.md`. Herkes yalnızca kendi dosyasında çalışır, `main`'e PR açar, Şükrü birleştirir.
