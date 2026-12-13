@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { BuyukSayi, Cubuk, Kart, Rozet, sayi, seviyeTonu, skorTonu } from '@/components/ui';
 import type { ToprakGirdi, ToprakSonuc } from '@/lib/schemas';
@@ -11,121 +11,27 @@ import {
   type Olcum,
   type OlcumAsamasi,
 } from './tarla';
-import { FormDugmeleri, SonucAlani, useAI } from './useAI';
+import { SonucAlani, useAI } from './useAI';
 
 type Alan = keyof ToprakGirdi;
 
 interface AlanTanimi {
   ad: Alan;
-  etiket: string;
   kisaEtiket: string;
   birim: string;
-  ideal: string;
-  ornek: string;
-  adim: string;
-  min: number;
-  max: number;
   ondalik: number;
 }
 
 const ALANLAR: AlanTanimi[] = [
-  {
-    ad: 'ph',
-    etiket: 'pH',
-    kisaEtiket: 'pH',
-    birim: '',
-    ideal: 'İdeal: 6,0–7,0',
-    ornek: '6.5',
-    adim: '0.1',
-    min: 0,
-    max: 14,
-    ondalik: 1,
-  },
-  {
-    ad: 'nem',
-    etiket: 'Nem',
-    kisaEtiket: 'Nem',
-    birim: '%',
-    ideal: 'İdeal: %20–40',
-    ornek: '30',
-    adim: '1',
-    min: 0,
-    max: 100,
-    ondalik: 0,
-  },
-  {
-    ad: 'sicaklik',
-    etiket: 'Sıcaklık',
-    kisaEtiket: 'Sıcaklık',
-    birim: '°C',
-    ideal: 'İdeal: 15–28 °C',
-    ornek: '22',
-    adim: '0.5',
-    min: -20,
-    max: 60,
-    ondalik: 1,
-  },
-  {
-    ad: 'organikMadde',
-    etiket: 'Organik madde',
-    kisaEtiket: 'Organik',
-    birim: '%',
-    ideal: 'İdeal: ≥ %3',
-    ornek: '3.5',
-    adim: '0.1',
-    min: 0,
-    max: 100,
-    ondalik: 1,
-  },
-  {
-    ad: 'asbest',
-    etiket: 'Asbest',
-    kisaEtiket: 'Asbest',
-    birim: '%',
-    ideal: 'Sınır: < %0,1',
-    ornek: '0.05',
-    adim: '0.01',
-    min: 0,
-    max: 100,
-    ondalik: 2,
-  },
+  { ad: 'ph', kisaEtiket: 'pH', birim: '', ondalik: 1 },
+  { ad: 'nem', kisaEtiket: 'Nem', birim: '%', ondalik: 0 },
+  { ad: 'sicaklik', kisaEtiket: 'Sıcaklık', birim: '°C', ondalik: 1 },
+  { ad: 'organikMadde', kisaEtiket: 'Organik', birim: '%', ondalik: 1 },
+  { ad: 'asbest', kisaEtiket: 'Asbest', birim: '%', ondalik: 2 },
 ];
 
-const BOS: Record<Alan, string> = { ph: '', nem: '', sicaklik: '', organikMadde: '', asbest: '' };
-
-interface Senaryo {
-  id: string;
-  etiket: string;
-  asama: OlcumAsamasi;
-  not: string;
-  degerler: Record<Alan, string>;
-}
-
-const MOLOZ_SONRASI: Senaryo = {
-  id: 'moloz-sonrasi',
-  etiket: 'Moloz sonrası',
-  asama: 'moloz-sonrasi',
-  not: 'Enkaz yeni kalktı: asbest eşik üstünde, organik madde ve nem düşük, pH yüksek.',
-  degerler: { ph: '8.4', nem: '12', sicaklik: '31', organikMadde: '0.9', asbest: '0.8' },
-};
-
-const TEMIZLIK_SONRASI: Senaryo = {
-  id: 'uzman-temizligi-sonrasi',
-  etiket: 'Uzman temizliği sonrası',
-  asama: 'serbest',
-  not: 'Asbesti uzman temizliği düşürür; organik madde, nem ve pH hâlâ kompost bekler.',
-  degerler: { ph: '8.2', nem: '14', sicaklik: '30', organikMadde: '0.9', asbest: '0.06' },
-};
-
-const KOMPOST_SONRASI: Senaryo = {
-  id: 'temizlik-ve-kompost-sonrasi',
-  etiket: 'Plan sonrası beklenen durum',
-  asama: 'kompost-sonrasi',
-  not: "Temizlik ve kompost uygulandıktan sonra beklenen örnek değerler: asbesti uzman temizliği düşürür; kompost organik maddeyi, nemi ve pH'ı düzeltir.",
-  degerler: { ph: '6.7', nem: '30', sicaklik: '23', organikMadde: '3.8', asbest: '0.06' },
-};
-
-const SENARYOLAR: Senaryo[] = [MOLOZ_SONRASI, TEMIZLIK_SONRASI, KOMPOST_SONRASI];
+const MOLOZ_SONRASI: ToprakGirdi = { ph: 8.4, nem: 12, sicaklik: 31, organikMadde: 0.9, asbest: 0.8 };
+const KOMPOST_SONRASI: ToprakGirdi = { ph: 6.7, nem: 30, sicaklik: 23, organikMadde: 3.8, asbest: 0.06 };
 
 const ASAMA_ADI: Record<OlcumAsamasi, string> = {
   'moloz-sonrasi': 'Moloz sonrası',
@@ -163,45 +69,8 @@ function ayniGirdi(a: ToprakGirdi, b: ToprakGirdi): boolean {
   );
 }
 
-function girdidenForm(g: ToprakGirdi): Record<Alan, string> {
-  return {
-    ph: String(g.ph),
-    nem: String(g.nem),
-    sicaklik: String(g.sicaklik),
-    organikMadde: String(g.organikMadde),
-    asbest: String(g.asbest),
-  };
-}
-
-function senaryoBul(degerler: Record<Alan, string>): Senaryo | null {
-  return SENARYOLAR.find((s) => ALANLAR.every((a) => degerler[a.ad] === s.degerler[a.ad])) ?? null;
-}
-
-function girdiDogrula(degerler: Record<Alan, string>): { girdi?: ToprakGirdi; hata?: string } {
-  if (ALANLAR.some((a) => degerler[a.ad].trim() === '')) {
-    return { hata: 'Tüm ölçüm alanlarını doldur.' };
-  }
-  const ham: ToprakGirdi = {
-    ph: Number(degerler.ph),
-    nem: Number(degerler.nem),
-    sicaklik: Number(degerler.sicaklik),
-    organikMadde: Number(degerler.organikMadde),
-    asbest: Number(degerler.asbest),
-  };
-  const gecerli = ALANLAR.every((a) => {
-    const v = ham[a.ad];
-    return Number.isFinite(v) && v >= a.min && v <= a.max;
-  });
-  if (!gecerli) {
-    return {
-      hata: 'pH 0–14, nem ve organik madde %0–100, sıcaklık −20–60 °C arasında olmalı.',
-    };
-  }
-  return { girdi: ham };
-}
-
 interface SonIstek {
-  degerler: Record<Alan, string>;
+  girdi: ToprakGirdi;
   asama: OlcumAsamasi;
   yerine?: number;
 }
@@ -209,8 +78,6 @@ interface SonIstek {
 export default function ToprakSekmesi() {
   const { tarla, olcumEkle } = useTarla();
   const { durum, calistir } = useAI<ToprakSonuc>('/api/ai/toprak', 'toprak');
-  const [form, setForm] = useState<Record<Alan, string>>(BOS);
-  const [uyari, setUyari] = useState<string | null>(null);
   const [seciliNo, setSeciliNo] = useState<number | null>(null);
   const [incelemeModu, setIncelemeModu] = useState(false);
 
@@ -222,30 +89,12 @@ export default function ToprakSekmesi() {
   const olcumler = tarla.olcumler;
   const ilk = ilkOlcum(tarla);
   const kompostSonrasiVar = olcumler.some((o) => o.asama === 'kompost-sonrasi');
-  const seciliSenaryo = senaryoBul(form);
 
-  const gonder = async (
-    degerler: Record<Alan, string>,
-    secenek?: { asama?: OlcumAsamasi; yerine?: number },
-  ) => {
-    const { girdi, hata } = girdiDogrula(degerler);
-    if (!girdi) {
-      setUyari(hata ?? 'pH 0–14, nem ve organik madde %0–100, sıcaklık −20–60 °C arasında olmalı.');
-      return;
-    }
+  const gonder = async (girdi: ToprakGirdi, asama: OlcumAsamasi, yerineNo?: number) => {
+    const yerine = yerineNo ?? olcumler.find((x) => ayniGirdi(x.girdi, girdi))?.no;
 
-    const eslesenSenaryo = senaryoBul(degerler);
-    const asama: OlcumAsamasi =
-      secenek?.asama ??
-      eslesenSenaryo?.asama ??
-      (olcumler.length === 0 ? 'moloz-sonrasi' : 'serbest');
-
-    const ayniKayit = olcumler.find((x) => ayniGirdi(x.girdi, girdi));
-    const yerine = secenek?.yerine ?? ayniKayit?.no;
-
-    setUyari(null);
     setIncelemeModu(false);
-    sonIstekRef.current = { degerler, asama, yerine };
+    sonIstekRef.current = { girdi, asama, yerine };
 
     const sonuc = await calistir(girdi);
     if (!sonuc) return;
@@ -260,7 +109,7 @@ export default function ToprakSekmesi() {
   });
 
   // Otomatik akış ("Örnek tarlayla başla"):
-  // 1) Ölçüm yoksa "moloz sonrası" gönder.
+  // 1) Moloz analizi bitmiş ve ölçüm yoksa "moloz sonrası" gönder.
   // 2) Kompost planı varsa ve "kompost sonrası" ölçümü yoksa ikinci senaryoyu gönder.
   useEffect(() => {
     if (!tarla.otomatik) {
@@ -272,11 +121,15 @@ export default function ToprakSekmesi() {
     if (olcumler.length > 0) otomatikIlkRef.current = false;
     if (kompostSonrasiVar || tarla.kompost === null) otomatikIkinciRef.current = false;
 
-    if (olcumler.length === 0 && tarla.durum.toprak === 'bos' && !otomatikIlkRef.current) {
+    if (
+      tarla.moloz !== null &&
+      olcumler.length === 0 &&
+      tarla.durum.toprak === 'bos' &&
+      !otomatikIlkRef.current
+    ) {
       otomatikIlkRef.current = true;
       void Promise.resolve().then(() => {
-        setForm(MOLOZ_SONRASI.degerler);
-        void gonderRef.current(MOLOZ_SONRASI.degerler, { asama: 'moloz-sonrasi' });
+        void gonderRef.current(MOLOZ_SONRASI, 'moloz-sonrasi');
       });
       return;
     }
@@ -289,11 +142,10 @@ export default function ToprakSekmesi() {
     ) {
       otomatikIkinciRef.current = true;
       void Promise.resolve().then(() => {
-        setForm(KOMPOST_SONRASI.degerler);
-        void gonderRef.current(KOMPOST_SONRASI.degerler, { asama: 'kompost-sonrasi' });
+        void gonderRef.current(KOMPOST_SONRASI, 'kompost-sonrasi');
       });
     }
-  }, [tarla.otomatik, tarla.kompost, tarla.durum.toprak, olcumler.length, kompostSonrasiVar]);
+  }, [tarla.otomatik, tarla.moloz, tarla.kompost, tarla.durum.toprak, olcumler.length, kompostSonrasiVar]);
 
   const aktifKayit: Olcum | null = olcumler.find((k) => k.no === seciliNo) ?? olcumler[0] ?? null;
   const aktifIndeks = aktifKayit ? olcumler.findIndex((k) => k.no === aktifKayit.no) : -1;
@@ -310,26 +162,19 @@ export default function ToprakSekmesi() {
 
   const tekrarDene = () => {
     if (durum.tur === 'sonuc' && aktifKayit) {
-      const formDegerleri = girdidenForm(aktifKayit.girdi);
-      setForm(formDegerleri);
-      void gonder(formDegerleri, { asama: aktifKayit.asama, yerine: aktifKayit.no });
+      void gonder(aktifKayit.girdi, aktifKayit.asama, aktifKayit.no);
       return;
     }
     if (sonIstekRef.current) {
-      const { degerler, asama, yerine } = sonIstekRef.current;
-      void gonder(degerler, { asama, yerine });
+      const { girdi, asama, yerine } = sonIstekRef.current;
+      void gonder(girdi, asama, yerine);
     }
   };
 
-  const formGonder = (e: FormEvent) => {
-    e.preventDefault();
-    void gonder(form);
+  const ornekCalistir = () => {
+    if (olcumler.length > 0 && !kompostSonrasiVar) void gonder(KOMPOST_SONRASI, 'kompost-sonrasi');
+    else void gonder(MOLOZ_SONRASI, 'moloz-sonrasi');
   };
-
-  const sonrakiAdim =
-    tarla.kompost !== null && kompostSonrasiVar
-      ? { etiket: 'Döngü özetini gör', adim: 'dongu' as const }
-      : { etiket: 'Kompostu planla', adim: 'kompost' as const };
 
   const sonucBolumuCiz = (sonuc: ToprakSonuc, kayit: Olcum | null) => {
     const ilkTarlaIhtiyaci = kompostIhtiyaciTon(tarla);
@@ -456,111 +301,21 @@ export default function ToprakSekmesi() {
       <div className="grid gap-8 lg:grid-cols-2">
         <Kart>
           <div className="flex flex-col gap-4">
-          <p className="text-sm text-aku-ink/70">
-            Moloz analizinden sonra bu adım kendiliğinden çalışır: örnek tarlanın örnek ölçümü
-            (fotoğraftan okunmaz) modele gönderilir, skor ve kompost dozunu model verir. Değer girmen
-            gerekmez.
-          </p>
-          <details>
-            <summary className="cursor-pointer text-sm font-medium text-aku-green-dark underline underline-offset-4">
-              Değerleri elle gir
-            </summary>
-            <div className="pt-5">
-          <form onSubmit={formGonder} className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
-              <h2 className="text-xl font-semibold">Toprak ölçümü</h2>
+              <h3 className="text-xl font-semibold">Toprak ölçümü</h3>
               <p className="text-sm text-aku-ink/70">
-                Tarladan alınan beş ölçümü gir ya da hazır bir aşama seç.
+                Moloz analizinden sonra bu adım kendiliğinden çalışır: örnek tarlanın örnek ölçümü
+                (fotoğraftan okunmaz) modele gönderilir, skor ve kompost dozunu model verir.
               </p>
             </div>
-
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium">Hazır aşama</p>
-              <div className="flex flex-wrap gap-2">
-                {SENARYOLAR.map((s) => {
-                  const secili = seciliSenaryo?.id === s.id;
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      disabled={mesgul}
-                      onClick={() => {
-                        setUyari(null);
-                        setForm(s.degerler);
-                      }}
-                      className={`cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                        secili
-                          ? 'border-aku-green bg-aku-green text-white'
-                          : 'border-aku-ink/20 hover:bg-aku-ink/5'
-                      }`}
-                    >
-                      {s.etiket}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="text-xs text-aku-ink/70">
-                {seciliSenaryo
-                  ? seciliSenaryo.not
-                  : "Asbesti uzman temizliği düşürür; kompost organik maddeyi, nemi ve pH'ı düzeltir."}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {ALANLAR.map((a) => (
-                <label
-                  key={a.ad}
-                  className={`flex flex-col gap-1.5 text-sm font-medium ${
-                    a.ad === 'asbest' ? 'sm:col-span-2' : ''
-                  }`}
-                >
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span>
-                      {a.etiket}
-                      {a.birim && (
-                        <span className="ml-1 font-normal text-aku-ink/60">({a.birim})</span>
-                      )}
-                    </span>
-                    <span className="text-xs font-normal text-aku-ink/60">{a.ideal}</span>
-                  </span>
-                  <input
-                    type="number"
-                    required
-                    inputMode="decimal"
-                    step={a.adim}
-                    min={a.min}
-                    max={a.max}
-                    placeholder={a.ornek}
-                    value={form[a.ad]}
-                    onChange={(e) => {
-                      setUyari(null);
-                      setForm((f) => ({ ...f, [a.ad]: e.target.value }));
-                    }}
-                    className="rounded-xl border border-aku-ink/20 bg-white px-3 py-2 font-mono tabular-nums focus:border-aku-green-dark"
-                  />
-                </label>
-              ))}
-            </div>
-
-            {uyari && (
-              <p role="alert" className="text-sm font-medium text-aku-soil">
-                {uyari}
-              </p>
-            )}
-
-            <FormDugmeleri
-              gonderMetni="Ölçümü değerlendir"
-              mesgul={mesgul}
-              ornek={() => {
-                const hedef =
-                  olcumler.length > 0 && !kompostSonrasiVar ? KOMPOST_SONRASI : MOLOZ_SONRASI;
-                setForm(hedef.degerler);
-                void gonder(hedef.degerler, { asama: hedef.asama });
-              }}
-            />
-          </form>
-            </div>
-          </details>
+            <button
+              type="button"
+              disabled={mesgul}
+              onClick={ornekCalistir}
+              className="cursor-pointer self-start rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white hover:bg-aku-green-dark disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Örnek veriyle çalıştır
+            </button>
           </div>
         </Kart>
 
@@ -588,8 +343,7 @@ export default function ToprakSekmesi() {
             adimlar={BEKLEME_ADIMLARI}
             durum={durum}
             tekrar={tekrarDene}
-            sonraki={sonrakiAdim}
-            ipucu="Henüz ölçüm yok. Değerleri gir ya da örnek ölçümü gönder."
+            ipucu="Henüz ölçüm yok. Örnek veriyle çalıştır."
           >
             {(v) => sonucBolumuCiz(aktifKayit ? aktifKayit.sonuc : v, aktifKayit)}
           </SonucAlani>
@@ -599,7 +353,7 @@ export default function ToprakSekmesi() {
       <section className="flex flex-col gap-4 border-t border-aku-ink/10 pt-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div className="flex flex-wrap items-baseline gap-3">
-            <h2 className="text-lg font-semibold">Tarla izleme</h2>
+            <h3 className="text-lg font-semibold">Tarla izleme</h3>
             {genelFark !== null && (
               <span
                 className={`text-xs font-medium ${

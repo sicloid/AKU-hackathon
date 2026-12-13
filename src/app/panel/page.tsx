@@ -4,7 +4,6 @@ import { ArrowLeft } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import TarlaKamerasi from '../simulasyon/TarlaKamerasi';
 import Panel from './Panel';
-import PanelKonumu from './PanelKonumu';
 
 export const metadata: Metadata = {
   title: 'Yapay Zeka Paneli',
@@ -36,7 +35,7 @@ export default function PanelSayfasi() {
           </p>
           <TarlaKamerasi />
         </section>
-        <PanelKonumu>
+        <section className="flex flex-col gap-8">
           <div className="flex flex-col gap-2">
             <h2 className="font-display text-5xl leading-none font-extrabold tracking-tight uppercase md:text-6xl">
               Bir tarla, tek döngü.
@@ -47,7 +46,7 @@ export default function PanelSayfasi() {
             </p>
           </div>
           <Panel />
-        </PanelKonumu>
+        </section>
       </div>
     </main>
   );
