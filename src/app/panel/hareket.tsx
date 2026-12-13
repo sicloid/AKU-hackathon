@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { yaz } from './bicim';
+import { YuklemeAnimasyonu, type YuklemeAnimasyonTuru } from './YuklemeAnimasyonu';
 
 /**
  * Panelin hareketleri. Yanıt gelince sayı sayar, adım yumuşakça açılır, beklerken çubuk ilerler.
@@ -171,15 +172,17 @@ export function Olcu({
   );
 }
 
-/** Yanıt beklenirken: geçen süre ve yavaşlayarak dolan çubuk. */
-export function Bekleme() {
-  const [saniye, setSaniye] = useState(0);
+/** Yanıt beklenirken: geçen süre, adım animasyonu ve yavaşlayarak dolan çubuk. */
+export function Bekleme({ animasyon }: { animasyon?: YuklemeAnimasyonTuru }) {
+  const [gecenMs, setGecenMs] = useState(0);
   useEffect(() => {
-    const sayac = window.setInterval(() => setSaniye((s) => s + 1), 1000);
+    const basla = performance.now();
+    const sayac = window.setInterval(() => setGecenMs(performance.now() - basla), 250);
     return () => window.clearInterval(sayac);
   }, []);
-  // Yanıt genelde 10–20 saniyede gelir; çubuk o sürede çoğunu doldurur, hiç bitmez.
-  const oran = Math.min(94, 100 * (1 - Math.exp(-(saniye + 1) / 9)));
+  const saniye = Math.floor(gecenMs / 1000);
+  // Yanıt genelde 10–20 saniyede gelir; çubuk ve sahne o sürede çoğunu tamamlar, hiç bitmez.
+  const oran = Math.min(94, 100 * (1 - Math.exp(-(gecenMs / 1000 + 0.8) / 8.5)));
 
   return (
     <div aria-busy className={`flex flex-col gap-3 ${gelis}`}>
@@ -187,10 +190,11 @@ export function Bekleme() {
         Yapay zeka çalışıyor
         <span className="font-mono text-sm font-normal tabular-nums">{saniye} sn</span>
       </p>
+      {animasyon && <YuklemeAnimasyonu tur={animasyon} oran={oran} />}
       <div aria-hidden className="h-1.5 w-full overflow-hidden rounded-full bg-aku-ink/10">
         <div
           style={{ width: `${oran}%` }}
-          className="h-full rounded-full bg-aku-green transition-[width] duration-1000 ease-linear"
+          className="h-full rounded-full bg-aku-green transition-[width] duration-300 ease-linear"
         />
       </div>
     </div>

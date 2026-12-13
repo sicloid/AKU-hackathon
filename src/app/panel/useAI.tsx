@@ -4,6 +4,7 @@ import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { Bekleme, gelis } from './hareket';
 import { useTarlaVarsa } from './tarla';
+import type { YuklemeAnimasyonTuru } from './YuklemeAnimasyonu';
 
 type Durum<T> =
   | { tur: 'bos' }
@@ -111,16 +112,18 @@ export function Durumlu<T>({
   durum,
   tekrar,
   soluk = false,
+  animasyon,
   children,
 }: {
   durum: Durum<T>;
   tekrar: () => void;
   soluk?: boolean;
+  animasyon?: YuklemeAnimasyonTuru;
   children: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-6">
-      {durum.tur === 'yukleniyor' && <Bekleme />}
+      {durum.tur === 'yukleniyor' && <Bekleme animasyon={animasyon} />}
       {durum.tur === 'hata' && <Hata mesaj={durum.mesaj} tekrar={tekrar} />}
       {children && (
         <div className={`transition-opacity duration-500 ${soluk ? 'opacity-35' : ''}`}>{children}</div>

@@ -68,7 +68,7 @@ export default function KompostSekmesi() {
       </div>
 
       <div className="min-w-0 lg:col-span-7">
-        <Durumlu durum={durum} tekrar={tekrarDene} soluk={kaynak !== tarla || secimVar}>
+        <Durumlu durum={durum} tekrar={tekrarDene} soluk={kaynak !== tarla || secimVar} animasyon="kompost">
           {v && (
             <div aria-live="polite" className="flex flex-col gap-6">
               {kaynak === tarla && <YzNotu sureMs={yanitSuresi(durum)} />}

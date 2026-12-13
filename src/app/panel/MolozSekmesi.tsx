@@ -201,7 +201,7 @@ export default function MolozSekmesi() {
       </form>
 
       <div className="min-w-0 lg:col-span-7">
-        <Durumlu durum={durum} tekrar={tekrarDene} soluk={soluk}>
+        <Durumlu durum={durum} tekrar={tekrarDene} soluk={soluk} animasyon="moloz">
           {v && (
             <div aria-live="polite" className="flex flex-col gap-6">
               {!soluk && <YzNotu sureMs={yanitSuresi(durum)} />}
