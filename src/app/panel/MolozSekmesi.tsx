@@ -205,6 +205,7 @@ export default function MolozSekmesi() {
           {v && (
             <div aria-live="polite" className="flex flex-col gap-6">
               {!soluk && <YzNotu sureMs={yanitSuresi(durum)} />}
+              {v.ozet && <p className="text-sm leading-relaxed text-aku-ink/80">{v.ozet}</p>}
               <Olcu buyuk birim="ton" etiket="belediyeye ürün">
                 <Sayi son={urune} ondalik={tonOndalik(urune)} />
               </Olcu>
@@ -222,7 +223,7 @@ export default function MolozSekmesi() {
                     key={m.ad}
                     ad={MALZEME_ADI[m.ad]}
                     deger={`${yaz(m.ton, tonOndalik(m.ton))} ton`}
-                    oran={m.oran}
+                    oran={m.ton > 0 ? m.oran : 0}
                     ton={m.hat === 'bertaraf' ? 'moloz' : 'toprak'}
                   />
                 ))}
