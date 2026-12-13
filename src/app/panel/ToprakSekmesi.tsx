@@ -107,20 +107,14 @@ export default function ToprakSekmesi() {
 
   return (
     <div className="flex flex-col gap-6">
-      {!ilk && durum.tur === 'yukleniyor' && (
-        <div className="max-w-xl">
-          <Bekleme />
-        </div>
-      )}
       {durum.tur === 'hata' && <Hata mesaj={durum.mesaj} tekrar={tekrarDene} />}
       {goster && (
-        <div
-          aria-live="polite"
-          className={`grid gap-8 transition-opacity duration-500 lg:grid-cols-12 lg:gap-x-10 ${
-            ilk && !secimVar ? '' : 'opacity-35'
-          }`}
-        >
-          <div className="lg:col-span-5">
+        <div aria-live="polite" className="grid gap-8 lg:grid-cols-12 lg:gap-x-10">
+          <div
+            className={`transition-opacity duration-500 lg:col-span-5 ${
+              ilk && !secimVar ? '' : 'opacity-35'
+            }`}
+          >
             <dl className="grid grid-cols-4 gap-x-3 gap-y-5 lg:grid-cols-2">
               {ALANLAR.map((a) => (
                 <div key={a.ad} className="flex flex-col-reverse justify-end gap-0.5">
@@ -134,23 +128,33 @@ export default function ToprakSekmesi() {
           </div>
 
           <div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
-            {ilk && <YzNotu sureMs={ilkSure} />}
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <Olcu buyuk birim="/ 100" etiket="toprak sağlığı">
-                  <Sayi son={goster.sonuc.saglikSkoru} />
-                </Olcu>
-                <Rozet ton={skorTonu(goster.sonuc.saglikSkoru)}>
-                  {durumEtiketi(goster.sonuc.saglikSkoru)}
-                </Rozet>
+            {!ilk && durum.tur === 'yukleniyor' && <Bekleme animasyon="toprak" />}
+            <div
+              className={`flex flex-col gap-6 transition-opacity duration-500 ${
+                ilk && !secimVar ? '' : 'opacity-35'
+              }`}
+            >
+              {ilk && <YzNotu sureMs={ilkSure} />}
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <Olcu buyuk birim="/ 100" etiket="toprak sağlığı">
+                    <Sayi son={goster.sonuc.saglikSkoru} />
+                  </Olcu>
+                  <Rozet ton={skorTonu(goster.sonuc.saglikSkoru)}>
+                    {durumEtiketi(goster.sonuc.saglikSkoru)}
+                  </Rozet>
+                </div>
+                <DolanCubuk
+                  oran={goster.sonuc.saglikSkoru}
+                  ton={skorRengi(goster.sonuc.saglikSkoru)}
+                />
               </div>
-              <DolanCubuk oran={goster.sonuc.saglikSkoru} ton={skorRengi(goster.sonuc.saglikSkoru)} />
+              {doz !== null && (
+                <Olcu birim="ton/dönüm" etiket="kompost dozu">
+                  <Sayi son={doz} ondalik={1} />
+                </Olcu>
+              )}
             </div>
-            {doz !== null && (
-              <Olcu birim="ton/dönüm" etiket="kompost dozu">
-                <Sayi son={doz} ondalik={1} />
-              </Olcu>
-            )}
           </div>
         </div>
       )}
