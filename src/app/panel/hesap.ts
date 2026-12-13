@@ -43,13 +43,18 @@ export const ilkOlcum = (t: Tarla): Olcum | null => t.olcumler.at(-1) ?? null;
 /** En yeni ölçüm. */
 export const sonOlcum = (t: Tarla): Olcum | null => t.olcumler[0] ?? null;
 
-/** Malzeme başına ton: molozTon × oran / 100. */
+/** Malzeme başına ton: tahminiTon × oran / 100. */
 export function urunTonlari(t: Tarla): { hat: string; urun: string; ton: number }[] | null {
-  if (!t.moloz || !pozitif(t.molozTon)) return null;
+  if (!t.moloz) return null;
+  const toplamTon =
+    Number.isFinite(t.moloz.tahminiTon) && t.moloz.tahminiTon >= 0
+      ? t.moloz.tahminiTon
+      : t.molozTon;
+  if (!Number.isFinite(toplamTon) || toplamTon < 0) return null;
   return t.moloz.malzemeler.map((m) => ({
     hat: m.hat,
     urun: m.urun,
-    ton: (t.molozTon * m.oran) / 100,
+    ton: (toplamTon * m.oran) / 100,
   }));
 }
 

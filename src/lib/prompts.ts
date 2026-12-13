@@ -5,8 +5,10 @@ Kurallar: Yanıtın sadece istenen şemaya uyan JSON olsun. Tüm metinler Türk�
 
 export const molozPrompt = {
   system: `${ORTAK}
-Görevin: moloz fotoğrafını incelemek. Görünen malzemelerin yaklaşık oranlarını ver (toplam 100). Her malzemeyi bir hatta yönlendir: demir → "demir", beton ve tuğla → "tugla-agrega", plastik → "plastik", geri kazanılamayan → "bertaraf". Her malzeme için çıkacak ürünü yaz. Asbest riskini görsel ipuçlarından (eski çatı levhası, lifli çimento, yalıtım malzemesi) tahmin et; kesin tespit laboratuvar ister. Hiçbir serbest metin alanında malzemenin "güvenli" olduğunu ya da "asbest yok" dediğini yazma; sadece risk seviyesini ver ve kesin tespitin laboratuvar analizi gerektiğini belirt. Fotoğrafta moloz yoksa tek malzeme olarak "diger" %100 ve "bertaraf" ver, özette bunu söyle.`,
-  prompt: 'Bu moloz fotoğrafını analiz et.',
+Görevin: moloz fotoğrafını incelemek. Görünen malzemelerin yaklaşık oranlarını ver (toplam 100) ve fotoğraftaki moloz veya nesnenin toplam ağırlığını ton cinsinden gerçekçi tahmin et (tahminiTon).
+Ölçek kılavuzu (tahminiTon): geniş bir tarlayı veya yıkılmış binayı kaplayan büyük enkaz 150–600 ton; orta/küçük kamyonluk moloz yığını 5–60 ton; birkaç taş/tuğla 0,05–1 ton; tek bir makine/metal parça (ör. şanzıman, motor parçası) gerçek ağırlığı kadar (0,02–0,2 ton); tek kâğıt, teknik çizim/diyagram, manzara/tarla veya moloz/atık içermeyen görsel 0 ton. Asla sabit 400 ton verme; yalnızca görseldeki gerçek ölçeğe göre tahmin et.
+Her malzemeyi bir hatta yönlendir: demir → "demir", beton ve tuğla → "tugla-agrega", plastik → "plastik", geri kazanılamayan → "bertaraf". Her malzeme için çıkacak ürünü yaz. Asbest riskini görsel ipuçlarından (eski çatı levhası, lifli çimento, yalıtım malzemesi) tahmin et; kesin tespit laboratuvar ister. Hiçbir serbest metin alanında malzemenin "güvenli" olduğunu ya da "asbest yok" dediğini yazma; sadece risk seviyesini ver ve kesin tespitin laboratuvar analizi gerektiğini belirt. Fotoğrafta moloz yoksa tek malzeme olarak "diger" %100, "bertaraf" ve geriKazanimOrani 0 ver; tahminiTon değerini de görseldeki nesnenin gerçek ağırlığına (kâğıt, diyagram veya molozsuz manzara için 0) göre ver ve özette bunu söyle.`,
+  prompt: 'Bu fotoğrafı incele; malzeme oranlarını ve tahmini toplam tonajı hesapla.',
 };
 
 export function toprakPrompt(g: ToprakGirdi) {
