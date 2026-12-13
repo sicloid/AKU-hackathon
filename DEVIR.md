@@ -21,7 +21,7 @@
 
 ## Sitede ne var
 
-- **Ana sayfa** (`src/app/page.tsx`, `src/components/Donusum.tsx`): açılış filmi (ilk Gemini klibi, 150 kare, scroll ile oynar; 3 sn dokunulmazsa kendi kendine akar; "Akışı durdur" düğmesi), sorun ve üç rol, "Molozdan domatese sekiz adım", kapanış. Denetim bulguları uygulandı (mutfak artığı, asbest, ilk ekranda ad ve yer, telefon görünümü).
+- **Ana sayfa** (`src/app/page.tsx`, `src/components/Donusum.tsx`, `Gorunur.tsx`): açılış filmi (150 kare; kendi kendine döngüyle akar, kaydırma filmi ileri-geri iter, sayfa programla kaydırılmaz, durdur düğmesi yok), sorun, "Molozdan domatese dört adım" (moloz, toprak, kampüs kompostu, ekim; her adım panelin ilgili bölümüne ya da simülasyona gider), kapanış. Kayıtlı sayılar panelin örnek tarla çıktısından (13 Aralık 2026): %87 geri kazanım, skor 20 → 94, 500 ton/dönüm, 10 yemekhane günde 18.500 kg.
 - **Panel** (`/panel`): üstte Mert'in "Tarlayı canlı izle" simülasyonu, altında "Bir tarla, tek döngü": örnek tarla girdileri, kırmızı "Örnek tarlayla başla", dört numaralı adım (Moloz analizi, Toprak ölçümü, Kompost planı, Döngü özeti).
 - **Ortak sözleşme:** `src/app/panel/tarla.tsx` (`useTarla`, hesaplar) ve `useAI.tsx` (`useAI(yol, adim)`, `SonucAlani` `sonraki` / `kaynak`). İmzalar ve kullanım örneği `GOREVLER.md` sonunda.
 - **Yapay zeka çekirdeği** (`src/lib/ai.ts`): ilk deneme 28 sn, ikinci 18 sn ve yalnızca 400/422'de; 429'da ayrı kota mesajı; modelin metninde "asbest yok / güvenli" hükmü varsa yanıt reddedilir.

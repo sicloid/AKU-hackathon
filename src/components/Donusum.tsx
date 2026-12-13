@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pause, Play } from 'lucide-react';
 
 export interface DonusumManifest {
   kareSayisi: number;
@@ -12,7 +11,7 @@ export interface DonusumManifest {
 interface DonusumProps {
   /** `npm run kareler` çıktısı; yoksa sahne düz zeminle çalışır. */
   manifest: DonusumManifest | null;
-  /** Filmin başında görünen içerik: başlık, kısa metin ve eylem. İlk aşamadan sonra kaybolur. */
+  /** Filmin başında görünen içerik: başlık, kısa metin ve eylem. Sahne biraz kaydırılınca kaybolur. */
   children: ReactNode;
   /** Film ilerledikçe sırayla değişen kısa cümleler. */
   asamalar: string[];
@@ -20,31 +19,38 @@ interface DonusumProps {
   esikler: number[];
 }
 
-/** Kimse dokunmazsa akış bu kadar bekledikten sonra başlar (ms). */
-const BEKLEME = 3000;
-/** Kendi kendine akarken filmin baştan sona süresi (ms). */
-const AKIS_SURESI = 13000;
-/** Akışın tam hıza çıkma süresi (ms); sarsıntısız başlasın diye. */
-const HIZLANMA = 700;
+/** Filmin baştan sona oynama süresi (ms). 150 karede ≈17 kare/sn. */
+const OYNATMA = 9000;
+/** Son karede (olgun tarla) bekleme süresi (ms). */
+const SON_BEKLEME = 1200;
+/** Son kareden ilk kareye çapraz geçiş süresi (ms). */
+const GECIS = 800;
+/** Kaydırma itmesinin yumuşatma süresi (ms); küçüldükçe itme daha sert. */
+const ITME_YUMUSATMA = 140;
+/** Sabit alanın bu oranı kaydırılınca açılış içeriği solar. */
+const ACILIS_ESIGI = 0.12;
+/** Bu süreden uzun kare aralığı (sekme dönüşü, takılma) zamana eklenmez (ms). */
+const AZAMI_ADIM = 100;
+
+const DONGU = OYNATMA + SON_BEKLEME + GECIS;
 
 const kareYolu = (varyant: string, k: number) =>
   `/film/${varyant}/${String(k + 1).padStart(4, '0')}.webp`;
 
+const yumusak = (x: number) => x * x * (3 - 2 * x);
+
 /**
- * Açılış sahnesi: sayfaya yapışık tam ekran film. Scroll ilerledikçe klibin kareleri ileri-geri oynar,
- * alttaki cümle filmin o anki aşamasını gösterir. Kimse sayfaya dokunmazsa film kendi kendine,
- * yavaşça sonuna kadar akar; her dokunuşta denetim hemen kullanıcıya geçer. Sayfadaki tek hareketli an budur.
- * Az hareket tercih edenlerde kendiliğinden akış hiç başlamaz; film yalnızca scroll ile ilerler.
+ * Açılış sahnesi: sayfaya yapışık tam ekran film. Film zamana bağlı, kendi hızında sürekli akar ve
+ * döngüye girer; son karede kısa bekler, ilk kareye çapraz geçişle döner. Sahne yapışıkken kaydırma
+ * filmi ileri iter, yukarı kaydırma geri sarar; sayfa hiçbir zaman programla kaydırılmaz.
+ * Film içeriğin kendisidir: cihazda az hareket ayarı açık olsa da akar.
  */
 export function Donusum({ manifest, children, asamalar, esikler }: DonusumProps) {
   const iz = useRef<HTMLElement>(null);
   const tuval = useRef<HTMLCanvasElement>(null);
   const cizgi = useRef<HTMLCanvasElement>(null);
-  const durdurulduRef = useRef(false);
-  const akisDenetimi = useRef<{ durdur: () => void; planla: (gecikme?: number) => void } | null>(null);
   const [asama, setAsama] = useState(0);
-  const [durduruldu, setDurduruldu] = useState(false);
-  const [akisVar, setAkisVar] = useState(false);
+  const [acilis, setAcilis] = useState(true);
   const adet = asamalar.length;
 
   useEffect(() => {
@@ -57,15 +63,23 @@ export function Donusum({ manifest, children, asamalar, esikler }: DonusumProps)
 
     const n = manifest?.kareSayisi ?? 0;
     const varyant = window.matchMedia('(max-width: 767px)').matches ? 'mobil' : 'masaustu';
-    const azHareket = window.matchMedia('(prefers-reduced-motion: reduce)');
     const kareler: (HTMLImageElement | undefined)[] = [];
     const sinirlar = [0, ...esikler, 1];
-    let hedef = 0;
-    let konum = 0;
-    let sonKare = -1;
-    let bekleyen = 0;
 
-    // ── Film ──
+    /** Döngü içindeki an (ms, 0–DONGU). */
+    let faz = 0;
+    /** Kaydırmadan gelen, henüz uygulanmamış itme (ms). */
+    let itme = 0;
+    let oncekiOran = 0;
+    let sonAsama = 0;
+    let sonAcilis = true;
+    let sonCizim = '';
+    let kare = 0;
+    let onceki = 0;
+    let tekKare = 0;
+    let gorunur = true;
+
+    // ── Çizim ──
     const enYakin = (k: number) => {
       for (let d = 0; d < n; d++) {
         if (kareler[k - d]) return kareler[k - d];
@@ -74,21 +88,31 @@ export function Donusum({ manifest, children, asamalar, esikler }: DonusumProps)
       return undefined;
     };
 
-    const ciz = (zorla = false) => {
-      if (n === 0) return;
-      const k = Math.round(konum * (n - 1));
-      const img = enYakin(k);
-      if (!img || (!zorla && k === sonKare && kareler[k])) return;
-      sonKare = kareler[k] ? k : -1;
-      // object-fit: cover
+    // object-fit: cover
+    const kapla = (img: HTMLImageElement, alfa: number) => {
       const olcek = Math.max(c.width / img.naturalWidth, c.height / img.naturalHeight);
       const w = img.naturalWidth * olcek;
       const h = img.naturalHeight * olcek;
+      ctx.globalAlpha = alfa;
       ctx.drawImage(img, (c.width - w) / 2, (c.height - h) / 2, w, h);
     };
 
+    // Alttaki kare tam, üstteki kare `alfa` ile bindirilir: kareler arası karıştırma.
+    const ciz = (alt: number, ust: number, alfa: number, zorla: boolean) => {
+      if (n === 0) return;
+      const a = enYakin(alt);
+      if (!a) return;
+      const u = alfa > 0.004 ? kareler[ust] : undefined;
+      const anahtar = `${alt}:${u ? ust : -1}:${Math.round(alfa * 200)}`;
+      if (!zorla && anahtar === sonCizim) return;
+      sonCizim = anahtar;
+      kapla(a, 1);
+      if (u) kapla(u, alfa);
+      ctx.globalAlpha = 1;
+    };
+
     // İlerleme çizgisi: her aşama bir parça, parça film o aşamada ilerledikçe dolar.
-    const cizgiCiz = () => {
+    const cizgiCiz = (konum: number) => {
       const bosluk = 8 * (cc.width / Math.max(1, cc.clientWidth));
       const parca = (cc.width - bosluk * (adet - 1)) / adet;
       cctx.clearRect(0, 0, cc.width, cc.height);
@@ -104,94 +128,91 @@ export function Donusum({ manifest, children, asamalar, esikler }: DonusumProps)
       }
     };
 
-    const adim = () => {
-      bekleyen = 0;
-      const fark = hedef - konum;
-      konum = !azHareket.matches && Math.abs(fark) > 0.0005 ? konum + fark * 0.14 : hedef;
-      ciz();
-      cizgiCiz();
-      if (konum !== hedef) bekleyen = requestAnimationFrame(adim);
-    };
-    const iste = () => {
-      if (!bekleyen) bekleyen = requestAnimationFrame(adim);
+    // Fazı ekrana döker: kare, çizgi ve aşama cümlesi.
+    const goster = (zorla = false) => {
+      let film = 1;
+      if (faz < OYNATMA) {
+        film = faz / OYNATMA;
+        const x = film * (n - 1);
+        const k = Math.floor(x);
+        ciz(k, k + 1, x - k, zorla);
+        cizgiCiz(film);
+      } else if (faz < OYNATMA + SON_BEKLEME) {
+        ciz(n - 1, 0, 0, zorla);
+        cizgiCiz(1);
+      } else {
+        // Son kareden ilk kareye çapraz geçiş; çizgi de aynı sürede boşalır.
+        const e = yumusak(Math.min(1, (faz - OYNATMA - SON_BEKLEME) / GECIS));
+        ciz(n - 1, 0, e, zorla);
+        cizgiCiz(1 - e);
+      }
+      const yeni = Math.min(adet - 1, esikler.filter((e) => film >= e).length);
+      if (yeni !== sonAsama) {
+        sonAsama = yeni;
+        setAsama(yeni);
+      }
     };
 
-    const filmiIzle = () => {
-      const r = izEl.getBoundingClientRect();
-      const mesafe = r.height - window.innerHeight;
-      hedef = mesafe > 0 ? Math.min(1, Math.max(0, -r.top / mesafe)) : 0;
-      setAsama(Math.min(adet - 1, esikler.filter((e) => hedef >= e).length));
-      iste();
+    // ── Akış ──
+    const dongu = (t: number) => {
+      const fark = onceki ? t - onceki : 0;
+      onceki = t;
+      const dt = fark > AZAMI_ADIM ? 0 : fark;
+      faz += dt;
+      if (itme !== 0) {
+        const pay = Math.abs(itme) < 0.5 ? itme : itme * (1 - Math.exp(-dt / ITME_YUMUSATMA));
+        itme -= pay;
+        faz += pay;
+      }
+      faz = ((faz % DONGU) + DONGU) % DONGU;
+      goster();
+      kare = requestAnimationFrame(dongu);
     };
 
-    // ── Kendi kendine akış ──
-    // Kimse dokunmadığı sürece sayfayı sahnenin sonuna kadar yavaşça kaydırır. Sahnenin dışına çıkmaz.
-    let zamanlayici = 0;
-    let akisKare = 0;
-    let y = 0;
-    let onceki = 0;
-    let baslangic = 0;
-
-    const akabilir = () => !azHareket.matches && !durdurulduRef.current && !document.hidden;
-    // Sahne ekrana yapışık ve film henüz bitmemiş mi?
-    const sahnede = () => {
-      const r = izEl.getBoundingClientRect();
-      const mesafe = r.height - window.innerHeight;
-      return mesafe > 0 && r.top <= 1 && -r.top < mesafe - 1;
-    };
+    const akabilir = () => gorunur && !document.hidden;
 
     const durdur = () => {
-      window.clearTimeout(zamanlayici);
-      cancelAnimationFrame(akisKare);
-      akisKare = 0;
+      cancelAnimationFrame(kare);
+      kare = 0;
+      onceki = 0;
+    };
+    const surdur = () => {
+      if (!kare && akabilir()) kare = requestAnimationFrame(dongu);
+    };
+    const durumuUygula = () => (akabilir() ? surdur() : durdur());
+
+    // Akış yokken (ekran dışı, gizli sekme) tek seferlik çizim.
+    const tekCiz = () => {
+      if (kare || tekKare) return;
+      tekKare = requestAnimationFrame(() => {
+        tekKare = 0;
+        goster(true);
+      });
     };
 
-    const akis = (t: number) => {
-      // Sayfa bizim bıraktığımız yerde değilse kullanıcı kaydırmıştır: hemen bırak.
-      if (Math.abs(window.scrollY - y) > 3 || !akabilir()) {
-        akisKare = 0;
-        planla();
-        return;
-      }
+    // ── Kaydırma ──
+    // Sabit alanın ne kadarı kaydırıldı (0–1).
+    const oran = () => {
       const r = izEl.getBoundingClientRect();
       const mesafe = r.height - window.innerHeight;
-      const son = window.scrollY + r.top + mesafe;
-      // Yavaş karede de film hızı korunur; çok uzun bir duraklama tek seferde büyük atlama yapmasın.
-      const dt = Math.min(120, t - onceki);
-      onceki = t;
-      const hiz = (mesafe / AKIS_SURESI) * Math.min(1, (t - baslangic) / HIZLANMA);
-      y = Math.min(son, y + hiz * dt);
-      window.scrollTo({ top: y, behavior: 'instant' });
-      // Film bitti: dur, sayfanın geri kalanına dokunma.
-      akisKare = y >= son ? 0 : requestAnimationFrame(akis);
+      return mesafe > 0 ? Math.min(1, Math.max(0, -r.top / mesafe)) : 0;
     };
 
-    const basla = () => {
-      if (!akabilir() || !sahnede()) return;
-      y = window.scrollY;
-      onceki = baslangic = performance.now();
-      akisKare = requestAnimationFrame(akis);
+    const acilisIzle = (s: number) => {
+      const yeni = s < ACILIS_ESIGI;
+      if (yeni !== sonAcilis) {
+        sonAcilis = yeni;
+        setAcilis(yeni);
+      }
     };
 
-    function planla(gecikme = BEKLEME) {
-      durdur();
-      if (akabilir()) zamanlayici = window.setTimeout(basla, gecikme);
-    }
-
-    // Tekerlek, dokunuş, tıklama ve tuş: akış o an durur, bekleme baştan sayılır.
-    const kullanici = () => planla();
     const scroll = () => {
-      filmiIzle();
-      if (!akisKare) planla();
+      const s = oran();
+      acilisIzle(s);
+      // Sabit alanın tamamı ≈ bir film turu; yalnızca sahne yapışıkken değişir.
+      itme += (s - oncekiOran) * OYNATMA;
+      oncekiOran = s;
     };
-    const gorunurluk = () => (document.hidden ? durdur() : planla());
-    const hareketTercihi = () => {
-      setAkisVar(!azHareket.matches);
-      planla();
-    };
-
-    akisDenetimi.current = { durdur, planla };
-    setAkisVar(!azHareket.matches);
 
     // ── Kurulum ──
     const boyutla = () => {
@@ -200,8 +221,7 @@ export function Donusum({ manifest, children, asamalar, esikler }: DonusumProps)
       c.height = Math.round(c.clientHeight * dpr);
       cc.width = Math.round(cc.clientWidth * dpr);
       cc.height = Math.max(1, Math.round(cc.clientHeight * dpr));
-      ciz(true);
-      cizgiCiz();
+      goster(true);
     };
 
     const yuklemeler: HTMLImageElement[] = [];
@@ -210,7 +230,8 @@ export function Donusum({ manifest, children, asamalar, esikler }: DonusumProps)
       img.decoding = 'async';
       img.onload = () => {
         kareler[k] = img;
-        ciz(true);
+        if (kare) sonCizim = '';
+        else tekCiz();
       };
       img.src = kareYolu(varyant, k);
       yuklemeler.push(img);
@@ -219,29 +240,25 @@ export function Donusum({ manifest, children, asamalar, esikler }: DonusumProps)
     const gozlemci = new ResizeObserver(boyutla);
     gozlemci.observe(c);
     gozlemci.observe(cc);
-    const secenek = { passive: true } as const;
-    window.addEventListener('scroll', scroll, secenek);
-    window.addEventListener('wheel', kullanici, secenek);
-    window.addEventListener('touchstart', kullanici, secenek);
-    window.addEventListener('pointerdown', kullanici, secenek);
-    window.addEventListener('keydown', kullanici);
-    document.addEventListener('visibilitychange', gorunurluk);
-    azHareket.addEventListener('change', hareketTercihi);
-    filmiIzle();
-    planla();
+    const ekranGozlemci = new IntersectionObserver(([giris]) => {
+      gorunur = giris?.isIntersecting ?? true;
+      durumuUygula();
+    });
+    ekranGozlemci.observe(izEl);
+    window.addEventListener('scroll', scroll, { passive: true });
+    document.addEventListener('visibilitychange', durumuUygula);
+
+    oncekiOran = oran();
+    acilisIzle(oncekiOran);
+    surdur();
 
     return () => {
       durdur();
-      akisDenetimi.current = null;
+      cancelAnimationFrame(tekKare);
       window.removeEventListener('scroll', scroll);
-      window.removeEventListener('wheel', kullanici);
-      window.removeEventListener('touchstart', kullanici);
-      window.removeEventListener('pointerdown', kullanici);
-      window.removeEventListener('keydown', kullanici);
-      document.removeEventListener('visibilitychange', gorunurluk);
-      azHareket.removeEventListener('change', hareketTercihi);
+      document.removeEventListener('visibilitychange', durumuUygula);
       gozlemci.disconnect();
-      cancelAnimationFrame(bekleyen);
+      ekranGozlemci.disconnect();
       for (const img of yuklemeler) {
         img.onload = null;
         img.src = '';
@@ -249,43 +266,23 @@ export function Donusum({ manifest, children, asamalar, esikler }: DonusumProps)
     };
   }, [manifest, adet, esikler]);
 
-  const akisiDegistir = () => {
-    const yeni = !durdurulduRef.current;
-    durdurulduRef.current = yeni;
-    setDurduruldu(yeni);
-    if (yeni) akisDenetimi.current?.durdur();
-    else akisDenetimi.current?.planla(600);
-  };
-
   return (
-    <section ref={iz} className="relative h-[520svh] bg-aku-ink">
+    <section ref={iz} className="relative h-[220svh] bg-aku-ink">
       <div className="sticky top-0 flex h-svh flex-col justify-end overflow-hidden bg-aku-ink text-white">
         <canvas ref={tuval} aria-hidden className="absolute inset-0 h-full w-full" />
         <div className="absolute inset-0 bg-linear-to-t from-aku-ink/90 via-aku-ink/30 to-aku-ink/40" />
 
         <div className="relative flex flex-col gap-5 px-6 pt-20 pb-6 md:gap-8 md:px-12 md:pt-24 md:pb-10">
           <div
-            inert={asama !== 0}
-            className={`transition-opacity duration-500 ${asama === 0 ? 'opacity-100' : 'opacity-0'}`}
+            inert={!acilis}
+            className={`transition-opacity duration-500 ${acilis ? 'opacity-100' : 'opacity-0'}`}
           >
             {children}
           </div>
           <div className="flex flex-col gap-3">
-            <div className="flex items-end justify-between gap-4">
-              <p aria-live="off" className="text-lg font-medium text-white/85 md:text-xl">
-                {asamalar[asama]}
-              </p>
-              {akisVar && (
-                <button
-                  type="button"
-                  onClick={akisiDegistir}
-                  className="flex shrink-0 cursor-pointer items-center gap-2 text-sm font-medium text-white/85 underline-offset-4 hover:underline"
-                >
-                  {durduruldu ? <Play aria-hidden className="h-4 w-4" /> : <Pause aria-hidden className="h-4 w-4" />}
-                  {durduruldu ? 'Akışı sürdür' : 'Akışı durdur'}
-                </button>
-              )}
-            </div>
+            <p aria-live="off" className="text-lg font-medium text-white/85 md:text-xl">
+              {asamalar[asama]}
+            </p>
             <canvas ref={cizgi} aria-hidden className="h-0.5 w-full" />
           </div>
         </div>
