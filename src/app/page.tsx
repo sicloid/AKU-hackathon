@@ -3,8 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Donusum } from '@/components/Donusum';
 import { DolanCubuk, Gorunur, Sayac } from '@/components/Gorunur';
-import { Logo } from '@/components/Logo';
 import { Rozet } from '@/components/ui';
+import { UstCubuk } from '@/components/UstCubuk';
 import { manifestOku } from '@/lib/film-manifest';
 import TarlaKamerasi from './simulasyon/TarlaKamerasi';
 
@@ -14,9 +14,9 @@ import TarlaKamerasi from './simulasyon/TarlaKamerasi';
 // · 0,45: fideler büyür (~67. kare). Klip değişirse kareleri inceleyip yeniden ayarla.
 const ESIKLER = [0.1, 0.24, 0.45];
 const ASAMALAR = [
-  'Bugün: tarla molozun altında.',
-  'Moloz kalkar, ürüne dönüşür.',
-  'Mutfak artığı kompost olur, toprağa verilir.',
+  'Tarla molozun altında.',
+  'Moloz ürüne döner.',
+  'Kampüs artığı kompost olur.',
   'Tarla geri döner.',
 ];
 
@@ -31,16 +31,17 @@ const adimBasligi =
   'font-display text-3xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-4xl';
 const anaEylem =
   'self-start rounded-xl bg-aku-tomato px-6 py-3 font-semibold text-white hover:bg-aku-tomato/90';
-const sessizBaglanti = 'self-start font-semibold underline underline-offset-4';
+const sessizBaglanti =
+  'inline-flex min-h-11 items-center self-start font-semibold underline underline-offset-4';
 
 // Kayıtlı sonuç: malzeme oranları (yüzde).
 const MALZEMELER = [
   { ad: 'Beton', oran: 58 },
   { ad: 'Tuğla', oran: 17 },
-  { ad: 'Demir', oran: 5 },
-  { ad: 'Plastik', oran: 3 },
-  { ad: 'Ahşap', oran: 4 },
   { ad: 'Diğer', oran: 13 },
+  { ad: 'Demir', oran: 5 },
+  { ad: 'Ahşap', oran: 4 },
+  { ad: 'Plastik', oran: 3 },
 ];
 
 function Gorsel({ src, alt }: { src: string; alt: string }) {
@@ -64,20 +65,28 @@ function Birim({ children }: { children: ReactNode }) {
   return <span className="ml-1 text-sm font-normal text-aku-ink/70">{children}</span>;
 }
 
-/** Döngünün bir adımı: numaralı başlık, en fazla iki cümle ve bağlantı; yanında görsel ya da kayıtlı sonuç. */
+/** Yapay zekanın devrede olduğu sonuç bloklarının işareti (panelle aynı). */
+function YapayZeka() {
+  return (
+    <p className="flex items-center gap-2 text-sm font-semibold text-aku-green-dark">
+      <span aria-hidden className="h-2 w-2 rounded-full bg-aku-green" />
+      yapay zeka
+    </p>
+  );
+}
+
+/** Döngünün bir adımı: numaralı başlık ve bağlantı solda, görsel ya da sayılar sağda. */
 function Adim({
   no,
   baslik,
   baglanti,
   eylem,
-  children,
   yan,
 }: {
   no: number;
   baslik: string;
   baglanti: string;
   eylem: string;
-  children: ReactNode;
   yan: ReactNode;
 }) {
   return (
@@ -87,12 +96,14 @@ function Adim({
           <h3 className={adimBasligi}>
             {no}. {baslik}
           </h3>
-          <p className="max-w-2xl text-lg text-pretty text-aku-ink/80 lg:max-w-md">{children}</p>
-          <Link href={baglanti} className={sessizBaglanti}>
+          <Link href={baglanti} className={`${sessizBaglanti} max-lg:hidden`}>
             {eylem}
           </Link>
         </div>
         <div className="flex flex-col gap-5 lg:col-span-7">{yan}</div>
+        <Link href={baglanti} className={`${sessizBaglanti} lg:hidden`}>
+          {eylem}
+        </Link>
       </Gorunur>
     </li>
   );
@@ -101,13 +112,7 @@ function Adim({
 export default function AnaSayfa() {
   return (
     <>
-      <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-4 px-6 py-5 text-white md:px-12">
-        <Logo tamAd />
-        <Link href="/panel" className="shrink-0 font-medium underline underline-offset-4">
-          <span className="sm:hidden">Panel</span>
-          <span className="hidden sm:inline">Tarla paneli</span>
-        </Link>
-      </header>
+      <UstCubuk sayfa="ana" zemin="koyu" />
 
       <main>
         <Donusum manifest={manifestOku()} asamalar={ASAMALAR} esikler={ESIKLER}>
@@ -115,17 +120,13 @@ export default function AnaSayfa() {
             <h1 className={acilisBasligi}>
               Bir atık toprağı zehirledi. Başka bir atık onu iyileştirecek.
             </h1>
-            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-6">
-              <p className="max-w-2xl text-base text-pretty text-white/90 md:text-xl">
-                6 Şubat depremlerinin molozu Hatay&apos;da tarlaların yanına döküldü; molozu
-                belediyenin kullanacağı ürüne, kampüs yemekhanelerinin artığını o tarlanın kompostuna
-                çeviriyoruz. Yapay zeka molozu fotoğraftan tanır, toprağa skor verir, kompost planını
-                çıkarır.
-              </p>
-              <Link href="/panel" className={`${anaEylem} shrink-0 md:self-auto`}>
-                Örnek tarlayla paneli aç
-              </Link>
-            </div>
+            <p className="max-w-2xl text-base text-pretty text-white/90 md:text-xl">
+              6 Şubat depremlerinin molozu Hatay&apos;da tarlaların yanına döküldü. Molozu
+              belediyeye ürün, kampüs yemekhanelerinin artığını o tarlaya kompost yapıyoruz.
+            </p>
+            <Link href="/panel" className={anaEylem}>
+              Paneli aç
+            </Link>
           </div>
         </Donusum>
 
@@ -134,9 +135,9 @@ export default function AnaSayfa() {
           <Gorunur className="flex max-w-4xl flex-col gap-6">
             <h2 className={bolumBasligi}>Moloz kalksa da toprak iyileşmiyor.</h2>
             <p className="max-w-2xl text-lg text-pretty text-white/85 md:text-xl">
-              Moloz toprağı bozdu; tarlalar üretimden çıktı. Aynı şehirde üniversite
-              yemekhanelerinde her gün sebze-meyve artığı çöpe gidiyor. Toprağın ihtiyacı olan
-              organik madde o artıkta.
+              Moloz toprağı bozdu, tarlalar üretimden çıktı. Aynı şehirde üniversite
+              yemekhanelerinin sebze-meyve artığı çöpe gidiyor; toprağın ihtiyacı olan organik madde
+              o artıkta.
             </p>
           </Gorunur>
 
@@ -145,6 +146,7 @@ export default function AnaSayfa() {
               <div className="relative aspect-video overflow-hidden rounded-2xl md:aspect-21/9">
                 <Image
                   src="/gorsel/gercek-moloz.webp"
+                  loading="eager"
                   alt="Havadan görünüm: zeytinliklerin ve tarlaların yanına dökülmüş geniş bir moloz sahası"
                   fill
                   unoptimized
@@ -152,7 +154,7 @@ export default function AnaSayfa() {
                 />
               </div>
               <figcaption className="text-white/75">
-                Hatay&apos;da tarlaların yanına dökülmüş moloz. Gerçek dron görüntüsü.
+                Hatay, dron görüntüsü.
               </figcaption>
             </figure>
           </Gorunur>
@@ -172,14 +174,17 @@ export default function AnaSayfa() {
               eylem="Molozunu analiz et"
               yan={
                 <>
+                  <YapayZeka />
                   <div className="flex flex-wrap items-end justify-between gap-4">
                     <Olcu etiket="geri kazanım">
-                      %<Sayac son={87} />
+                      %<Sayac son={83} />
                     </Olcu>
-                    <p className="max-w-sm text-sm text-aku-ink/70">
-                      400 ton molozun 332 tonu ürüne döner: tuğla ve agrega hattı 300 ton, demir 20
-                      ton, plastik boru 12 ton. 68 ton bertaraf edilir.
-                    </p>
+                    <Olcu etiket="ürüne dönen">
+                      332<Birim>ton</Birim>
+                    </Olcu>
+                    <Olcu etiket="bertaraf">
+                      68<Birim>ton</Birim>
+                    </Olcu>
                   </div>
                   <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
                     {MALZEMELER.map((m) => (
@@ -194,10 +199,7 @@ export default function AnaSayfa() {
                   </div>
                 </>
               }
-            >
-              Yapay zeka fotoğraftan malzeme oranlarını çıkarır; her parça gideceği hatta yönlenir.
-              Belediye demiri, parke taşını, yol dolgusunu ve boruyu kullanır.
-            </Adim>
+            />
 
             <Adim
               no={2}
@@ -206,6 +208,7 @@ export default function AnaSayfa() {
               eylem="Toprak ölçümünü gör"
               yan={
                 <>
+                  <YapayZeka />
                   <div className="flex flex-wrap items-end justify-between gap-4">
                     <Olcu etiket="toprak sağlık skoru">
                       <Sayac son={20} />
@@ -214,7 +217,7 @@ export default function AnaSayfa() {
                     <Rozet ton="toprak">Ekime uygun değil</Rozet>
                   </div>
                   <DolanCubuk oran={20} ton="toprak" />
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-4 sm:grid-cols-3">
                     <dl className="flex flex-col gap-1 text-base">
                       <div className="flex gap-2">
                         <dt className="text-aku-ink/70">pH</dt>
@@ -229,16 +232,16 @@ export default function AnaSayfa() {
                         <dd className="font-semibold tabular-nums">%0,9</dd>
                       </div>
                     </dl>
-                    <Olcu etiket="önerilen kompost, 5 dönümlük tarla için 2.500 ton">
+                    <Olcu etiket="kompost dozu">
                       500<Birim>ton / dönüm</Birim>
+                    </Olcu>
+                    <Olcu etiket="5 dönüm">
+                      2.500<Birim>ton</Birim>
                     </Olcu>
                   </div>
                 </>
               }
-            >
-              Molozu kalkan tarlada pH, nem ve organik madde ölçülür. Yapay zeka skor verir ve
-              tarlanın ne kadar komposta ihtiyacı olduğunu hesaplar.
-            </Adim>
+            />
 
             <Adim
               no={3}
@@ -251,11 +254,11 @@ export default function AnaSayfa() {
                     src="/gorsel/yemekhane.webp"
                     alt="Öğle saatinde kalabalık bir üniversite yemekhanesi, masalarda tepsiler"
                   />
-                  <div className="grid grid-cols-2 gap-x-6 gap-y-6 xl:grid-cols-4">
+                  <YapayZeka />
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
                     <Olcu etiket="yemekhane">10</Olcu>
                     <Olcu etiket="günlük artık">
-                      <Sayac son={18500} />
-                      <Birim>kg</Birim>
+                      18,5<Birim>ton</Birim>
                     </Olcu>
                     <Olcu etiket="günlük kompost">
                       6,48<Birim>ton</Birim>
@@ -263,13 +266,13 @@ export default function AnaSayfa() {
                     <Olcu etiket="olgunlaşma">
                       75<Birim>gün</Birim>
                     </Olcu>
+                    <Olcu etiket="toplama">
+                      387<Birim>gün</Birim>
+                    </Olcu>
                   </div>
                 </>
               }
-            >
-              10 üniversite yemekhanesinin artığı kompost olur. Tarlanın ihtiyacı olan 2.500 ton, 387
-              toplama gününde tamamlanır.
-            </Adim>
+            />
 
             <Adim
               no={4}
@@ -278,9 +281,11 @@ export default function AnaSayfa() {
               eylem="Kompostun etkisini canlı izle"
               yan={
                 <>
-                  <TarlaKamerasi kompakt />
+                  <Link href="/simulasyon" aria-label="Kompostun etkisini canlı izle">
+                    <TarlaKamerasi kompakt />
+                  </Link>
                   <div className="flex flex-col gap-3">
-                    <Olcu etiket="beklenen toprak sağlığı, yaklaşık 2,5 yılda">
+                    <Olcu etiket="toprak sağlığı, 2,5 yıl">
                       20 → <Sayac son={94} bas={20} />
                       <Birim>/ 100</Birim>
                     </Olcu>
@@ -288,10 +293,7 @@ export default function AnaSayfa() {
                   </div>
                 </>
               }
-            >
-              Kompost serilir, fideler dikilir. Toprak sağlığı yaklaşık 2,5 yılda 20&apos;den
-              94&apos;e çıkar.
-            </Adim>
+            />
           </ol>
         </section>
 
@@ -307,13 +309,13 @@ export default function AnaSayfa() {
           <div className="absolute inset-0 bg-linear-to-t from-aku-ink/90 via-aku-ink/40 to-transparent" />
           <Gorunur className="relative flex flex-col items-start gap-6">
             <h2 className="font-display text-6xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-8xl">
-              Molozdan domatese.
+              İki atık, tek tarla.
             </h2>
             <p className="max-w-2xl text-lg text-pretty text-white/90 md:text-2xl">
-              Moloz kalkınca açılan toprağı kampüs mutfaklarının artığından yapılan kompost onarır.
+              Moloz belediyeye ürün olur, kampüs artığı toprağı onarır.
             </p>
             <Link href="/panel" className={anaEylem}>
-              Örnek tarlayla paneli aç
+              Paneli aç
             </Link>
           </Gorunur>
         </section>
@@ -325,10 +327,6 @@ export default function AnaSayfa() {
             <p>Takım AKU, Gençlik 2053 Hackathon</p>
             <p>{EKIP.join(', ')}</p>
           </div>
-          <p className="text-sm">
-            Dron fotoğrafı gerçek; açılış filmi ve diğer görseller Gemini ile üretildi. Kod Claude
-            Code ile yazıldı.
-          </p>
         </div>
       </footer>
     </>

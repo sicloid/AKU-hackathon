@@ -25,12 +25,12 @@ export interface AlanTanimi {
   ondalik: number;
 }
 
+/** Ekranda gösterilen ölçümler. Asbest yalnızca moloz adımında risk olarak görünür. */
 export const ALANLAR: AlanTanimi[] = [
   { ad: 'ph', etiket: 'pH', birim: '', ondalik: 1 },
   { ad: 'nem', etiket: 'Nem', birim: '%', ondalik: 0 },
   { ad: 'sicaklik', etiket: 'Sıcaklık', birim: '°C', ondalik: 1 },
   { ad: 'organikMadde', etiket: 'Organik madde', birim: '%', ondalik: 1 },
-  { ad: 'asbest', etiket: 'Asbest', birim: '%', ondalik: 2 },
 ];
 
 export function degerBicimle(alan: AlanTanimi, deger: number): string {

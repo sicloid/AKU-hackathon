@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Rozet, sayi, seviyeTonu } from '@/components/ui';
+import { Rozet, seviyeTonu } from '@/components/ui';
 import { GORSEL_SINIRI, GORSEL_TURLERI, type MolozSonuc } from '@/lib/schemas';
 import { SEVIYE_ADI, tonOndalik, yaz } from './bicim';
-import { DolanCubuk, Olcu, Sayi } from './hareket';
-import { bertarafTon, urunTonlari, uruneGidenTon, useTarla } from './tarla';
-import { SonucAlani, YzNotu, useAI } from './useAI';
+import { DolanCubuk, Olcu, Sayi, gelis } from './hareket';
+import { bertarafTon, urunTonlari } from './hesap';
+import { useTarla } from './tarla';
+import { Durumlu, YzNotu, useAI, yanitSuresi } from './useAI';
 
 const MALZEME_ADI: Record<MolozSonuc['malzemeler'][number]['ad'], string> = {
   beton: 'Beton',
@@ -44,10 +45,11 @@ async function kucult(dosya: File): Promise<File> {
 }
 
 export default function MolozSekmesi() {
-  const { tarla, molozKaydet } = useTarla();
+  const { tarla, molozKaydet, ornekBaslat } = useTarla();
   const { durum, calistir, tekrar } = useAI<MolozSonuc>('/api/ai/moloz', 'moloz');
   const [dosya, setDosya] = useState<File | null>(null);
-  const [onizleme, setOnizleme] = useState<string | null>(null);
+  // İlk açılışta kayıtlı örneğin fotoğrafı görünür.
+  const [onizleme, setOnizleme] = useState<string>(ORNEK_GORSEL);
   const [uyari, setUyari] = useState<string | null>(null);
   const [hazirlaniyor, setHazirlaniyor] = useState(false);
   const mesgul = durum.tur === 'yukleniyor' || hazirlaniyor;
@@ -110,8 +112,11 @@ export default function MolozSekmesi() {
 
   const formGonder = (e: FormEvent) => {
     e.preventDefault();
-    if (dosya) void gonder(dosya);
-    else setUyari('Önce bir moloz fotoğrafı seç.');
+    if (!dosya) return;
+    // Yeni fotoğraf yeni bir döngü başlatır: önceki sonuçlar silinir, örnek fotoğraf kendiliğinden gönderilmez.
+    otomatikCalisti.current = true;
+    ornekBaslat();
+    void gonder(dosya);
   };
 
   const ornek = async () => {
@@ -141,21 +146,21 @@ export default function MolozSekmesi() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnızca otomatik/moloz değişince tetiklenir
   }, [tarla.otomatik, tarla.moloz]);
 
+  const v = tarla.moloz;
+  const satirlar = urunTonlari(tarla) ?? [];
+  const bertaraf = bertarafTon(tarla) ?? 0;
+  const malzemeler = (v?.malzemeler ?? [])
+    .map((m, i) => ({ ...m, ton: satirlar[i]?.ton ?? 0 }))
+    .sort((a, b) => b.oran - a.oran);
+
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-x-10">
       <form onSubmit={formGonder} className="flex flex-col gap-4 lg:col-span-5">
-        <p className="text-aku-ink/80">
-          Yapay zeka fotoğraftan malzemeyi tanır, her parçayı belediyenin kullanacağı bir ürüne
-          yönlendirir.
-        </p>
         <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-aku-ink/25 bg-white p-3 text-center hover:border-aku-ink/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-aku-green-dark">
-          {onizleme && (
-            // Kullanıcının seçtiği yerel dosya (blob adresi); next/image gerekmez.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={onizleme} alt="Seçilen moloz fotoğrafı" className="max-h-64 rounded-lg" />
-          )}
-          <span className="font-medium">{onizleme ? 'Başka fotoğraf seç' : 'Fotoğraf seç'}</span>
-          <span className="text-xs text-aku-ink/70">JPEG, PNG ya da WebP</span>
+          {/* Örnek fotoğraf ya da kullanıcının seçtiği yerel dosya (blob adresi); next/image gerekmez. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={onizleme} alt="Moloz fotoğrafı" className="max-h-48 rounded-lg lg:max-h-64" />
+          <span className="font-medium">Fotoğraf seç</span>
           <input
             type="file"
             accept={GORSEL_TURLERI.join(',')}
@@ -174,7 +179,7 @@ export default function MolozSekmesi() {
         )}
         <button
           type="submit"
-          disabled={mesgul}
+          disabled={mesgul || !dosya}
           className="min-h-11 cursor-pointer self-start rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white hover:bg-aku-green-dark disabled:cursor-not-allowed disabled:opacity-50"
         >
           Molozu analiz et
@@ -182,62 +187,37 @@ export default function MolozSekmesi() {
       </form>
 
       <div className="min-w-0 lg:col-span-7">
-        <SonucAlani
-          adimlar={['Fotoğraf gönderildi', 'Malzemeler tanınıyor, hatlar belirleniyor']}
-          durum={durum}
-          tekrar={tekrarDene}
-        >
-          {(v, sureMs) => {
-            const satirlar = urunTonlari({ ...tarla, moloz: v }) ?? [];
-            const urune = uruneGidenTon({ ...tarla, moloz: v }) ?? 0;
-            const bertaraf = bertarafTon({ ...tarla, moloz: v }) ?? 0;
-            const malzemeler = v.malzemeler
-              .map((m, i) => ({ ...m, ton: satirlar[i]?.ton ?? 0 }))
-              .sort((a, b) => b.oran - a.oran);
-            return (
-              <div className="flex flex-col gap-6">
-                <YzNotu sureMs={sureMs} />
-                <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
-                  <div className="col-span-2 sm:col-span-1">
-                    <Olcu buyuk etiket="geri kazanım">
-                      %<Sayi son={v.geriKazanimOrani} />
-                    </Olcu>
-                  </div>
-                  <Olcu birim="ton" etiket={`${sayi(tarla.molozTon)} tondan ürüne`}>
-                    <Sayi son={urune} ondalik={tonOndalik(urune)} />
-                  </Olcu>
-                  <Olcu birim="ton" etiket="bertaraf">
-                    <Sayi son={bertaraf} ondalik={tonOndalik(bertaraf)} />
-                  </Olcu>
-                </div>
-                <p className="text-aku-ink/80">{v.ozet}</p>
-                <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-                  {malzemeler.map((m) => (
-                    <div key={m.ad} className="flex flex-col gap-1">
-                      <DolanCubuk
-                        ad={MALZEME_ADI[m.ad]}
-                        deger={`%${sayi(m.oran)}`}
-                        oran={m.oran}
-                        ton={m.hat === 'bertaraf' ? 'moloz' : 'toprak'}
-                      />
-                      <p className="text-sm text-aku-ink/70">
-                        {m.hat === 'bertaraf' ? 'Bertaraf' : m.urun}, {yaz(m.ton, tonOndalik(m.ton))} ton
-                      </p>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex flex-col items-start gap-2">
-                  <Rozet ton={seviyeTonu(v.asbestRiski.seviye)}>
-                    Asbest riski: {SEVIYE_ADI[v.asbestRiski.seviye]}
-                  </Rozet>
-                  <p className="text-sm text-aku-ink/70">
-                    {v.asbestRiski.gerekce}
-                  </p>
-                </div>
+        <Durumlu durum={durum} tekrar={tekrarDene}>
+          {v && (
+            <div aria-live="polite" className={`flex flex-col gap-6 ${gelis}`}>
+              <YzNotu sureMs={yanitSuresi(durum)} />
+              <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
+                <Olcu buyuk etiket="geri kazanım">
+                  %<Sayi son={v.geriKazanimOrani} />
+                </Olcu>
+                <Olcu birim="ton" etiket="bertaraf">
+                  <Sayi son={bertaraf} ondalik={tonOndalik(bertaraf)} />
+                </Olcu>
               </div>
-            );
-          }}
-        </SonucAlani>
+              <div>
+                <Rozet ton={seviyeTonu(v.asbestRiski.seviye)}>
+                  Asbest riski: {SEVIYE_ADI[v.asbestRiski.seviye]}
+                </Rozet>
+              </div>
+              <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                {malzemeler.map((m) => (
+                  <DolanCubuk
+                    key={m.ad}
+                    ad={MALZEME_ADI[m.ad]}
+                    deger={`${yaz(m.ton, tonOndalik(m.ton))} ton`}
+                    oran={m.oran}
+                    ton={m.hat === 'bertaraf' ? 'moloz' : 'toprak'}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+        </Durumlu>
       </div>
     </div>
   );

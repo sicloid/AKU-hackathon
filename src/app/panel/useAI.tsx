@@ -5,7 +5,7 @@ import { TriangleAlert } from 'lucide-react';
 import { Bekleme, gelis } from './hareket';
 import { useTarlaVarsa } from './tarla';
 
-export type Durum<T> =
+type Durum<T> =
   | { tur: 'bos' }
   | { tur: 'yukleniyor' }
   | { tur: 'hata'; mesaj: string }
@@ -73,15 +73,13 @@ export function useAI<T>(yol: string, adim?: 'moloz' | 'toprak' | 'kompost') {
   return { durum, calistir, tekrar };
 }
 
-/** Yanıtın kaynağı: yapay zekanın devrede olduğu yer yeşil. */
-export function YzNotu({ sureMs, kayitli }: { sureMs?: number; kayitli?: boolean }) {
+/** Canlı yapay zeka yanıtı: küçük yeşil işaret ve süre. Kayıtlı örnekte gösterilmez. */
+export function YzNotu({ sureMs }: { sureMs?: number }) {
+  if (sureMs === undefined) return null;
   return (
-    <p className="text-sm font-medium text-aku-green-dark">
-      {kayitli
-        ? 'Kayıtlı örnek yanıt'
-        : sureMs !== undefined
-          ? `Yapay zeka yanıtı, ${Math.max(1, Math.round(sureMs / 1000))} sn`
-          : 'Yapay zeka yanıtı'}
+    <p className="flex items-center gap-2 text-xs font-medium text-aku-green-dark">
+      <span aria-hidden className="h-2 w-2 rounded-full bg-aku-green" />
+      yapay zeka · {Math.max(1, Math.round(sureMs / 1000))} sn
     </p>
   );
 }
@@ -105,24 +103,20 @@ export function Hata({ mesaj, tekrar }: { mesaj: string; tekrar: () => void }) {
   );
 }
 
-interface SonucAlaniProps<T> {
+/** Adımın sonuç yeri: beklerken ilerleme, hatada "Tekrar dene", yoksa sonuç (tarladaki veri). */
+export function Durumlu<T>({
+  durum,
+  tekrar,
+  children,
+}: {
   durum: Durum<T>;
   tekrar: () => void;
-  /** Beklerken: ilki gönderim (kesin), ikincisi modelin işi. */
-  adimlar: [string, string];
-  children: (veri: T, sureMs: number) => ReactNode;
+  children: ReactNode;
+}) {
+  if (durum.tur === 'yukleniyor') return <Bekleme />;
+  if (durum.tur === 'hata') return <Hata mesaj={durum.mesaj} tekrar={tekrar} />;
+  return children;
 }
 
-/** Sonuç yeri: beklerken ilerleme, hatada "Tekrar dene", gelince sonuç. İstek yokken boş. */
-export function SonucAlani<T>({ durum, tekrar, adimlar, children }: SonucAlaniProps<T>) {
-  if (durum.tur === 'yukleniyor') return <Bekleme adimlar={adimlar} />;
-  if (durum.tur === 'hata') return <Hata mesaj={durum.mesaj} tekrar={tekrar} />;
-  if (durum.tur === 'sonuc') {
-    return (
-      <div aria-live="polite" className={`min-w-0 ${gelis}`}>
-        {children(durum.veri, durum.sureMs)}
-      </div>
-    );
-  }
-  return null;
-}
+/** Canlı yanıtın süresi; kayıtlı örnekte yok. */
+export const yanitSuresi = <T,>(durum: Durum<T>) => (durum.tur === 'sonuc' ? durum.sureMs : undefined);

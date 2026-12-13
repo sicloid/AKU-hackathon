@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Check } from 'lucide-react';
 import { yaz } from './bicim';
 
 /**
@@ -165,7 +164,12 @@ export function Olcu({
         }`}
       >
         {children}
-        {birim && <span className="ml-1.5 font-sans text-base font-normal text-aku-ink/70">{birim}</span>}
+        {birim && (
+          <>
+            {' '}
+            <span className="font-sans text-base font-normal text-aku-ink/70">{birim}</span>
+          </>
+        )}
       </p>
       <p className="text-sm text-aku-ink/70">{etiket}</p>
     </div>
@@ -173,7 +177,7 @@ export function Olcu({
 }
 
 /** Yanıt beklenirken: geçen süre ve yavaşlayarak dolan çubuk. */
-export function Bekleme({ adimlar }: { adimlar: [string, string] }) {
+export function Bekleme() {
   const [saniye, setSaniye] = useState(0);
   useEffect(() => {
     const sayac = window.setInterval(() => setSaniye((s) => s + 1), 1000);
@@ -181,10 +185,9 @@ export function Bekleme({ adimlar }: { adimlar: [string, string] }) {
   }, []);
   // Yanıt genelde 10–20 saniyede gelir; çubuk o sürede çoğunu doldurur, hiç bitmez.
   const oran = Math.min(94, 100 * (1 - Math.exp(-(saniye + 1) / 9)));
-  const [gonderildi, bekleyen] = adimlar;
 
   return (
-    <div aria-busy className={`flex flex-col gap-4 ${gelis}`}>
+    <div aria-busy className={`flex flex-col gap-3 ${gelis}`}>
       <p role="status" className="flex items-baseline justify-between gap-4 font-semibold text-aku-green-dark">
         Yapay zeka çalışıyor
         <span className="font-mono text-sm font-normal tabular-nums">{saniye} sn</span>
@@ -195,13 +198,6 @@ export function Bekleme({ adimlar }: { adimlar: [string, string] }) {
           className="h-full rounded-full bg-aku-green transition-[width] duration-1000 ease-linear"
         />
       </div>
-      <ul className="flex flex-col gap-1.5 text-sm">
-        <li className="flex items-center gap-2">
-          <Check aria-hidden className="h-4 w-4 shrink-0 text-aku-green" />
-          {gonderildi}
-        </li>
-        <li className="pl-6 text-aku-ink/70">{bekleyen}</li>
-      </ul>
     </div>
   );
 }

@@ -15,11 +15,11 @@ const DOLGU: Record<Ton, string> = {
 };
 
 const ROZET: Record<Ton, string> = {
-  yesil: 'border-aku-green/50 text-aku-green-dark',
-  toprak: 'border-aku-soil/40 text-aku-soil',
-  murekkep: 'border-aku-ink/60 text-aku-ink',
-  moloz: 'border-aku-rubble text-aku-ink/70',
-  domates: 'border-aku-ink/60 text-aku-ink',
+  yesil: 'bg-aku-green/10 text-aku-green-dark',
+  toprak: 'bg-aku-soil/10 text-aku-soil',
+  murekkep: 'bg-aku-ink/10 text-aku-ink',
+  moloz: 'bg-aku-rubble/20 text-aku-ink/80',
+  domates: 'bg-aku-ink/10 text-aku-ink',
 };
 
 const SAYI_RENGI: Record<Ton, string> = {
@@ -65,11 +65,11 @@ export function Etiket({ children }: { children: ReactNode }) {
   return <p className="text-sm font-semibold text-aku-ink">{children}</p>;
 }
 
-/** Durum rozeti: tek biçim, renk yalnızca seviyeyi söyler; metin her zaman seviyeyi de yazar. */
+/** Durum rozeti: çerçevesiz, yumuşak zeminli düz etiket (düğmeye benzemesin); renk seviyeyi söyler, metin de yazar. */
 export function Rozet({ ton, children }: { ton: Ton; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-sm font-medium ${ROZET[ton]}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-sm font-medium ${ROZET[ton]}`}
     >
       {children}
     </span>

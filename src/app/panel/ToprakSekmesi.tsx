@@ -1,19 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Rozet, sayi, seviyeTonu, skorTonu } from '@/components/ui';
+import { Rozet, skorTonu } from '@/components/ui';
 import type { ToprakGirdi, ToprakSonuc } from '@/lib/schemas';
 import { ALANLAR, degerBicimle, skorRengi } from './bicim';
 import { DolanCubuk, Olcu, Sayi, gelis } from './hareket';
-import {
-  ilkKompostDozu,
-  ilkOlcum,
-  kompostIhtiyaciTon,
-  useTarla,
-  yilSayisi,
-  type OlcumAsamasi,
-} from './tarla';
-import { Hata, SonucAlani, YzNotu, useAI } from './useAI';
+import { ilkOlcum, yilSayisi, type OlcumAsamasi } from './hesap';
+import { useTarla } from './tarla';
+import { Durumlu, Hata, YzNotu, useAI } from './useAI';
 
 const MOLOZ_SONRASI: ToprakGirdi = { ph: 8.4, nem: 12, sicaklik: 31, organikMadde: 0.9, asbest: 0.8 };
 const KOMPOST_SONRASI: ToprakGirdi = { ph: 6.7, nem: 30, sicaklik: 23, organikMadde: 3.8, asbest: 0.06 };
@@ -105,40 +99,24 @@ export default function ToprakSekmesi() {
     void gonder(girdi, asama, yerine);
   };
 
-  const aciklama = (
-    <p className="text-aku-ink/80 lg:col-span-5">
-      Molozu kalkan toprağın ölçümü yapay zekaya gider; sağlık skoru ve kompost dozu döner.
-    </p>
-  );
-
   // İlk ölçüm yoksa beklenir; varsa o gösterilir. Kompost sonrası ölçümün sonucu Döngü özetinde görünür,
   // burada yalnızca hatası çıkar.
   if (!ilk) {
     return (
-      <div className="grid gap-8 lg:grid-cols-12 lg:gap-x-10">
-        {aciklama}
-        <div className="min-w-0 lg:col-span-7">
-          <SonucAlani
-            adimlar={['Ölçüm gönderildi', 'Skor ve kompost dozu hesaplanıyor']}
-            durum={durum}
-            tekrar={tekrarDene}
-          >
-            {() => null}
-          </SonucAlani>
-        </div>
+      <div className="max-w-xl">
+        <Durumlu durum={durum} tekrar={tekrarDene}>
+          {null}
+        </Durumlu>
       </div>
     );
   }
 
   const sonuc = ilk.sonuc;
-  const doz = ilkKompostDozu(tarla) ?? 0;
-  const ihtiyac = kompostIhtiyaciTon(tarla) ?? 0;
 
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-x-10">
-      <div className="flex flex-col gap-6 lg:col-span-5">
-        {aciklama}
-        <dl className="grid grid-cols-3 gap-x-4 gap-y-4">
+      <div className="lg:col-span-5">
+        <dl className="grid grid-cols-4 gap-x-3 gap-y-5 lg:grid-cols-2">
           {ALANLAR.map((a) => (
             <div key={a.ad} className="flex flex-col-reverse gap-0.5">
               <dt className="text-sm text-aku-ink/70">{a.etiket}</dt>
@@ -154,7 +132,7 @@ export default function ToprakSekmesi() {
         <YzNotu sureMs={ilkSure} />
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <Olcu buyuk birim="/ 100" etiket="toprak sağlık skoru">
+            <Olcu buyuk birim="/ 100" etiket="toprak sağlığı">
               <Sayi son={sonuc.saglikSkoru} />
             </Olcu>
             <Rozet ton={skorTonu(sonuc.saglikSkoru)}>
@@ -164,39 +142,13 @@ export default function ToprakSekmesi() {
           <DolanCubuk oran={sonuc.saglikSkoru} ton={skorRengi(sonuc.saglikSkoru)} />
         </div>
 
-        <div className="grid grid-cols-2 gap-6">
-          <Olcu birim="ton/dönüm" etiket={`kompost dozu; ${sayi(tarla.alanDonum)} dönüme ${sayi(ihtiyac)} ton`}>
-            <Sayi son={doz} ondalik={1} />
+        {sonuc.ekimeHazir.hafta <= 2 ? (
+          <Olcu etiket="ekime hazır">Şimdi</Olcu>
+        ) : (
+          <Olcu birim="yıl" etiket="ekime hazır">
+            {yilSayisi(sonuc.ekimeHazir.hafta)}
           </Olcu>
-          {sonuc.ekimeHazir.hafta <= 2 ? (
-            <Olcu etiket="ekime hazır">Şimdi</Olcu>
-          ) : (
-            <Olcu birim="yıl" etiket="ekime hazır olma">
-              {yilSayisi(sonuc.ekimeHazir.hafta)}
-            </Olcu>
-          )}
-        </div>
-
-        {sonuc.riskler.length > 0 && (
-          <ul className="flex flex-wrap gap-2">
-            {sonuc.riskler.map((r, i) => (
-              <li key={`${r.baslik}-${i}`}>
-                <Rozet ton={seviyeTonu(r.seviye)}>
-                  {r.baslik}
-                </Rozet>
-              </li>
-            ))}
-          </ul>
         )}
-
-        <ol className="flex flex-col gap-2">
-          {sonuc.adimlar.map((adim, i) => (
-            <li key={`${adim}-${i}`} className="flex gap-3">
-              <span className="font-mono font-semibold text-aku-green-dark tabular-nums">{i + 1}</span>
-              <span>{adim}</span>
-            </li>
-          ))}
-        </ol>
 
         {durum.tur === 'hata' && <Hata mesaj={durum.mesaj} tekrar={tekrarDene} />}
       </div>
