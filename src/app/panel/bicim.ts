@@ -9,8 +9,9 @@ export const yaz = (n: number, enCok = 0) =>
 /** Katman kalınlığı (cm): tam sayı (simülasyonla aynı); 1 cm altında iki ondalık. */
 export const katmanYaz = (cm: number) => yaz(cm, cm < 1 ? 2 : 0);
 
-/** Ton: 10'un altında bir ondalık. */
-export const tonOndalik = (n: number) => (n > 0 && n < 10 ? 1 : 0);
+/** Ton: 10'un altında ondalık basamak sayısı (küçük nesnelerde 0,05 gibi değerler kaybolmaz). */
+export const tonOndalik = (n: number) =>
+  n > 0 && n < 0.1 ? 3 : n > 0 && n < 1 ? 2 : n > 0 && n < 10 ? 1 : 0;
 
 /** Skor → durum etiketi (üç sayfada aynı). */
 export const durumEtiketi = (skor: number) => (skor >= 70 ? 'Ekime hazır' : 'Ekime uygun değil');

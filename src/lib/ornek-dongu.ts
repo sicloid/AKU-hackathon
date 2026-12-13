@@ -59,6 +59,7 @@ export const ORNEK_TARLA: Tarla = {
     ],
     asbestRiski: { seviye: 'orta', gerekce: 'Eski yapı malzemesi görülüyor.' },
     geriKazanimOrani: 83,
+    tahminiTon: 400,
   },
   // En yeni ölçüm başta.
   olcumler: [

@@ -55,7 +55,13 @@ export function TarlaSaglayici({ children }: { children: ReactNode }): JSX.Eleme
 
   const molozKaydet = useCallback((s: MolozSonuc) => {
     // otomatik: başarılı moloz analizi (yüklenen ya da örnek foto) kalan adımları kendiliğinden başlatır.
-    setTarla((t) => ({ ...t, moloz: s, otomatik: true, durum: { ...t.durum, moloz: 'hazir' } }));
+    setTarla((t) => ({
+      ...t,
+      moloz: s,
+      molozTon: s.tahminiTon,
+      otomatik: true,
+      durum: { ...t.durum, moloz: 'hazir' },
+    }));
   }, []);
 
   const olcumEkle = useCallback((o: Omit<Olcum, 'no' | 'saat'>, yerine?: number) => {

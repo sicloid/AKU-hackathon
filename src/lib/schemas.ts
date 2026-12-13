@@ -27,6 +27,13 @@ export const molozSonucSchema = z.object({
     gerekce: z.string().describe('Tek kısa cümle'),
   }),
   geriKazanimOrani: z.number().min(0).max(100).describe('Geri kazanılabilir kısım, yüzde'),
+  tahminiTon: z
+    .number()
+    .min(0)
+    .max(100000)
+    .describe(
+      'Fotoğraftaki moloz veya nesnenin tahmini toplam ağırlığı, ton (geniş enkaz alanı 150–600, küçük yığın 2–40, tek makine/metal parça 0.01–0.2, tek kâğıt/çizim/diyagram 0)',
+    ),
 });
 export type MolozSonuc = z.infer<typeof molozSonucSchema>;
 
