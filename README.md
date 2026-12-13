@@ -84,7 +84,7 @@ flowchart LR
 ### b) Üretimde: sitenin kendisi de yapay zekayla üretildi
 
 - **Açılış filmi ve görseller:** Gemini ile, tek bir tarlanın dünyasında üretildi: moloz kalkar, kompost serilir, fideler büyür, domates olgunlaşır. Sorun bölümündeki dron fotoğrafı gerçektir.
-- **Kod:** Claude Code ile, ortak ekip kuralları ([`AKU_SYSTEM_PROMPT.md`](AKU_SYSTEM_PROMPT.md)) ve marka kılavuzu ([`MARKA.md`](MARKA.md)) altında yazıldı.
+- **Kod:** Claude Code ile, marka kılavuzu ([`MARKA.md`](MARKA.md)) altında yazıldı.
 
 ## 4. Etkileşim ve hareket
 
@@ -130,9 +130,11 @@ Moloz geri dönüşümü de kompost da yeni değil. Yeni olan, ikisini aynı tar
 
 ## 7. Kurulum
 
-Gereksinim: Node.js 22+. Ayrıntı: [`KURULUM.md`](KURULUM.md).
+Gereksinim: Node.js 22+.
 
 ```bash
+git clone https://github.com/sicloid/AKU-hackaton
+cd AKU-hackaton
 npm install
 cp .env.example .env.local   # yalnızca AI_API_KEY satırını doldurun
 npm run dev                  # http://localhost:3000
