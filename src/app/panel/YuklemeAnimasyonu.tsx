@@ -158,7 +158,7 @@ export function YuklemeAnimasyonu({
   return (
     <div
       aria-hidden
-      className="relative aspect-video w-full overflow-hidden rounded-2xl bg-aku-ink md:aspect-21/9"
+      className="relative h-52 w-full overflow-hidden rounded-xl bg-aku-ink sm:h-56"
     >
       <canvas ref={tuval} className="absolute inset-0 h-full w-full" />
       <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-aku-ink/40 to-transparent" />
