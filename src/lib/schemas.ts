@@ -46,7 +46,7 @@ export const toprakSonucSchema = z.object({
   durum: z
     .string()
     .min(1)
-    .describe('En fazla 4 kelimelik hüküm; "güvenli" veya "asbest yok" yazma, örn. "Ekime uygun değil"'),
+    .describe('En fazla 4 kelimelik hüküm; "güvenli" veya "asbest yok" yazma, örn. "Tarıma elverişli değil"'),
   riskler: z
     .array(
       z.object({

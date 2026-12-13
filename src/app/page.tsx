@@ -240,7 +240,7 @@ export default function AnaSayfa() {
                       <Sayac son={20} />
                       <Birim>/ 100</Birim>
                     </Olcu>
-                    <Rozet ton="toprak">Ekime uygun değil</Rozet>
+                    <Rozet ton="toprak">Tarıma elverişli değil</Rozet>
                   </div>
                   <DolanCubuk oran={20} ton="toprak" />
                   <div className="grid grid-cols-3 items-start gap-4">
