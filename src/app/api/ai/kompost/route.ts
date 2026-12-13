@@ -44,7 +44,7 @@ export async function POST(istek: Request) {
   }
 
   const { donusumOrani, dozKgDonum } = KOMPOST_VARSAYIMLARI;
-  // Toprağın önerdiği doz varsa alan onunla, yoksa 2–4 ton/dönüm varsayımıyla hesaplanır.
+  // Toprağın önerdiği doz varsa alan onunla, yoksa 275–550 ton/dönüm varsayımıyla hesaplanır.
   const [dozEn, dozCok] = veri.dozTonDonum
     ? [veri.dozTonDonum, veri.dozTonDonum]
     : [dozKgDonum[0] / 1000, dozKgDonum[1] / 1000];
