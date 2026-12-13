@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Check, LoaderCircle, TriangleAlert } from 'lucide-react';
 import { sayi } from '@/components/ui';
 import KompostSekmesi from './KompostSekmesi';
@@ -461,6 +461,11 @@ export function DonguOzeti() {
 
   return (
     <div className="flex flex-col">
+      <p aria-live="polite" className="pb-6 font-medium text-aku-green-dark empty:hidden">
+        {tarla.otomatik &&
+          donguIlerleme(tarla) === 4 &&
+          'Örnek tarlanın döngüsü bitti: moloz analiz edildi, toprak ölçüldü, kompost planlandı, kompost sonrası toprak yeniden ölçüldü.'}
+      </p>
       <section className="flex flex-col gap-4 pb-6">
         <h2 className="font-display text-3xl leading-none font-extrabold tracking-tight uppercase md:text-4xl">
           Toprak sağlık skoru
@@ -619,6 +624,18 @@ export function DonguOzeti() {
 
 function PanelIcerigi() {
   const aktif = useAktifAdim();
+  const { tarla, git } = useTarla();
+  const ozeteGecti = useRef(false);
+
+  // Otomatik akış dört adımı bitirince özete bir kez geçer; ilerleme düşerse (yeni başlangıç, sıfırlama) bayrak sıfırlanır.
+  const bitti = tarla.otomatik && donguIlerleme(tarla) === 4;
+  useEffect(() => {
+    if (!bitti) ozeteGecti.current = false;
+    else if (!ozeteGecti.current) {
+      ozeteGecti.current = true;
+      git('dongu');
+    }
+  }, [bitti, git]);
 
   return (
     <div className="flex flex-col gap-6">
