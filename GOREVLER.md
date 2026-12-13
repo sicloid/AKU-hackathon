@@ -264,3 +264,32 @@ Genel kurallar: süs ikonu yok (ikon yalnızca yön ve eylem için), düğme son
 | KS10 | `<Etiket>Başlangıç karışımı</Etiket>`, `key={k.bilesen}` | `<h3 className="font-semibold">Başlangıç karışımı</h3>`, `key={`${i}-${k.bilesen}`}` |
 | KS11 | Bekleme adımları (üç adım) | `['Atık bilgisi gönderildi', 'Karışım, miktar ve süre hesaplanıyor']` |
 | KS12 | Uyarı `text-aku-tomato` | `text-aku-soil` |
+
+---
+
+## Panel ve simülasyon: yapay zeka izi bulguları (Mert için, 13 Aralık 03:30)
+
+Ana sayfa temizlendi. Aşağıdakiler panel dosyalarında kalanlar; en görünür olan başta. Satır numaraları yaklaşık, metni arayın. Çözüm ve sıra Mert'in.
+
+| # | Yer | Şimdi | Öneri |
+|---|---|---|---|
+| P1 | `panel/page.tsx:29-38` | Sayfa "Tarlayı canlı izle" simülasyonuyla açılıyor; asıl akış altta | Simülasyon akışın altına insin ya da `/simulasyon`'a bağlantı kalsın; "Bir tarla, tek döngü." sayfanın h1'i olsun |
+| P2 | `TarlaKamerasi.tsx:216-218` | Yanıp sönen kırmızı nokta ve "REC · Canlı" | Nokta silinsin; metin "Simülasyon". (Sahte canlı yayın, ikinci kırmızı öğe, ek animasyon) |
+| P3 | `TarlaKamerasi.tsx:212-213, 223` | "TARLA-01 · Parsel A", "Kanal 1 · Toprak seviyesi", çalışan saat | Hepsi silinsin: uydurma kamera kimliği ve zaman damgası |
+| P4 | `TarlaKamerasi.tsx:209` | Büyük harfli, aralıklı, eşaralıklı küçük etiket | Tek satır düz yazı: "Temsili görüntü: kompost ve sulamaya göre değişir, ölçüm değildir." |
+| P5 | `TarlaKamerasi.tsx:227-229` | Vizör köşe çizgileri | Silinsin |
+| P6 | `panel/page.tsx:31`, `simulasyon/page.tsx:27` | "Tarlayı canlı izle" / "Yemekhane atığından yapılan kompostu … kamerada gör." | "Kompost toprağı nasıl değiştirir." / "Kompost ve sulama oranını değiştir; nem, organik madde ve sağlık puanı basit bir formülle yeniden hesaplanır. Görüntü temsilidir." |
+| P7 | `simulasyon/model.ts:14` | Başlangıç sağlığı 85; panel "87 / 100 İyi" ile açılıyor, oysa hikâyedeki tarla 18–22 | Kompostsuz toprak ön ayarıyla ya da düşük skorla başlasın; mümkünse döngüdeki tarlanın son ölçümünden beslensin |
+| P8 | `panel/page.tsx:10` | Sayfa başlığı "Yapay Zeka Paneli" | "Tarla paneli" (ana sayfadaki bağlantıyla aynı) |
+| P9 | `simulasyon/page.tsx:8-10` | "Tarla Kamerası Simülasyonu" / "…kamera gibi izle." | "Kompost simülasyonu" / "Kompost ve sulamanın toprağa etkisini gösteren basit, temsili bir model." |
+| P10 | `ToprakSekmesi.tsx:588, 608` | "Tarla izleme" / "satır satır izlenir" | "Ölçüm kaydı" / "satır satır görünür" (ölçümler elle giriliyor, sürekli izleme yok) |
+| P11 | `TarlaKamerasi.tsx:241, 251` | "Kompost (gübre) seviyesi", "Toprak sağlığı" | "Kompost oranı", "Modelde sağlık puanı" (yapay zekanın toprak sağlık skoruyla karışmasın) |
+| P12 | `TarlaKamerasi.tsx:224, 243, 263, 233` | Rüzgâr üç yerde; `Kontroller` küçük etiketi | Rüzgârın akışla ilgisi yok: ya tamamen çıksın ya tek kaydırıcı kalsın; etiket silinsin |
+| P13 | `MolozSekmesi.tsx:256`, `ToprakSekmesi.tsx:434` | "Kesin asbest tespiti laboratuvar analizi gerektirir." iki sekmede | Toprak'taki silinsin |
+| P14 | `ToprakSekmesi.tsx:124, 494`, `Panel.tsx:485` | "Asbesti uzman temizliği düşürür; kompost …" üç yerde | Yalnızca sonuçtaki (494) kalsın |
+| P15 | `KompostSekmesi.tsx:97, 100, 253`, `MolozSekmesi.tsx:149`, `KompostSekmesi.tsx:88` | Aynı adıma farklı adlar: "Toprak Sağlığı", "Toprak adımı", "Moloz fotoğrafı", "Mutfak artığı" | Şeritteki adlar her yerde: "Moloz analizi", "Toprak ölçümü", "Kompost planı" |
+| P16 | `KompostSekmesi.tsx:182`, `Panel.tsx:458`, `ToprakSekmesi.tsx:122, 132` | "Kompost sonrası ölçüm" ile "Temizlik ve kompost sonrası" | Tek ad |
+| P17 | `panel/page.tsx:45-46` | "Moloz kalkar, toprak ölçülür, toprağın istediği kompost planlanır, tarla ekime açılır." | Yeniden ölçüm eksik: "Moloz kalkar, toprak ölçülür, kompost planlanır, toprak yeniden ölçülür, tarla ekime açılır." |
+| P18 | `useAI.tsx:158`; sekmelerdeki ipuçları | "Yeniden üret"; "örnek fotoğrafla dene / örnek ölçümü gönder / örnekle dene" | "Modeli yeniden çağır"; ipuçlarında hep "Örnek veriyle dene" (düğmenin adı) |
+| P19 | Sekmelerdeki yardım metinleri | `text-xs` ve `/60` opaklık | `text-sm text-aku-ink/70` |
+| P20 | `panel/page.tsx:24`, `simulasyon/page.tsx:22` | Geri okunda `aria-hidden` yok | `aria-hidden` ekle |

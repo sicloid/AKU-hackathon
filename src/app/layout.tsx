@@ -18,12 +18,12 @@ const buyukYazi = Big_Shoulders({
   subsets: ["latin", "latin-ext"],
 });
 
-const baslik = "Atıktan Kaynağa · AKU";
+const baslik = "AKU, Atıktan Kaynağa";
 const aciklama =
-  "Deprem molozunu belediye ürünlerine, kampüs mutfağının artığını toprağı iyileştiren komposta dönüştüren, her adımı yapay zekayla yönetilen döngü.";
+  "Hatay'da deprem molozunu belediye ürünlerine, kampüs mutfaklarının artığını toprağı onaran komposta çeviren döngü. Molozun nereye gideceğini ve toprağın ne kadar kompost istediğini yapay zeka belirler.";
 
 export const metadata: Metadata = {
-  title: { default: baslik, template: "%s · AKU" },
+  title: { default: baslik, template: "%s | AKU" },
   description: aciklama,
   openGraph: {
     title: baslik,
