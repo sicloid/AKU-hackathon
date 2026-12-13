@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Check, TriangleAlert } from 'lucide-react';
-import TarlaKamerasi from '../simulasyon/TarlaKamerasi';
 import { ALANLAR, degerBicimle, skorRengi, tonOndalik, yaz } from './bicim';
 import { Bekleme, DolanCubuk, Olcu, Sayi, gelis } from './hareket';
 import {
@@ -62,12 +61,12 @@ const DURUM_METNI: Record<IstasyonDurumu, string> = {
   hata: 'yanıt gelmedi',
 };
 
-/** Adım işareti: boşken numara, beklerken yeşil numara, bitince onay, hatada uyarı. */
-function IstasyonIsareti({ durum, no }: { durum: IstasyonDurumu; no: number }) {
+/** Adım işareti: numara; canlı akışta beklerken yeşil halka, bitince onay; hatada uyarı. */
+function IstasyonIsareti({ durum, no, canli }: { durum: IstasyonDurumu; no: number; canli: boolean }) {
   if (durum === 'hata') {
     return <TriangleAlert aria-hidden className="h-8 w-8 shrink-0 text-aku-soil" />;
   }
-  if (durum === 'hazir') {
+  if (durum === 'hazir' && canli) {
     return (
       <span
         aria-hidden
@@ -77,23 +76,39 @@ function IstasyonIsareti({ durum, no }: { durum: IstasyonDurumu; no: number }) {
       </span>
     );
   }
+  if (durum === 'calisiyor') {
+    return (
+      <span
+        aria-hidden
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-aku-green font-mono text-sm font-semibold text-aku-green-dark tabular-nums"
+      >
+        {no}
+      </span>
+    );
+  }
+  // Kayıtlı örnekte ve sırada bekleyen adımda: yalnızca küçük adım numarası.
   return (
-    <span
-      aria-hidden
-      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 font-mono text-sm font-semibold tabular-nums ${
-        durum === 'calisiyor' ? 'border-aku-green text-aku-green-dark' : 'border-aku-ink/25 text-aku-ink/70'
-      }`}
-    >
+    <span aria-hidden className="w-8 shrink-0 text-center font-mono text-xl font-semibold text-aku-ink/50 tabular-nums">
       {no}
     </span>
   );
 }
 
 /** Adımın başlığı: durum işareti ve adı (ana sayfadaki adım başlığıyla aynı ölçek). */
-function AdimBasligi({ ist, no, etiket }: { ist: Istasyon; no: number; etiket: string }) {
+function AdimBasligi({
+  ist,
+  no,
+  etiket,
+  canli,
+}: {
+  ist: Istasyon;
+  no: number;
+  etiket: string;
+  canli: boolean;
+}) {
   return (
     <div className="flex items-center gap-3">
-      <IstasyonIsareti durum={ist.durum} no={no} />
+      <IstasyonIsareti durum={ist.durum} no={no} canli={canli} />
       <h2
         id={`${ist.adim}-baslik`}
         className="min-w-0 font-display text-3xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-4xl"
@@ -118,9 +133,7 @@ function Hat({ renk, baslik, children }: { renk: 'moloz' | 'toprak'; baslik: str
         renk === 'moloz' ? 'border-aku-rubble' : 'border-aku-green'
       }`}
     >
-      <h3 className="font-display text-2xl leading-none font-extrabold tracking-tight uppercase">
-        {baslik}
-      </h3>
+      <h3 className="font-semibold">{baslik}</h3>
       {children}
     </section>
   );
@@ -165,12 +178,12 @@ function DonguOzeti() {
         </div>
 
         <div className="grid gap-8 sm:grid-cols-2">
-          <Hat renk="moloz" baslik="Moloz ürüne döner.">
+          <Hat renk="moloz" baslik="Moloz hattı">
             <Olcu birim="ton" etiket="belediyeye ürün">
               <Sayi son={urune} ondalik={tonOndalik(urune)} />
             </Olcu>
           </Hat>
-          <Hat renk="toprak" baslik="Kampüs artığı toprağa döner.">
+          <Hat renk="toprak" baslik="Kampüs hattı">
             <Olcu birim="ton" etiket="tarlaya kompost">
               <Sayi son={ihtiyac} ondalik={tonOndalik(ihtiyac)} />
             </Olcu>
@@ -191,25 +204,16 @@ function DonguOzeti() {
           </dl>
         </section>
 
-        <section className="grid items-center gap-6 md:grid-cols-2 md:gap-10">
+        <section className="flex flex-col gap-4 border-t border-aku-ink/20 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <h3 className="font-display text-2xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-3xl">
+            Kompostun etkisini canlı izle.
+          </h3>
           <Link
             href="/simulasyon"
-            aria-label="Kompostun etkisini canlı izle"
-            className="block overflow-hidden rounded-2xl hover:opacity-90"
+            className="inline-flex min-h-11 shrink-0 items-center self-start rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white hover:bg-aku-green-dark sm:self-auto"
           >
-            <TarlaKamerasi kompakt />
+            Simülasyonu aç
           </Link>
-          <div className="flex flex-col items-start gap-4">
-            <h3 className="font-display text-3xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-4xl">
-              Kompostun etkisini canlı izle.
-            </h3>
-            <Link
-              href="/simulasyon"
-              className="inline-flex min-h-11 items-center rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white hover:bg-aku-green-dark"
-            >
-              Simülasyonu aç
-            </Link>
-          </div>
         </section>
       </div>
     </div>
@@ -318,7 +322,7 @@ function PanelIcerigi() {
                 aria-labelledby={`${ad}-baslik`}
                 className="flex scroll-mt-4 flex-col gap-6 py-8 md:py-10"
               >
-                <AdimBasligi ist={ist} no={no} etiket={etiket} />
+                <AdimBasligi ist={ist} no={no} etiket={etiket} canli={tarla.otomatik} />
                 <div hidden={!acik} className={gelis}>
                   {ad === 'moloz' && <MolozSekmesi />}
                   {ad === 'toprak' && <ToprakSekmesi />}

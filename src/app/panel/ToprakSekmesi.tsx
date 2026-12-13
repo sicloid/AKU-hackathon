@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Rozet, skorTonu } from '@/components/ui';
 import type { ToprakGirdi, ToprakSonuc } from '@/lib/schemas';
-import { ALANLAR, degerBicimle, durumEtiketi, skorRengi, yaz } from './bicim';
+import { ALANLAR, degerBicimle, durumEtiketi, skorRengi } from './bicim';
 import { Bekleme, DolanCubuk, Olcu, Sayi } from './hareket';
-import { ilkKompostDozu, ilkOlcum, yilSayisi, type OlcumAsamasi } from './hesap';
+import { ilkKompostDozu, ilkOlcum, type OlcumAsamasi } from './hesap';
 import { useTarla } from './tarla';
 import { Hata, YzNotu, useAI } from './useAI';
 
@@ -123,7 +123,7 @@ export default function ToprakSekmesi() {
           <div className="lg:col-span-5">
             <dl className="grid grid-cols-4 gap-x-3 gap-y-5 lg:grid-cols-2">
               {ALANLAR.map((a) => (
-                <div key={a.ad} className="flex flex-col-reverse gap-0.5">
+                <div key={a.ad} className="flex flex-col-reverse justify-end gap-0.5">
                   <dt className="text-sm text-aku-ink/70">{a.etiket}</dt>
                   <dd className="font-mono text-lg font-semibold tabular-nums">
                     {degerBicimle(a, goster.girdi[a.ad])}
@@ -146,22 +146,11 @@ export default function ToprakSekmesi() {
               </div>
               <DolanCubuk oran={goster.sonuc.saglikSkoru} ton={skorRengi(goster.sonuc.saglikSkoru)} />
             </div>
-            <div className="grid grid-cols-2 gap-6">
-              {goster.sonuc.ekimeHazir.hafta <= 2 ? (
-                <Olcu birim="hafta" etiket="ekime kalan">
-                  {yaz(goster.sonuc.ekimeHazir.hafta)}
-                </Olcu>
-              ) : (
-                <Olcu birim="yıl" etiket="ekime kalan">
-                  {yilSayisi(goster.sonuc.ekimeHazir.hafta)}
-                </Olcu>
-              )}
-              {doz !== null && (
-                <Olcu birim="ton/dönüm" etiket="kompost dozu">
-                  <Sayi son={doz} ondalik={1} />
-                </Olcu>
-              )}
-            </div>
+            {doz !== null && (
+              <Olcu birim="ton/dönüm" etiket="kompost dozu">
+                <Sayi son={doz} ondalik={1} />
+              </Olcu>
+            )}
           </div>
         </div>
       )}

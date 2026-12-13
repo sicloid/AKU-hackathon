@@ -56,7 +56,7 @@ function useAkis(hedef: number, sure = 2200, bas = hedef) {
 }
 
 export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }) {
-  const [k, setK] = useState<Kontrol>(KOMPOST_SONRASI);
+  const [k, setK] = useState<Kontrol>(kompakt ? KOMPOST_SONRASI : MOLOZ_SONRASI); // tam görünüm bozuk toprakla açılır, ≈1 sn sonra kompostlanır
   const [simdi, setSimdi] = useState<Date | null>(null);
   const kRef = useRef(k);
   const kanvas = useRef<HTMLCanvasElement>(null);
@@ -66,6 +66,9 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
   const nemli = useRef<SVGRectElement>(null);
   const cizgi = useRef<HTMLDivElement>(null);
   const tarakutu = useRef<HTMLDivElement>(null);
+  const bant = useRef<HTMLDivElement>(null);
+  const bantEtiket = useRef<HTMLParagraphElement>(null);
+  const elle = useRef(false); // kullanıcı bir şeye dokundu: açılış geçişi iptal
   const [tarama, setTarama] = useState(-1); // -1: beklemede, 0..3: aşama
   const [bitti, setBitti] = useState(false);
   const d = hedefler(k);
@@ -73,6 +76,22 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
   useEffect(() => {
     kRef.current = k;
   }, [k]);
+
+  // Açılış: 1 sn sonra toprak kendiliğinden kompostlu duruma geçer; kullanıcı dokunduysa geçilmez.
+  useEffect(() => {
+    if (kompakt) return;
+    const id = window.setTimeout(() => {
+      if (!elle.current) setK(KOMPOST_SONRASI);
+    }, 1000);
+    return () => window.clearTimeout(id);
+  }, [kompakt]);
+
+  // Kullanıcı kontrolü değiştirince eski tarama sonucu kalkar.
+  const degistir = (yeni: Kontrol) => {
+    elle.current = true;
+    setBitti(false);
+    setK(yeni);
+  };
 
   // Saat: saniyede bir.
   useEffect(() => {
@@ -104,6 +123,7 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
   }, [bitti]);
 
   const taraBaslat = () => {
+    elle.current = true;
     setK(MOLOZ_SONRASI); // önce bozulmuş toprak görünür, tarama sonunda kompostlu duruma geçilir
     setBitti(false);
     setTarama(0);
@@ -132,6 +152,7 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
     let raf = 0;
     let onceki = performance.now();
     let ruz = kRef.current.ruzgar; // kaydırıcı değerinin yumuşatılmış hâli
+    let kg = kRef.current.kompost; // kompost yüzdesinin yumuşatılmış hâli (katman bandı)
     let sg = hedefler(kRef.current).saglik / 100; // toprak sağlığının yumuşatılmış hâli: görüntü ≈2 sn'de oturur
     let faz = 0; // salınım fazları: hız rüzgârla artar, faz birikir (hız değişince sıçrama olmaz)
     let faz2 = 0;
@@ -141,6 +162,13 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
       ruz += (kRef.current.ruzgar - ruz) * (1 - Math.exp(-dt)); // zaman sabiti ~1 sn
       const r = Math.min(1, ruz / 60);
       sg += (hedefler(kRef.current).saglik / 100 - sg) * (1 - Math.exp(-dt / 0.8));
+      kg += (kRef.current.kompost - kg) * (1 - Math.exp(-dt / 0.8));
+      const yuk = (kg * 0.2).toFixed(2); // kamera yüksekliğinin %'si: kompost %80 → %16
+      if (bant.current) bant.current.style.height = `${yuk}%`;
+      if (bantEtiket.current) {
+        bantEtiket.current.style.bottom = `max(${yuk}%, 2.5rem)`;
+        bantEtiket.current.textContent = `${Math.round((kg / 80) * 91)} cm`;
+      }
       const elEk = svg.current;
       if (elEk) {
         elEk.style.setProperty('--doygunluk', (0.2 + sg * 0.95).toFixed(3));
@@ -180,7 +208,7 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
       const titre = sal * (0.7 * Math.sin(faz2) + 0.3 * Math.sin(faz2 * 1.7 + 1));
       for (let i = 0; i < bantlar.length; i++) {
         const b = SERITLER[i];
-        bantlar[i].setAttribute('transform', `translate(${(15 * (yat + egim) * b.egilme + 2.5 * titre * b.yaprak).toFixed(2)} 0)`);
+        bantlar[i].setAttribute('transform', `translate(${(22 * (yat + egim) * b.egilme + 3.75 * titre * b.yaprak).toFixed(2)} 0)`);
       }
       raf = requestAnimationFrame(kare);
     };
@@ -200,7 +228,7 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
   const saat = simdi?.toLocaleTimeString('tr-TR') ?? '';
 
   const kamera = (
-    <div className={`relative aspect-video w-full overflow-hidden rounded-2xl bg-aku-ink shadow-sm ${kompakt ? '' : 'max-h-[32svh] lg:max-h-none'}`}>
+    <div className={`relative aspect-video w-full overflow-hidden rounded-2xl bg-aku-ink shadow-sm ${kompakt ? '' : 'max-h-[32svh] lg:max-h-[52svh]'}`}>
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Simülasyon: tarladaki fide kamera görüntüsü" className="absolute inset-0 h-full w-full [filter:saturate(var(--doygunluk,1))_sepia(var(--solgun,0))]">
         <defs>
           {SERITLER.map((b, i) => (
@@ -223,9 +251,11 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
           </g>
         </g>
       </svg>
+      <div ref={bant} aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 border-t border-aku-sand/40 bg-aku-soil/70" />
+      {!kompakt && <p ref={bantEtiket} aria-hidden className="pointer-events-none absolute right-5 rounded-md bg-aku-ink/60 px-1.5 py-0.5 font-mono text-xs text-aku-sand" />}
       <div ref={cizgi} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-aku-sand opacity-0" />
       <canvas ref={kanvas} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 font-mono text-xs leading-tight text-aku-sand uppercase sm:p-4">
+      <div aria-hidden className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 font-mono text-xs leading-tight text-aku-sand uppercase">
         <div className="flex justify-between gap-2">
           <p className="font-semibold">TARLA-01</p>
           <p className="flex items-center gap-1.5 font-semibold">
@@ -241,8 +271,8 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
           </div>
         </div>
       </div>
-      {['top-2 left-2 border-t-2 border-l-2', 'top-2 right-2 border-t-2 border-r-2', 'bottom-2 left-2 border-b-2 border-l-2', 'bottom-2 right-2 border-b-2 border-r-2'].map((c) => (
-        <span key={c} aria-hidden className={`pointer-events-none absolute h-4 w-4 border-aku-sand/80 ${c}`} />
+      {['top-1.5 left-1.5 border-t-2 border-l-2', 'top-1.5 right-1.5 border-t-2 border-r-2', 'bottom-1.5 left-1.5 border-b-2 border-l-2', 'bottom-1.5 right-1.5 border-b-2 border-r-2'].map((c) => (
+        <span key={c} aria-hidden className={`pointer-events-none absolute h-3 w-3 border-aku-sand/80 ${c}`} />
       ))}
     </div>
   );
@@ -250,27 +280,27 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
   if (kompakt) return kamera;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-8 lg:gap-y-8">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-8 lg:gap-y-6">
       {/* Mobilde kamera üstte yapışık kalır: kaydırıcıyı oynatırken görüntü değişir. */}
-      <div className="sticky top-0 z-20 -mx-4 bg-aku-sand px-4 py-2 md:-mx-8 md:px-8 lg:static lg:m-0 lg:p-0">{kamera}</div>
+      <div className="sticky top-0 z-20 -mx-6 bg-aku-sand px-6 py-2 md:-mx-12 md:px-12 lg:static lg:m-0 lg:p-0">{kamera}</div>
 
       <div className="flex min-w-0 flex-col gap-5">
         <div className="grid grid-cols-2 gap-3">
           {ONAYARLAR.map((o) => (
-            <button key={o.ad} type="button" disabled={tarama >= 0} onClick={() => setK(o.k)} aria-pressed={k.kompost === o.k.kompost && k.sulama === o.k.sulama && k.ruzgar === o.k.ruzgar} className="min-h-14 rounded-xl border-2 border-aku-ink/15 px-3 text-base font-semibold hover:border-aku-green/50 disabled:opacity-50 disabled:hover:border-aku-ink/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aku-green-dark aria-pressed:border-aku-green aria-pressed:text-aku-green">
+            <button key={o.ad} type="button" disabled={tarama >= 0} onClick={() => degistir(o.k)} aria-pressed={k.kompost === o.k.kompost && k.sulama === o.k.sulama && k.ruzgar === o.k.ruzgar} className="min-h-14 rounded-xl border-2 border-aku-ink/15 px-3 text-base font-semibold hover:border-aku-green/50 disabled:opacity-50 disabled:hover:border-aku-ink/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aku-green-dark aria-pressed:border-aku-green aria-pressed:text-aku-green">
               {o.ad}
             </button>
           ))}
         </div>
         <SaglikKarti saglik={d.saglik} />
         <div className="flex flex-col gap-1">
-          <Kaydirici ad="Kompost" pasif={tarama >= 0} deger={k.kompost} birim="%" max={100} onDegis={(v) => setK({ ...k, kompost: v })} />
-          <Kaydirici ad="Sulama" pasif={tarama >= 0} deger={k.sulama} birim="%" max={100} onDegis={(v) => setK({ ...k, sulama: v })} />
-          <Kaydirici ad="Rüzgâr" pasif={tarama >= 0} deger={k.ruzgar} birim="km/sa" max={60} onDegis={(v) => setK({ ...k, ruzgar: v })} />
+          <Kaydirici ad="Kompost" pasif={tarama >= 0} deger={k.kompost} birim="%" max={100} onDegis={(v) => degistir({ ...k, kompost: v })} />
+          <Kaydirici ad="Sulama" pasif={tarama >= 0} deger={k.sulama} birim="%" max={100} onDegis={(v) => degistir({ ...k, sulama: v })} />
+          <Kaydirici ad="Rüzgâr" pasif={tarama >= 0} deger={k.ruzgar} birim="km/sa" max={60} onDegis={(v) => degistir({ ...k, ruzgar: v })} />
         </div>
       </div>
 
-      <div className="grid min-w-0 gap-6 border-t border-aku-ink/10 pt-6 lg:col-span-2 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-8">
+      <div className="grid min-w-0 gap-6 border-t border-aku-ink/10 pt-6 lg:col-span-2 lg:pt-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-8">
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-4 lg:self-start">
           <Olcum ad="Nem" deger={d.nem} yuzde />
           <Olcum ad="Sıcaklık" deger={d.sicaklik} birim="°C" />

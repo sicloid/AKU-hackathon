@@ -110,23 +110,23 @@ function Adim({
 }) {
   return (
     <li className="border-t border-aku-ink/20">
-      <Gorunur className="grid gap-6 py-10 md:py-12 lg:grid-cols-12 lg:gap-x-10">
-        <div className="flex flex-col gap-4 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
-          <div className="flex items-baseline gap-3 lg:flex-col lg:gap-2">
+      <Gorunur className="grid gap-6 py-10 md:grid-cols-12 md:gap-x-10 md:py-12">
+        <div className="flex flex-col gap-4 md:sticky md:top-24 md:col-span-4 md:self-start">
+          <div className="flex items-baseline gap-3 md:flex-col md:gap-2">
             <span
               aria-hidden
-              className="font-display leading-none font-extrabold text-aku-rubble/50 text-4xl lg:text-7xl"
+              className="font-display leading-none font-extrabold text-aku-rubble text-4xl md:text-6xl"
             >
               {no}
             </span>
             <h3 className={adimBasligi}>{baslik}</h3>
           </div>
-          <Link href={baglanti} className={`${sessizBaglanti} max-lg:hidden`}>
+          <Link href={baglanti} className={`${sessizBaglanti} max-md:hidden`}>
             {eylem}
           </Link>
         </div>
-        <div className="flex flex-col gap-5 lg:col-span-7">{yan}</div>
-        <Link href={baglanti} className={`${sessizBaglanti} lg:hidden`}>
+        <div className="flex min-w-0 flex-col gap-5 md:col-span-8">{yan}</div>
+        <Link href={baglanti} className={`${sessizBaglanti} md:hidden`}>
           {eylem}
         </Link>
       </Gorunur>
@@ -204,7 +204,7 @@ export default function AnaSayfa() {
                     <Sayac son={332} />
                     <Birim>ton</Birim>
                   </Olcu>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-2 items-start gap-4">
                     <Olcu etiket="geri kazanım">
                       %<Sayac son={83} />
                     </Olcu>
@@ -243,7 +243,7 @@ export default function AnaSayfa() {
                     <Rozet ton="toprak">Ekime uygun değil</Rozet>
                   </div>
                   <DolanCubuk oran={20} ton="toprak" />
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="grid grid-cols-3 items-start gap-4">
                     {OLCUMLER.map((o) => (
                       <div key={o.ad}>
                         <p className="font-mono text-lg font-semibold tabular-nums">{o.deger}</p>
@@ -273,7 +273,7 @@ export default function AnaSayfa() {
                   <Olcu etiket="tarlaya kompost" buyuk>
                     2.500<Birim>ton</Birim>
                   </Olcu>
-                  <div className="grid grid-cols-3 gap-x-4 gap-y-4">
+                  <div className="grid grid-cols-3 items-start gap-x-4 gap-y-4">
                     <Olcu etiket="kampüs yemekhanesi">10</Olcu>
                     <Olcu etiket="günlük artık">
                       18,5<Birim>ton</Birim>
@@ -325,8 +325,8 @@ export default function AnaSayfa() {
         {/* ── Kapanış ── */}
         <section className="relative flex min-h-[85svh] flex-col justify-end overflow-hidden bg-aku-green-dark px-6 pt-32 pb-16 text-white md:px-12 md:pb-20">
           <Image
-            src="/gorsel/domates.webp"
-            alt="Molozun kalktığı tarlada olgunlaşmış domatesler"
+            src="/gorsel/fide.webp"
+            alt="Molozun kalktığı tarlada sıra sıra büyüyen domates fideleri"
             fill
             unoptimized
             className="object-cover"
@@ -336,9 +336,6 @@ export default function AnaSayfa() {
             <h2 className="font-display text-6xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-8xl">
               İki atık, tek tarla.
             </h2>
-            <p className="max-w-2xl text-lg text-pretty text-white/90 md:text-2xl">
-              Moloz belediyeye ürün olur, kampüs artığı toprağı onarır.
-            </p>
             <Link href="/panel" className={anaEylem}>
               Örnek tarlayı aç
             </Link>
