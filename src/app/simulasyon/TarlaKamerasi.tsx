@@ -345,7 +345,7 @@ function SaglikKarti({ saglik }: { saglik: number }) {
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
         <Etiket>Toprak sağlığı</Etiket>
-        <Rozet ton={skorTonu(g)}>{g >= 70 ? 'Ekime hazır' : 'Tarıma elverişli değil'}</Rozet>
+        <Rozet ton={skorTonu(g)}>{g >= 70 ? 'Tarıma elverişli' : 'Tarıma elverişli değil'}</Rozet>
       </div>
       <p className="font-mono text-6xl leading-none font-semibold tabular-nums">{sayi(g)}<span className="ml-1.5 text-base font-normal text-aku-ink/60">/ 100</span></p>
       <Cubuk oran={g} ton={skorTonu(g)} />

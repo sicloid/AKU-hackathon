@@ -70,11 +70,11 @@ export const ORNEK_TARLA: Tarla = {
       girdi: { ph: 6.7, nem: 30, sicaklik: 23, organikMadde: 3.8, asbest: 0.06 },
       sonuc: {
         saglikSkoru: 94,
-        durum: 'Ekime hazır',
+        durum: 'Tarıma elverişli',
         riskler: [],
         adimlar: ['Fideleri dik.'],
         kompostDozu: { tonDonum: 275, not: 'Bakım dozu.' },
-        ekimeHazir: { hafta: 0, not: 'Ekime hazır.' },
+        ekimeHazir: { hafta: 0, not: 'Tarıma elverişli.' },
       },
     },
     {
