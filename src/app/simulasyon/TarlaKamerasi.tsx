@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Kart, Etiket, Rozet, Cubuk, skorTonu, sayi } from '@/components/ui';
 import { adim, BASLANGIC, KOMPOST_YOGUNLUGU, NEM_HEDEFI, SICAKLIK_HEDEFI, recete, saglikSeviyesi, type Durum, type Kontrol, type Recete } from './model';
 
@@ -35,13 +35,6 @@ const ONAYARLAR: { ad: string; k: Kontrol }[] = [
 // Tarama aşamaları (ürün döngüsüyle aynı sıra: moloz, toprak, ölçüm, plan); her biri 1 sn.
 const ASAMALAR = ['Moloz kalıntısı taranıyor', 'Toprak yüzeyi okunuyor', 'Sensör verisi eşleştiriliyor', 'Kompost reçetesi hesaplanıyor'];
 const ASAMA_MS = 1000;
-const HAREKET = '(prefers-reduced-motion: reduce)';
-const hareketDinle = (cb: () => void) => {
-  const m = window.matchMedia(HAREKET);
-  m.addEventListener('change', cb);
-  return () => m.removeEventListener('change', cb);
-};
-const hareketAzalt = () => window.matchMedia(HAREKET).matches;
 
 type Gecmis = { nem: number[]; sicaklik: number[]; saglik: number[]; organik: number[] };
 const BOS: Gecmis = { nem: [], sicaklik: [], saglik: [], organik: [] };
@@ -53,8 +46,6 @@ export default function TarlaKamerasi() {
   const [simdi, setSimdi] = useState<Date | null>(null);
   const kRef = useRef(k);
   const dRef = useRef(d);
-  const azaltTercih = useSyncExternalStore(hareketDinle, hareketAzalt, () => false);
-  const azalt = useRef(false);
   const kanvas = useRef<HTMLCanvasElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const fide = useRef<SVGGElement>(null);
@@ -65,10 +56,6 @@ export default function TarlaKamerasi() {
   useEffect(() => {
     kRef.current = k;
   }, [k]);
-
-  useEffect(() => {
-    azalt.current = azaltTercih;
-  }, [azaltTercih]);
 
   // Sensör döngüsü: saniyede bir; sekme gizliyken durur.
   useEffect(() => {
@@ -119,10 +106,8 @@ export default function TarlaKamerasi() {
   const taraBaslat = () => {
     setSonuc(null);
     setTarama(0);
-    // Tarama çizgisi: yukarıdan aşağı ve geri, toplam 4 sn; hareket azaltmada çizgi yok.
-    if (!azalt.current) {
-      cizgi.current?.animate([{ top: '0%', opacity: 1 }, { top: '100%', opacity: 1 }], { duration: (ASAMA_MS * ASAMALAR.length) / 2, iterations: 2, direction: 'alternate', easing: 'linear' });
-    }
+    // Tarama çizgisi: yukarıdan aşağı ve geri, toplam 4 sn. Demo her makinede aynı görünsün diye cihazın az hareket ayarına bakılmaz.
+    cizgi.current?.animate([{ top: '0%', opacity: 1 }, { top: '100%', opacity: 1 }], { duration: (ASAMA_MS * ASAMALAR.length) / 2, iterations: 2, direction: 'alternate', easing: 'linear' });
   };
 
   // Görüntü döngüsü: fidenin rüzgârda sallanması ve rüzgârla savrulan toz.
@@ -157,7 +142,7 @@ export default function TarlaKamerasi() {
       const h = cv.clientHeight;
       if (w && h) ctx.setTransform(cv.width / w, 0, 0, cv.height / h, 0, 0); // CSS px birimiyle çiz, bitmap dpr kadar büyük
       ctx.clearRect(0, 0, w, h);
-      if (!azalt.current) {
+      if (r > 0) {
         ctx.fillStyle = renk;
         ctx.globalAlpha = 0.12 + 0.16 * r;
         const n = Math.round(r * parcalar.length);
@@ -173,7 +158,7 @@ export default function TarlaKamerasi() {
         }
         ctx.globalAlpha = 1;
       }
-      const sal = azalt.current ? 0 : Math.sqrt(r); // düşük rüzgârda da hareket görünsün; 0'da tamamen durur, 60'ta değişmez
+      const sal = Math.sqrt(r); // düşük rüzgârda da hareket görünsün; 0'da tamamen durur, 60'ta değişmez
       // Yalnız fide sallanır: şeritler tabandan tepeye doğru artan oranda yana kayar.
       faz += dt * (1.1 + sal * 1.9); // sarkaç: düşük rüzgârda ~5 sn, yüksekte ~2 sn periyot
       faz2 += dt * (2.6 + sal * 3.4);
@@ -243,7 +228,7 @@ export default function TarlaKamerasi() {
               </div>
               <div className="text-right">
                 <p className="flex items-center justify-end gap-1.5 font-semibold">
-                  <span className="h-2 w-2 rounded-full bg-aku-tomato motion-safe:animate-pulse" />
+                  <span className="h-2 w-2 rounded-full bg-aku-tomato animate-pulse" />
                   REC · Canlı
                 </p>
               </div>
@@ -282,7 +267,6 @@ export default function TarlaKamerasi() {
           <Kaydirici ad="Kompost (gübre) seviyesi" deger={k.kompost} birim="%" max={100} onDegis={(v) => setK({ ...k, kompost: v })} />
           <Kaydirici ad="Sulama" deger={k.sulama} birim="%" max={100} onDegis={(v) => setK({ ...k, sulama: v })} />
           <Kaydirici ad="Rüzgâr hızı" deger={k.ruzgar} birim="km/sa" max={60} onDegis={(v) => setK({ ...k, ruzgar: v })} />
-          {azaltTercih && <p className="text-sm text-aku-ink/60">Cihazında hareket azaltma açık; rüzgâr hareketi gösterilmiyor.</p>}
         </Kart>
       </div>
 

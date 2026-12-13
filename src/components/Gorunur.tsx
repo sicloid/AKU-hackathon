@@ -5,11 +5,9 @@ import { useEffect, useRef, type ReactNode } from 'react';
 /**
  * Görünüme girince bir kez çalışan hafif hareketler: giriş, sayı sayacı, dolan çubuk.
  * SSR'da ve JS kapalıyken içerik görünür, sayılar son değerindedir; gizleme yalnızca tarayıcıda,
- * öğe ekranın altındayken ve hareket azaltma kapalıyken yapılır.
+ * öğe ekranın altındayken yapılır. Cihazın az hareket ayarına bakmaz: demo her makinede aynı görünür.
  */
 
-const AZ_HAREKET = '(prefers-reduced-motion: reduce)';
-const azHareket = () => window.matchMedia(AZ_HAREKET).matches;
 
 /** Öğe ekrana girince `fn` bir kez çalışır; dönen işlev gözlemciyi kapatır. */
 function gorununce(el: Element, fn: () => void) {
@@ -32,7 +30,7 @@ export function Gorunur({ children, className = '' }: { children: ReactNode; cla
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || azHareket()) return;
+    if (!el) return;
     if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return; // zaten ekranda: gizleme
     el.dataset.durum = 'bekle';
     return gorununce(el, () => {
@@ -58,7 +56,7 @@ export function Sayac({ son, bas = 0, sure = 1200 }: { son: number; bas?: number
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || azHareket()) return;
+    if (!el) return;
     let raf = 0;
     el.textContent = bicim(bas);
     const iptal = gorununce(el, () => {
@@ -109,7 +107,7 @@ export function DolanCubuk({
   useEffect(() => {
     const el = iz.current;
     const d = dolgu.current;
-    if (!el || !d || azHareket()) return;
+    if (!el || !d) return;
     d.dataset.durum = 'bekle';
     return gorununce(el, () => {
       d.dataset.durum = 'gel';
