@@ -83,7 +83,7 @@ export const ORNEK_TARLA: Tarla = {
       girdi: { ph: 8.4, nem: 12, sicaklik: 31, organikMadde: 0.9, asbest: 0.8 },
       sonuc: {
         saglikSkoru: 20,
-        durum: 'Ekime uygun değil',
+        durum: 'Tarıma elverişli değil',
         riskler: [],
         adimlar: ['Kompost ser.'],
         kompostDozu: { tonDonum: DOZ_TON_DONUM, not: 'Organik madde çok düşük.' },
