@@ -72,7 +72,7 @@ export const toprakSonucSchema = z.object({
       .number()
       .min(0)
       .max(208)
-      .describe('Ekime hazır olana kadar tahmini hafta; sağlıksız toprakta 52–156'),
+      .describe('Tarıma elverişli olana kadar tahmini hafta; sağlıksız toprakta 52–156'),
     not: z.string().min(1).describe('Tek kısa cümle'),
   }),
 });
