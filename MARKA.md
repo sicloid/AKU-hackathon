@@ -5,7 +5,7 @@ Sitede, panelde, sunumda ve videoda aynı görünmek için tek kaynak. Bir şey 
 ## Ad
 
 - **AKU**: takımın ve markanın adı. Her zaman büyük harf.
-- **Atıktan Kaynağa**: projenin adı ve AKU'nun açılımı gibi kullanılır. İlk geçtiği yerde ikisi birlikte: "AKU, Atıktan Kaynağa".
+- **Atıktan Kaynağa Ulaşım**: projenin adı ve AKU'nun açılımı. İlk geçtiği yerde ikisi birlikte: "AKU, Atıktan Kaynağa Ulaşım".
 - Slogan: **Molozdan domatese.**
 - Tek cümle: *Bir atık toprağı zehirledi. Başka bir atık onu iyileştirecek.*
 

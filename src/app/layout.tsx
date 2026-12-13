@@ -18,7 +18,7 @@ const buyukYazi = Big_Shoulders({
   subsets: ["latin", "latin-ext"],
 });
 
-const baslik = "AKU, Atıktan Kaynağa";
+const baslik = "AKU, Atıktan Kaynağa Ulaşım";
 const aciklama =
   "Hatay'da deprem molozunu belediye ürünlerine, kampüs mutfaklarının artığını toprağı onaran komposta çeviren döngü. Molozun nereye gideceğini ve toprağın ne kadar kompost istediğini yapay zeka belirler.";
 
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     description: aciklama,
     type: "website",
     locale: "tr_TR",
-    siteName: "Atıktan Kaynağa",
+    siteName: "Atıktan Kaynağa Ulaşım",
   },
 };
 
