@@ -119,9 +119,9 @@ const TEMIZLIK_SONRASI: Senaryo = {
 
 const KOMPOST_SONRASI: Senaryo = {
   id: 'temizlik-ve-kompost-sonrasi',
-  etiket: 'Temizlik ve kompost sonrası',
+  etiket: 'Plan sonrası beklenen durum',
   asama: 'kompost-sonrasi',
-  not: "Asbesti uzman temizliği düşürür; kompost organik maddeyi, nemi ve pH'ı düzeltir.",
+  not: "Temizlik ve kompost uygulandıktan sonra beklenen örnek değerler: asbesti uzman temizliği düşürür; kompost organik maddeyi, nemi ve pH'ı düzeltir.",
   degerler: { ph: '6.7', nem: '30', sicaklik: '23', organikMadde: '3.8', asbest: '0.06' },
 };
 
@@ -129,7 +129,7 @@ const SENARYOLAR: Senaryo[] = [MOLOZ_SONRASI, TEMIZLIK_SONRASI, KOMPOST_SONRASI]
 
 const ASAMA_ADI: Record<OlcumAsamasi, string> = {
   'moloz-sonrasi': 'Moloz sonrası',
-  'kompost-sonrasi': 'Temizlik ve kompost sonrası',
+  'kompost-sonrasi': 'Plan sonrası beklenen durum',
   serbest: 'Serbest ölçüm',
 };
 
@@ -455,6 +455,17 @@ export default function ToprakSekmesi() {
 
       <div className="grid gap-8 lg:grid-cols-2">
         <Kart>
+          <div className="flex flex-col gap-4">
+          <p className="text-sm text-aku-ink/70">
+            Moloz analizinden sonra bu adım kendiliğinden çalışır: örnek tarlanın örnek ölçümü
+            (fotoğraftan okunmaz) modele gönderilir, skor ve kompost dozunu model verir. Değer girmen
+            gerekmez.
+          </p>
+          <details>
+            <summary className="cursor-pointer text-sm font-medium text-aku-green-dark underline underline-offset-4">
+              Değerleri elle gir
+            </summary>
+            <div className="pt-5">
           <form onSubmit={formGonder} className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
               <h2 className="text-xl font-semibold">Toprak ölçümü</h2>
@@ -548,6 +559,9 @@ export default function ToprakSekmesi() {
               }}
             />
           </form>
+            </div>
+          </details>
+          </div>
         </Kart>
 
         {incelemeModu && aktifKayit && durum.tur !== 'yukleniyor' ? (

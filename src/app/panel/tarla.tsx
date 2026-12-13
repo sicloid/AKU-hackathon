@@ -9,6 +9,8 @@ import {
   type JSX,
   type ReactNode,
 } from 'react';
+import { sayi } from '@/components/ui';
+import { katmanKalinligiCm } from '@/app/simulasyon/model';
 import type { KompostSonuc, MolozSonuc, ToprakGirdi, ToprakSonuc } from '@/lib/schemas';
 
 // ───────── Sözleşme ─────────
@@ -79,7 +81,8 @@ export function TarlaSaglayici({ children }: { children: ReactNode }): JSX.Eleme
   const [tarla, setTarla] = useState<Tarla>(BASLANGIC);
 
   const molozKaydet = useCallback((s: MolozSonuc) => {
-    setTarla((t) => ({ ...t, moloz: s, durum: { ...t.durum, moloz: 'hazir' } }));
+    // otomatik: başarılı moloz analizi (yüklenen ya da örnek foto) kalan adımları kendiliğinden başlatır.
+    setTarla((t) => ({ ...t, moloz: s, otomatik: true, durum: { ...t.durum, moloz: 'hazir' } }));
   }, []);
 
   const olcumEkle = useCallback((o: Omit<Olcum, 'no' | 'saat'>, yerine?: number) => {
@@ -199,6 +202,24 @@ export function kompostIhtiyaciTon(t: Tarla): number | null {
   const ilk = ilkOlcum(t);
   if (!ilk || !pozitif(t.alanDonum)) return null;
   return ilk.sonuc.kompostDozu.tonDonum * t.alanDonum;
+}
+
+/** İlk ölçümün dozundan serilecek kompost katmanı (cm); simülasyon modelinin yoğunluğuyla. */
+export function kompostKatmanCm(t: Tarla): number | null {
+  const doz = ilkOlcum(t)?.sonuc.kompostDozu.tonDonum;
+  return doz !== undefined && pozitif(doz) ? katmanKalinligiCm(doz) : null;
+}
+
+/** Katman kalınlığı (cm), Türkçe ondalıkla: ince katmanlarda iki basamak. */
+export const katmanSayisi = (cm: number): string => sayi(cm, cm < 1 ? 2 : 1);
+
+/** Planın beklenen sonucu: ilk skor → plan sonrası örnek ölçümün skoru, süre `ekimeKalanHafta`. */
+export function beklenenSaglik(t: Tarla): { once: number; sonra: number; hafta: number } | null {
+  const ilk = ilkOlcum(t);
+  const sonra = t.olcumler.find((o) => o.asama === 'kompost-sonrasi');
+  const hafta = ekimeKalanHafta(t);
+  if (!ilk || !sonra || hafta === null) return null;
+  return { once: ilk.sonuc.saglikSkoru, sonra: sonra.sonuc.saglikSkoru, hafta };
 }
 
 /** Aylık kompost (kg) / toplama günü / 1000. */

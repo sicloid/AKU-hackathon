@@ -1,6 +1,6 @@
 // Çalıştır: node src/app/simulasyon/model.check.mjs
 import assert from 'node:assert/strict';
-import { adim, BASLANGIC, recete, DOZ_ARALIGI, ALAN_DONUM, KOMPOST_YOGUNLUGU } from './model.ts';
+import { adim, BASLANGIC, recete, katmanKalinligiCm, DOZ_ARALIGI, ALAN_DONUM, KOMPOST_YOGUNLUGU } from './model.ts';
 
 let s = 1;
 const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647); // sabit tohumlu
@@ -33,4 +33,5 @@ assert.ok(recete({ ...BASLANGIC, nem: 12 }).nemFark < 0 && recete({ ...BASLANGIC
 for (const d of [{ ...BASLANGIC, saglik: -50, nem: 0, sicaklik: -5 }, { ...BASLANGIC, saglik: 500, nem: 99, sicaklik: 99 }]) {
   for (const v of Object.values(recete(d))) assert.ok(typeof v !== 'number' || Number.isFinite(v), 'NaN yok');
 }
+assert.ok(Math.abs(katmanKalinligiCm(2) - 0.3636) < 1e-3 && Math.abs(katmanKalinligiCm(4) - 0.7273) < 1e-3, '2–4 ton/dönüm ≈ 0,36–0,73 cm');
 console.log('model.check: tamam');

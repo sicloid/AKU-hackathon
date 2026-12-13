@@ -55,6 +55,9 @@ export const SICAKLIK_HEDEFI = [15, 28] as const; // °C toprak sıcaklığı: s
 export const KOMPOST_YOGUNLUGU = 550; // kg/m³: olgun kompostun kaba yığın yoğunluğu, örnek değer (500–600)
 export const DONUM_M2 = 1000; // 1 dönüm = 1000 m²
 
+/** ton/dönüm → serilecek katman kalınlığı (cm): kg/m² (1 ton = 1000 kg, 1 dönüm = 1000 m²) yoğunluğa bölünür. */
+export const katmanKalinligiCm = (dozTonDonum: number) => ((dozTonDonum * 1000) / DONUM_M2 / KOMPOST_YOGUNLUGU) * 100;
+
 const tr = (x: number) => x.toLocaleString('tr-TR'); // ondalık virgül
 const r1 = (x: number) => Math.round(x * 10) / 10;
 /** Değer aralığın altındaysa eksi, üstündeyse artı, içindeyse 0 fark verir. */
@@ -74,8 +77,7 @@ export function recete(d: Durum, alanDonum = ALAN_DONUM): Recete {
   const sicaklik = r1(d.sicaklik);
   const [dMin, dMax] = DOZ_ARALIGI;
   const dozTonDonum = sinir(r1(dMin + (dMax - dMin) * (1 - saglik / 100)), dMin, dMax);
-  // ton/dönüm → kg/m² (1 ton = 1000 kg, 1 dönüm = 1000 m²), sonra yoğunluğa bölünür.
-  const kalinlikCm = ((dozTonDonum * 1000) / DONUM_M2 / KOMPOST_YOGUNLUGU) * 100;
+  const kalinlikCm = katmanKalinligiCm(dozTonDonum);
   const nemFark = fark(nem, NEM_HEDEFI);
   const sicaklikFark = fark(sicaklik, SICAKLIK_HEDEFI);
   const adim =

@@ -3,18 +3,22 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Check, LoaderCircle, TriangleAlert } from 'lucide-react';
 import { sayi } from '@/components/ui';
+import { KOMPOST_YOGUNLUGU } from '@/app/simulasyon/model';
 import KompostSekmesi from './KompostSekmesi';
 import MolozSekmesi from './MolozSekmesi';
 import ToprakSekmesi from './ToprakSekmesi';
 import {
   TarlaSaglayici,
   bertarafTon,
+  beklenenSaglik,
   donguIlerleme,
   ekimeKalanHafta,
   gerekliToplamaGunu,
   gunlukKompostTon,
   ilkOlcum,
   kompostIhtiyaciTon,
+  kompostKatmanCm,
+  katmanSayisi,
   sonOlcum,
   urunTonlari,
   uruneGidenTon,
@@ -215,6 +219,7 @@ function istasyonlar(t: Tarla): Istasyon[] {
   const ilk = ilkOlcum(t);
   const son = sonOlcum(t);
   const ihtiyac = kompostIhtiyaciTon(t);
+  const katman = kompostKatmanCm(t);
   const hafta = ekimeKalanHafta(t);
 
   const skor: Deger | null =
@@ -241,7 +246,13 @@ function istasyonlar(t: Tarla): Istasyon[] {
       adim: 'kompost',
       hat: 'toprak',
       durum: durumu('kompost', t.kompost !== null),
-      deger: ihtiyac !== null ? { sayi: tonSayisi(ihtiyac), son: 'ton kompost' } : null,
+      deger:
+        ihtiyac !== null
+          ? {
+              sayi: tonSayisi(ihtiyac),
+              son: katman !== null ? `ton · ${katmanSayisi(katman)} cm kat` : 'ton kompost',
+            }
+          : null,
     },
     {
       adim: 'dongu',
@@ -432,6 +443,8 @@ export function DonguOzeti() {
   const gunluk = gunlukKompostTon(tarla);
   const gun = gerekliToplamaGunu(tarla);
   const hafta = ekimeKalanHafta(tarla);
+  const katman = kompostKatmanCm(tarla);
+  const beklenen = beklenenSaglik(tarla);
 
   // Olanların sırası: moloz, ilk ölçüm, kompost planı, sonraki ölçümler.
   const sonrakiOlcumler = tarla.olcumler.filter((o) => o !== ilk).reverse();
@@ -455,7 +468,7 @@ export function DonguOzeti() {
   for (const o of sonrakiOlcumler) {
     zaman.push({
       saat: o.saat,
-      metin: `${o.asama === 'kompost-sonrasi' ? 'Kompost sonrası ölçüm' : 'Yeni ölçüm'}: skor ${sayi(o.sonuc.saglikSkoru)}.`,
+      metin: `${o.asama === 'kompost-sonrasi' ? 'Plan sonrası beklenen durum (örnek değerler)' : 'Yeni ölçüm'}: skor ${sayi(o.sonuc.saglikSkoru)}.`,
     });
   }
 
@@ -464,7 +477,7 @@ export function DonguOzeti() {
       <p aria-live="polite" className="pb-6 font-medium text-aku-green-dark empty:hidden">
         {tarla.otomatik &&
           donguIlerleme(tarla) === 4 &&
-          'Örnek tarlanın döngüsü bitti: moloz analiz edildi, toprak ölçüldü, kompost planlandı, kompost sonrası toprak yeniden ölçüldü.'}
+          'Örnek tarlanın döngüsü bitti: moloz analiz edildi, toprak ölçüldü, kompost planlandı, plan sonrası beklenen toprak durumu çıkarıldı.'}
       </p>
       <section className="flex flex-col gap-4 pb-6">
         <h2 className="font-display text-3xl leading-none font-extrabold tracking-tight uppercase md:text-4xl">
@@ -498,10 +511,10 @@ export function DonguOzeti() {
           <Eksik
             metin={
               tarla.kompost
-                ? 'İyileşmeyi görmek için kompost sonrası ölçüm gerekiyor.'
-                : 'İkinci ölçüm, kompost planından sonra yapılır.'
+                ? 'Beklenen iyileşmeyi görmek için plan sonrası örnek değerler gerekiyor.'
+                : 'Plan sonrası beklenen durum, kompost planından sonra gelir.'
             }
-            dugme={tarla.kompost ? 'Kompost sonrası ölç' : 'Kompostu planla'}
+            dugme={tarla.kompost ? 'Beklenen durumu göster' : 'Kompostu planla'}
             adim={tarla.kompost ? 'toprak' : 'kompost'}
           />
         )}
@@ -548,9 +561,13 @@ export function DonguOzeti() {
           {ihtiyac !== null ? (
             <div className="flex flex-col gap-2">
               <Satir ad="Tarlanın ihtiyacı" sayi={tonSayisi(ihtiyac)} birim="ton" />
+              {katman !== null && (
+                <Satir ad="Serilecek katman" sayi={katmanSayisi(katman)} birim="cm" />
+              )}
               <p className="text-sm text-aku-ink/70">
                 Dozu ({sayi(ilk?.sonuc.kompostDozu.tonDonum ?? 0, 1)} ton/dönüm) yapay zeka verir;{' '}
-                {sayi(tarla.alanDonum)} dönümle çarpılır.
+                {sayi(tarla.alanDonum)} dönümle çarpılır
+                {katman !== null && `; katman, kompostun yaklaşık ${sayi(KOMPOST_YOGUNLUGU)} kg/m³ yoğunluğuyla (örnek değer) dozdan hesaplanır`}.
               </p>
               {gun !== null && gunluk !== null ? (
                 <>
@@ -573,6 +590,34 @@ export function DonguOzeti() {
               metin="Kompost ihtiyacı toprağın dozuyla hesaplanır; önce toprak ölçülmeli."
               dugme="Toprağı ölç"
               adim="toprak"
+            />
+          )}
+        </OzetBolumu>
+
+        <OzetBolumu baslik="Beklenen toprak sağlığı">
+          {beklenen !== null ? (
+            <>
+              <p className="text-lg font-medium">
+                Bu plan uygulanırsa yaklaşık{' '}
+                <span className="font-mono font-semibold tabular-nums">{sayi(beklenen.hafta)}</span>{' '}
+                hafta içinde toprak sağlığı{' '}
+                <span className="font-mono font-semibold tabular-nums">
+                  {sayi(beklenen.once)} → {sayi(beklenen.sonra)}
+                </span>{' '}
+                olması bekleniyor.
+              </p>
+              <p className="text-sm text-aku-ink/70">
+                Süre, kompostun toplanıp olgunlaşması ile toprağın tahmini hazır olma süresinden
+                uzun olanıdır. {sayi(beklenen.once)}, ilk ölçümün skorudur; {sayi(beklenen.sonra)},
+                temizlik ve kompost sonrası için girilen örnek değerlerin skorudur. Tahmindir,
+                ölçüm değildir; gerçek durum tarlada yeniden ölçülerek doğrulanır.
+              </p>
+            </>
+          ) : (
+            <Eksik
+              metin="Beklenen sağlık, toprak ölçümü ve kompost planı tamamlanınca hesaplanır."
+              dugme={ilk ? 'Kompostu planla' : 'Toprağı ölç'}
+              adim={ilk ? 'kompost' : 'toprak'}
             />
           )}
         </OzetBolumu>

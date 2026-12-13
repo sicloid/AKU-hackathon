@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { KOMPOST_YOGUNLUGU } from '@/app/simulasyon/model';
 import { Kart, OranSatiri, sayi } from '@/components/ui';
 import {
   KOMPOST_ORNEGI,
@@ -9,7 +10,7 @@ import {
   type KompostGirdi,
   type KompostSonuc,
 } from '@/lib/schemas';
-import { gerekliToplamaGunu, ilkOlcum, kompostIhtiyaciTon, useTarla } from './tarla';
+import { gerekliToplamaGunu, ilkOlcum, kompostIhtiyaciTon, kompostKatmanCm, katmanSayisi, useTarla } from './tarla';
 import { FormDugmeleri, SonucAlani, useAI } from './useAI';
 
 type AtikTuru = (typeof KOMPOST_PLAN_TURLERI)[number];
@@ -38,6 +39,7 @@ export default function KompostSekmesi() {
   const ihtiyac = kompostIhtiyaciTon(tarla);
   const ilkDoz = ilkOlcum(tarla)?.sonuc.kompostDozu.tonDonum;
   const dozTonDonum = ilkDoz !== undefined && ilkDoz > 0 ? ilkDoz : undefined;
+  const katman = kompostKatmanCm(tarla);
 
   const gonder = async (girdi: KompostGirdi | { ornek: true; dozTonDonum?: number }) => {
     const sonuc = await calistir(girdi);
@@ -89,6 +91,16 @@ export default function KompostSekmesi() {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Kart className="self-start">
+        <div className="flex flex-col gap-4">
+        <p className="text-sm text-aku-ink/70">
+          Toprak ölçümü bitince bu adım kendiliğinden çalışır: örnek mutfak artığı değerleriyle
+          karışım ve süre modele hesaplatılır, doz toprak ölçümünden gelir. Değer girmen gerekmez.
+        </p>
+        <details>
+          <summary className="cursor-pointer text-sm font-medium text-aku-green-dark underline underline-offset-4">
+            Değerleri elle gir
+          </summary>
+          <div className="pt-5">
         <form onSubmit={formGonder} className="flex flex-col gap-5">
           <div className="flex flex-col gap-1">
             <h2 className="text-xl font-semibold">Mutfak artığı</h2>
@@ -178,6 +190,9 @@ export default function KompostSekmesi() {
             ornek={ornekGoster}
           />
         </form>
+          </div>
+        </details>
+        </div>
       </Kart>
 
       <SonucAlani
@@ -185,7 +200,7 @@ export default function KompostSekmesi() {
         durum={durum}
         tekrar={tekrarDene}
         ipucu="Henüz plan yok. Günlük artığı ve türünü gir ya da örnekle dene."
-        sonraki={{ etiket: 'Kompost sonrası ölçüm', adim: 'toprak' }}
+        sonraki={{ etiket: 'Plan sonrası beklenen durum', adim: 'toprak' }}
         kaynak={durum.tur === 'sonuc' && durum.veri.kaynak === 'kayitli' ? 'kayitli' : 'yz'}
       >
         {(v) => {
@@ -204,6 +219,21 @@ export default function KompostSekmesi() {
                 <p className="text-sm text-aku-soil">
                   Model yanıt vermedi; karışım ve süre kayıtlı örnekten alındı, miktar ve alan senin girdinden hesaplandı.
                 </p>
+              )}
+              {ihtiyac !== null && katman !== null && ilkDoz !== undefined && (
+                <div className="flex flex-col gap-1 rounded-xl bg-aku-green/10 p-4">
+                  <h3 className="font-semibold">Bu tarlaya serilecek kompost</h3>
+                  <p>
+                    <span className="font-mono text-2xl font-semibold tabular-nums">{sayi(ihtiyac, 1)}</span>{' '}
+                    ton, yaklaşık{' '}
+                    <span className="font-mono text-2xl font-semibold tabular-nums">{katmanSayisi(katman)}</span>{' '}
+                    cm kalınlığında
+                  </p>
+                  <p className="text-xs text-aku-ink/70">
+                    {sayi(ilkDoz, 1)} ton/dönüm × {sayi(tarla.alanDonum)} dönüm; kalınlık, kompostun
+                    yaklaşık {sayi(KOMPOST_YOGUNLUGU)} kg/m³ yoğunluğuyla (örnek değer) hesaplanır.
+                  </p>
+                </div>
               )}
               <dl className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
