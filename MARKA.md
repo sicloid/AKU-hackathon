@@ -66,6 +66,7 @@ Gemini için hazır istem kalıbı (klipteki dünyayla aynı):
 ## Ses
 
 - Kısa, kendinden emin, somut. "Çözüm sunuyoruz" değil, "Moloz kalkar, ürüne dönüşür."
-- Rakam ancak kaynağı varsa yazılır.
-- Güvenlik iddiası yok: "asbest yok" denmez, risk seviyesi söylenir.
+- Rakam ancak kaynağı varsa yazılır. Sitedeki bütün sayılar tek örnek tarladan gelir (`src/lib/ornek-dongu.ts`).
+- Her ekranda başlık, sayı ve tek eylem. Açıklama cümlesi, dipnot, "yapay zeka şunu yapar" anlatımı ve modelin yazdığı metin gösterilmez.
+- Güvenlik iddiası yok: "asbest yok" denmez. Sitede asbest ölçümü ve etiketi gösterilmez.
 - Düğme ne yapacağını söyler: "Molozu analiz et", "Yapay zekayı dene".
