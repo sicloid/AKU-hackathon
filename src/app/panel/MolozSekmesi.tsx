@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Upload } from 'lucide-react';
 import { GORSEL_SINIRI, GORSEL_TURLERI, type MolozSonuc } from '@/lib/schemas';
 import { tonOndalik, yaz } from './bicim';
 import { DolanCubuk, Olcu, Sayi, gelis } from './hareket';
@@ -44,7 +45,7 @@ async function kucult(dosya: File): Promise<File> {
 }
 
 export default function MolozSekmesi() {
-  const { tarla, onceki, molozKaydet, ornekBaslat } = useTarla();
+  const { tarla, onceki, secimVar, secimBildir, molozKaydet, ornekBaslat } = useTarla();
   const { durum, calistir, tekrar } = useAI<MolozSonuc>('/api/ai/moloz', 'moloz');
   const [dosya, setDosya] = useState<File | null>(null);
   // İlk açılışta kayıtlı örneğin fotoğrafı görünür.
@@ -91,6 +92,7 @@ export default function MolozSekmesi() {
         return;
       }
       dosyaAyarla(kucuk);
+      secimBildir(true); // diğer adımlar da analiz bitene kadar soluk
     } catch {
       setUyari('Görsel açılamadı; dosya bozuk ya da desteklenmeyen bir biçimde olabilir.');
     }
@@ -152,7 +154,7 @@ export default function MolozSekmesi() {
   // Yeni sonuç gelene kadar önceki çalıştırmanın sonucu soluk durur.
   const kaynak = tarla.moloz ? tarla : (onceki ?? tarla);
   const v = kaynak.moloz;
-  const soluk = kaynak !== tarla || dosya !== null;
+  const soluk = kaynak !== tarla || secimVar;
   const urune = uruneGidenTon(kaynak) ?? 0;
   const bertaraf = bertarafTon(kaynak) ?? 0;
   const satirlar = urunTonlari(kaynak) ?? [];
@@ -163,11 +165,12 @@ export default function MolozSekmesi() {
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-x-10">
       <form onSubmit={formGonder} className="flex flex-col gap-4 lg:col-span-5">
-        <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-aku-ink/25 bg-white p-3 text-center hover:border-aku-ink/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-aku-green-dark">
+        <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed border-aku-ink/30 bg-white p-3 text-center hover:border-aku-green focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-aku-green-dark">
           {/* Örnek fotoğraf ya da kullanıcının seçtiği yerel dosya (blob adresi); next/image gerekmez. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={onizleme} alt="Moloz fotoğrafı" className="max-h-48 rounded-lg lg:max-h-64" />
-          <span className="font-medium">
+          <img src={onizleme} alt="Moloz fotoğrafı" className="max-h-36 rounded-lg lg:max-h-64" />
+          <span className="flex min-h-11 items-center gap-2 font-medium text-aku-green-dark">
+            <Upload aria-hidden className="h-5 w-5" />
             {onizleme === ORNEK_GORSEL ? 'Kendi fotoğrafını yükle' : 'Başka fotoğraf seç'}
           </span>
           <input

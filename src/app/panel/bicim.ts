@@ -6,8 +6,8 @@ import type { ToprakGirdi } from '@/lib/schemas';
 export const yaz = (n: number, enCok = 0) =>
   n.toLocaleString('tr-TR', { maximumFractionDigits: enCok });
 
-/** Katman kalınlığı (cm): ince katmanlarda iki, kalınlarda bir ondalık. */
-export const katmanYaz = (cm: number) => yaz(cm, cm < 1 ? 2 : 1);
+/** Katman kalınlığı (cm): tam sayı (simülasyonla aynı); 1 cm altında iki ondalık. */
+export const katmanYaz = (cm: number) => yaz(cm, cm < 1 ? 2 : 0);
 
 /** Ton: 10'un altında bir ondalık. */
 export const tonOndalik = (n: number) => (n > 0 && n < 10 ? 1 : 0);

@@ -32,7 +32,7 @@ const adimBasligi =
 const anaEylem =
   'self-start rounded-xl bg-aku-tomato px-6 py-3 font-semibold text-white hover:bg-aku-tomato/90';
 const sessizBaglanti =
-  'inline-flex min-h-11 items-center self-start font-semibold underline decoration-1 underline-offset-4 hover:decoration-4';
+  'inline-flex min-h-11 items-center self-start font-semibold underline decoration-1 underline-offset-4 hover:text-aku-green-dark hover:decoration-4';
 
 // Kayıtlı sonuç: malzeme oranları (yüzde).
 const MALZEMELER = [
@@ -46,8 +46,8 @@ const MALZEMELER = [
 
 const OLCUMLER = [
   { ad: 'pH', deger: '8,4' },
-  { ad: 'nem', deger: '%12' },
-  { ad: 'organik madde', deger: '%0,9' },
+  { ad: 'Nem', deger: '%12' },
+  { ad: 'Organik madde', deger: '%0,9' },
 ];
 
 function Gorsel({ src, alt }: { src: string; alt: string }) {
@@ -115,7 +115,7 @@ function Adim({
           <div className="flex items-baseline gap-3 lg:flex-col lg:gap-2">
             <span
               aria-hidden
-              className="font-display leading-none font-extrabold text-aku-rubble text-4xl lg:text-9xl"
+              className="font-display leading-none font-extrabold text-aku-rubble/50 text-4xl lg:text-7xl"
             >
               {no}
             </span>
@@ -141,7 +141,7 @@ export default function AnaSayfa() {
 
       <main>
         <Donusum manifest={manifestOku()} asamalar={ASAMALAR} esikler={ESIKLER}>
-          <div className="flex max-w-6xl flex-col gap-4 md:gap-6">
+          <div className="odak-beyaz flex max-w-6xl flex-col gap-4 md:gap-6">
             <h1 className={acilisBasligi}>
               Bir atık toprağı zehirledi. Başka bir atık onu iyileştirecek.
             </h1>
@@ -200,11 +200,11 @@ export default function AnaSayfa() {
               yan={
                 <>
                   <YapayZeka />
-                  <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
-                    <Olcu etiket="belediyeye ürün" buyuk>
-                      <Sayac son={332} />
-                      <Birim>ton</Birim>
-                    </Olcu>
+                  <Olcu etiket="belediyeye ürün" buyuk>
+                    <Sayac son={332} />
+                    <Birim>ton</Birim>
+                  </Olcu>
+                  <div className="grid grid-cols-2 gap-4">
                     <Olcu etiket="geri kazanım">
                       %<Sayac son={83} />
                     </Olcu>
@@ -251,14 +251,9 @@ export default function AnaSayfa() {
                       </div>
                     ))}
                   </div>
-                  <div className="flex flex-wrap gap-x-10 gap-y-4">
-                    <Olcu etiket="kompost dozu">
-                      500<Birim>ton / dönüm</Birim>
-                    </Olcu>
-                    <Olcu etiket="tarlaya kompost">
-                      2.500<Birim>ton</Birim>
-                    </Olcu>
-                  </div>
+                  <Olcu etiket="kompost dozu">
+                    500<Birim>ton / dönüm</Birim>
+                  </Olcu>
                 </>
               }
             />
@@ -313,16 +308,14 @@ export default function AnaSayfa() {
                       İzle
                     </span>
                   </Link>
-                  <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
-                    <Olcu etiket="toprak sağlığı" buyuk>
-                      20 → <Sayac son={94} bas={20} />
-                      <Birim>/ 100</Birim>
-                    </Olcu>
-                    <Olcu etiket="ekime kalan">
-                      2,5<Birim>yıl</Birim>
-                    </Olcu>
-                  </div>
+                  <Olcu etiket="toprak sağlığı" buyuk>
+                    20 → <Sayac son={94} bas={20} />
+                    <Birim>/ 100</Birim>
+                  </Olcu>
                   <DolanCubuk oran={94} ton="yesil" />
+                  <Olcu etiket="ekime kalan">
+                    2,5<Birim>yıl</Birim>
+                  </Olcu>
                 </>
               }
             />

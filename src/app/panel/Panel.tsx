@@ -127,7 +127,7 @@ function Hat({ renk, baslik, children }: { renk: 'moloz' | 'toprak'; baslik: str
 }
 
 function DonguOzeti() {
-  const { tarla, onceki } = useTarla();
+  const { tarla, onceki, secimVar } = useTarla();
   // Yeni döngü bitene kadar önceki çalıştırmanın özeti soluk durur.
   const kaynak = donguIlerleme(tarla) === 4 ? tarla : onceki;
   const bekliyor = donguIlerleme(tarla) === 3 && tarla.durum.toprak === 'calisiyor';
@@ -150,7 +150,7 @@ function DonguOzeti() {
     <div className="flex flex-col gap-6">
       {bekleme}
       <div
-        className={`flex flex-col gap-10 transition-opacity duration-500 ${kaynak === tarla ? '' : 'opacity-35'}`}
+        className={`flex flex-col gap-10 transition-opacity duration-500 ${kaynak === tarla && !secimVar ? '' : 'opacity-35'}`}
       >
         <div className="grid gap-8 sm:grid-cols-2">
           <div className="flex flex-col gap-3">

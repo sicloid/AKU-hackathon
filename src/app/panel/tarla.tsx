@@ -19,6 +19,9 @@ export interface TarlaApi {
   tarla: Tarla;
   /** Son "canlı çalıştır" öncesindeki tarla: yeni sonuçlar gelene kadar soluk gösterilir. */
   onceki: Tarla | null;
+  /** Kullanıcı yeni fotoğraf seçti, henüz analiz edilmedi: mevcut sonuçlar soluk gösterilir. */
+  secimVar: boolean;
+  secimBildir(var_: boolean): void;
   molozKaydet(s: MolozSonuc): void;
   /** yerine: değiştirilecek ölçümün `no` değeri ("Yeniden üret" için). */
   olcumEkle(o: Omit<Olcum, 'no' | 'saat'>, yerine?: number): void;
@@ -48,6 +51,7 @@ function simdi(): string {
 export function TarlaSaglayici({ children }: { children: ReactNode }): JSX.Element {
   const [tarla, setTarla] = useState<Tarla>(BASLANGIC);
   const [onceki, setOnceki] = useState<Tarla | null>(null);
+  const [secimVar, secimBildir] = useState(false);
 
   const molozKaydet = useCallback((s: MolozSonuc) => {
     // otomatik: başarılı moloz analizi (yüklenen ya da örnek foto) kalan adımları kendiliğinden başlatır.
@@ -84,6 +88,7 @@ export function TarlaSaglayici({ children }: { children: ReactNode }): JSX.Eleme
 
   const ornekBaslat = useCallback(() => {
     setOnceki(tarla);
+    secimBildir(false);
     setTarla((t) => ({
       ...t,
       moloz: null,
@@ -104,6 +109,8 @@ export function TarlaSaglayici({ children }: { children: ReactNode }): JSX.Eleme
     () => ({
       tarla,
       onceki,
+      secimVar,
+      secimBildir,
       molozKaydet,
       olcumEkle,
       kompostKaydet,
@@ -113,7 +120,7 @@ export function TarlaSaglayici({ children }: { children: ReactNode }): JSX.Eleme
       sifirla,
       git,
     }),
-    [tarla, onceki, molozKaydet, olcumEkle, kompostKaydet, durumBildir, ayarla, ornekBaslat, sifirla, git],
+    [tarla, onceki, secimVar, molozKaydet, olcumEkle, kompostKaydet, durumBildir, ayarla, ornekBaslat, sifirla, git],
   );
 
   return <TarlaBaglami.Provider value={api}>{children}</TarlaBaglami.Provider>;

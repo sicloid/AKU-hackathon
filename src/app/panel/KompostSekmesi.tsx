@@ -17,7 +17,7 @@ import { useTarla } from './tarla';
 import { Durumlu, YzNotu, useAI, yanitSuresi } from './useAI';
 
 export default function KompostSekmesi() {
-  const { tarla, onceki, kompostKaydet } = useTarla();
+  const { tarla, onceki, secimVar, kompostKaydet } = useTarla();
   const { durum, calistir, tekrar } = useAI<KompostSonuc>('/api/ai/kompost', 'kompost');
   const otomatikCalisti = useRef(false);
   // Doz toprak ölçümünden gelir.
@@ -68,7 +68,7 @@ export default function KompostSekmesi() {
       </div>
 
       <div className="min-w-0 lg:col-span-7">
-        <Durumlu durum={durum} tekrar={tekrarDene} soluk={kaynak !== tarla}>
+        <Durumlu durum={durum} tekrar={tekrarDene} soluk={kaynak !== tarla || secimVar}>
           {v && (
             <div aria-live="polite" className="flex flex-col gap-6">
               {kaynak === tarla && <YzNotu sureMs={yanitSuresi(durum)} />}

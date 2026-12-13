@@ -29,7 +29,7 @@ interface SonIstek {
 }
 
 export default function ToprakSekmesi() {
-  const { tarla, onceki, olcumEkle } = useTarla();
+  const { tarla, onceki, secimVar, olcumEkle } = useTarla();
   const { durum, calistir } = useAI<ToprakSonuc>('/api/ai/toprak', 'toprak');
   const sonIstekRef = useRef<SonIstek | null>(null);
   const [ilkSure, setIlkSure] = useState<number>();
@@ -117,7 +117,7 @@ export default function ToprakSekmesi() {
         <div
           aria-live="polite"
           className={`grid gap-8 transition-opacity duration-500 lg:grid-cols-12 lg:gap-x-10 ${
-            ilk ? '' : 'opacity-35'
+            ilk && !secimVar ? '' : 'opacity-35'
           }`}
         >
           <div className="lg:col-span-5">

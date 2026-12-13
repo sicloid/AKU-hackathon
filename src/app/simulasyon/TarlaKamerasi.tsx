@@ -31,9 +31,9 @@ const ONAYARLAR = [
   { ad: 'Moloz sonrası', k: MOLOZ_SONRASI },
   { ad: 'Kompost sonrası', k: KOMPOST_SONRASI },
 ];
-// Tarama aşamaları (ürün döngüsüyle aynı sıra: moloz, toprak, ölçüm, plan); her biri 1 sn.
-const ASAMALAR = ['Moloz kalıntısı taranıyor', 'Toprak yüzeyi okunuyor', 'Sensör verisi eşleştiriliyor', 'Kompost reçetesi hesaplanıyor'];
-const ASAMA_MS = 1000;
+// Tarama aşamaları; her biri 2 sn (toplam 4 sn).
+const ASAMALAR = ['Moloz kalıntısı taranıyor', 'Toprak okunuyor'];
+const ASAMA_MS = 2000;
 
 // Sayı hedefe yumuşak bir geçişle yaklaşır (varsayılan ≈2 sn); ani sıçrama yok.
 function useAkis(hedef: number, sure = 2200, bas = hedef) {
@@ -195,6 +195,7 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
     };
   }, []);
 
+  const durum = ONAYARLAR.find((o) => o.k.kompost === k.kompost && o.k.sulama === k.sulama && o.k.ruzgar === k.ruzgar)?.ad;
   const tarih = simdi?.toLocaleDateString('tr-TR') ?? '';
   const saat = simdi?.toLocaleTimeString('tr-TR') ?? '';
 
@@ -232,9 +233,12 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
             REC
           </p>
         </div>
-        <div className="flex items-end justify-between gap-2">
-          <p className="tabular-nums">{tarih} {saat}</p>
-          <p className="tabular-nums">Rüzgâr {sayi(k.ruzgar)} km/sa</p>
+        <div className="flex flex-col gap-1">
+          {!kompakt && durum && <p className="font-semibold">{durum}</p>}
+          <div className="flex items-end justify-between gap-2">
+            <p className="tabular-nums">{tarih} {saat}</p>
+            <p className="tabular-nums">Rüzgâr {sayi(k.ruzgar)} km/sa</p>
+          </div>
         </div>
       </div>
       {['top-2 left-2 border-t-2 border-l-2', 'top-2 right-2 border-t-2 border-r-2', 'bottom-2 left-2 border-b-2 border-l-2', 'bottom-2 right-2 border-b-2 border-r-2'].map((c) => (
@@ -253,16 +257,16 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
       <div className="flex min-w-0 flex-col gap-5">
         <div className="grid grid-cols-2 gap-3">
           {ONAYARLAR.map((o) => (
-            <button key={o.ad} type="button" onClick={() => setK(o.k)} aria-pressed={k.kompost === o.k.kompost && k.sulama === o.k.sulama && k.ruzgar === o.k.ruzgar} className="min-h-14 rounded-xl border-2 border-aku-ink/15 px-3 text-base font-semibold hover:border-aku-green/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aku-green-dark aria-pressed:border-aku-green aria-pressed:text-aku-green">
+            <button key={o.ad} type="button" disabled={tarama >= 0} onClick={() => setK(o.k)} aria-pressed={k.kompost === o.k.kompost && k.sulama === o.k.sulama && k.ruzgar === o.k.ruzgar} className="min-h-14 rounded-xl border-2 border-aku-ink/15 px-3 text-base font-semibold hover:border-aku-green/50 disabled:opacity-50 disabled:hover:border-aku-ink/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aku-green-dark aria-pressed:border-aku-green aria-pressed:text-aku-green">
               {o.ad}
             </button>
           ))}
         </div>
         <SaglikKarti saglik={d.saglik} />
         <div className="flex flex-col gap-1">
-          <Kaydirici ad="Kompost" deger={k.kompost} birim="%" max={100} onDegis={(v) => setK({ ...k, kompost: v })} />
-          <Kaydirici ad="Sulama" deger={k.sulama} birim="%" max={100} onDegis={(v) => setK({ ...k, sulama: v })} />
-          <Kaydirici ad="Rüzgâr" deger={k.ruzgar} birim="km/sa" max={60} onDegis={(v) => setK({ ...k, ruzgar: v })} />
+          <Kaydirici ad="Kompost" pasif={tarama >= 0} deger={k.kompost} birim="%" max={100} onDegis={(v) => setK({ ...k, kompost: v })} />
+          <Kaydirici ad="Sulama" pasif={tarama >= 0} deger={k.sulama} birim="%" max={100} onDegis={(v) => setK({ ...k, sulama: v })} />
+          <Kaydirici ad="Rüzgâr" pasif={tarama >= 0} deger={k.ruzgar} birim="km/sa" max={60} onDegis={(v) => setK({ ...k, ruzgar: v })} />
         </div>
       </div>
 
@@ -303,10 +307,10 @@ function SaglikKarti({ saglik }: { saglik: number }) {
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
         <Etiket>Toprak sağlığı</Etiket>
-        <Rozet ton={skorTonu(saglik)}>{saglik >= 70 ? 'Ekime hazır' : 'Ekime uygun değil'}</Rozet>
+        <Rozet ton={skorTonu(g)}>{g >= 70 ? 'Ekime hazır' : 'Ekime uygun değil'}</Rozet>
       </div>
       <p className="font-mono text-6xl leading-none font-semibold tabular-nums">{sayi(g)}<span className="ml-1.5 text-base font-normal text-aku-ink/60">/ 100</span></p>
-      <Cubuk oran={g} ton={skorTonu(saglik)} />
+      <Cubuk oran={g} ton={skorTonu(g)} />
     </div>
   );
 }
@@ -334,16 +338,17 @@ const KAYDIRICI = [
   '[&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-11 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[14px] [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-transparent [&::-moz-range-thumb]:bg-aku-green [&::-moz-range-thumb]:hover:bg-aku-green-dark [&::-moz-range-thumb]:bg-clip-padding',
 ].join(' ');
 
-function Kaydirici({ ad, deger, birim, max, onDegis }: { ad: string; deger: number; birim: string; max: number; onDegis: (v: number) => void }) {
+function Kaydirici({ ad, deger, birim, max, onDegis, pasif }: { ad: string; deger: number; birim: string; max: number; onDegis: (v: number) => void; pasif: boolean }) {
   const id = useId();
   return (
-    <div className="flex flex-col">
+    <div className={`flex flex-col ${pasif ? 'opacity-50' : ''}`}>
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor={id} className="text-sm font-medium">{ad}</label>
         <span className="font-mono text-sm font-semibold tabular-nums">{birim === '%' ? `%${deger}` : `${deger} ${birim}`}</span>
       </div>
       <input
         id={id}
+        disabled={pasif}
         type="range"
         min={0}
         max={max}

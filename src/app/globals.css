@@ -41,3 +41,9 @@ body {
 .bg-aku-green-dark :focus-visible {
   outline-color: var(--color-aku-sand);
 }
+
+/* Film ve koyu zemin üstündeki bağlantılar: beyaz halka (katmansız kural, yardımcı sınıfları ezmesin). */
+.odak-beyaz:focus-visible,
+.odak-beyaz :focus-visible {
+  outline-color: white;
+}
