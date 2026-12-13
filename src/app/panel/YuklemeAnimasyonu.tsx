@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 export type YuklemeAnimasyonTuru = 'moloz' | 'toprak' | 'kompost';
 
@@ -127,8 +127,6 @@ export function YuklemeAnimasyonu({
   oran: number;
 }) {
   const kanvasRef = useRef<HTMLCanvasElement | null>(null);
-  // Gerçek video oynamaya hazır olana kadar (ya da yüklenemezse) alttaki çizim görünür.
-  const [videoHazir, setVideoHazir] = useState(false);
   const oranRef = useRef(oran);
 
   useEffect(() => {
@@ -1098,28 +1096,12 @@ export function YuklemeAnimasyonu({
   }, [tur]);
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-aku-ink/15 bg-aku-sand shadow-sm">
+    <div className="overflow-hidden rounded-xl border border-aku-ink/15 bg-aku-sand shadow-sm">
       <canvas
         ref={kanvasRef}
         role="img"
         aria-label={ETIKET[tur]}
         className="block h-52 w-full sm:h-56"
-      />
-      <video
-        key={tur}
-        src={`/panel/bekleme/${tur}.mp4`}
-        poster={`/panel/bekleme/${tur}.webp`}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden
-        onPlaying={() => setVideoHazir(true)}
-        onError={() => setVideoHazir(false)}
-        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
-          videoHazir ? 'opacity-100' : 'opacity-0'
-        }`}
       />
     </div>
   );
