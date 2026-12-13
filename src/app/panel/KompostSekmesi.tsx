@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { KOMPOST_YOGUNLUGU } from '@/app/simulasyon/model';
 import { Kart, OranSatiri, sayi } from '@/components/ui';
 import { KOMPOST_VARSAYIMLARI, type KompostSonuc } from '@/lib/schemas';
-import { gerekliToplamaGunu, ilkOlcum, kompostIhtiyaciTon, kompostKatmanCm, katmanSayisi, useTarla } from './tarla';
+import { gerekliToplamaGunu, gunMetni, ilkKompostDozu, kompostIhtiyaciTon, kompostKatmanCm, katmanSayisi, useTarla, yilSayisi } from './tarla';
 import { SonucAlani, useAI } from './useAI';
 
 const aralik = ([alt, ust]: [number, number]) =>
@@ -17,7 +17,7 @@ export default function KompostSekmesi() {
   const otomatikCalisti = useRef(false);
   // Doz ve ihtiyaç toprak ölçümünden gelir (Toprak adımı tarlaya yazınca burada görünür).
   const ihtiyac = kompostIhtiyaciTon(tarla);
-  const ilkDoz = ilkOlcum(tarla)?.sonuc.kompostDozu.tonDonum;
+  const ilkDoz = ilkKompostDozu(tarla) ?? undefined;
   const dozTonDonum = ilkDoz !== undefined && ilkDoz > 0 ? ilkDoz : undefined;
   const katman = kompostKatmanCm(tarla);
 
@@ -58,7 +58,7 @@ export default function KompostSekmesi() {
               {ihtiyac !== null ? (
                 <>
                   Bu tarlanın ihtiyacı:{' '}
-                  <span className="font-mono tabular-nums">{sayi(ihtiyac, 1)}</span> ton (Toprak
+                  <span className="font-mono tabular-nums">{sayi(ihtiyac)}</span> ton (Toprak
                   Sağlığı&apos;ndan).
                 </>
               ) : (
@@ -105,13 +105,13 @@ export default function KompostSekmesi() {
                 <div className="flex flex-col gap-1 rounded-xl bg-aku-green/10 p-4">
                   <h3 className="font-semibold">Bu tarlaya serilecek kompost</h3>
                   <p>
-                    <span className="font-mono text-2xl font-semibold tabular-nums">{sayi(ihtiyac, 1)}</span>{' '}
+                    <span className="font-mono text-2xl font-semibold tabular-nums">{sayi(ihtiyac)}</span>{' '}
                     ton, yaklaşık{' '}
                     <span className="font-mono text-2xl font-semibold tabular-nums">{katmanSayisi(katman)}</span>{' '}
                     cm kalınlığında
                   </p>
                   <p className="text-xs text-aku-ink/70">
-                    {sayi(ilkDoz, 1)} ton/dönüm × {sayi(tarla.alanDonum)} dönüm; kalınlık, kompostun
+                    {sayi(ilkDoz, 1)} ton/dönüm × {sayi(tarla.alanDonum)} dönüm = {sayi(ihtiyac)} ton; kalınlık, kompostun
                     yaklaşık {sayi(KOMPOST_YOGUNLUGU)} kg/m³ yoğunluğuyla (örnek değer) hesaplanır.
                   </p>
                 </div>
@@ -153,13 +153,14 @@ export default function KompostSekmesi() {
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                       <dt>Tarlanın ihtiyacı için gereken toplama</dt>
                       <dd>
-                        <span className="font-mono tabular-nums">{sayi(gun)}</span> gün
+                        <span className="font-mono tabular-nums">{gunMetni(gun)}</span>
                       </dd>
                     </div>
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                       <dt>Kompost hazır</dt>
                       <dd>
                         <span className="font-mono tabular-nums">{sayi(gun + v.sureGun)}</span>. gün
+                        {gun + v.sureGun >= 365 && ` (yaklaşık ${yilSayisi((gun + v.sureGun) / 7)} yıl)`}
                       </dd>
                     </div>
                   </>

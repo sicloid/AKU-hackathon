@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { BuyukSayi, Cubuk, Kart, Rozet, sayi, seviyeTonu, skorTonu } from '@/components/ui';
+import { dozuSinirla } from '@/app/simulasyon/model';
 import type { ToprakGirdi, ToprakSonuc } from '@/lib/schemas';
 import {
   ilkOlcum,
   kompostIhtiyaciTon,
   useTarla,
+  yilSayisi,
   type Olcum,
   type OlcumAsamasi,
 } from './tarla';
@@ -178,10 +180,11 @@ export default function ToprakSekmesi() {
 
   const sonucBolumuCiz = (sonuc: ToprakSonuc, kayit: Olcum | null) => {
     const ilkTarlaIhtiyaci = kompostIhtiyaciTon(tarla);
+    const doz = dozuSinirla(sonuc.kompostDozu.tonDonum);
     const buTarlaIhtiyaci =
       kayit && ilk && kayit.no === ilk.no && ilkTarlaIhtiyaci !== null
         ? ilkTarlaIhtiyaci
-        : sonuc.kompostDozu.tonDonum * tarla.alanDonum;
+        : doz * tarla.alanDonum;
 
     return (
       <div className="flex flex-col gap-6">
@@ -218,20 +221,21 @@ export default function ToprakSekmesi() {
 
         <Cubuk oran={sonuc.saglikSkoru} ton={skorTonu(sonuc.saglikSkoru)} />
 
+        {kayit?.asama !== 'kompost-sonrasi' && (
         <div className="grid grid-cols-1 gap-5 border-t border-aku-ink/10 pt-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <p className="text-sm text-aku-ink/70">Kompost dozu</p>
             <p className="text-base font-medium">
               <span className="font-mono text-xl font-semibold tabular-nums">
-                {sayi(sonuc.kompostDozu.tonDonum, 1)}
+                {sayi(doz, 1)}
               </span>{' '}
               ton/dönüm
             </p>
             <p className="text-xs text-aku-ink">
               Bu tarla için:{' '}
               <span className="font-mono tabular-nums">
-                {sayi(sonuc.kompostDozu.tonDonum, 1)} × {sayi(tarla.alanDonum)} ={' '}
-                {sayi(buTarlaIhtiyaci, 1)}
+                {sayi(doz, 1)} × {sayi(tarla.alanDonum)} ={' '}
+                {sayi(buTarlaIhtiyaci)}
               </span>{' '}
               ton kompost
             </p>
@@ -239,16 +243,24 @@ export default function ToprakSekmesi() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <p className="text-sm text-aku-ink/70">Ekime hazır</p>
+            <p className="text-sm text-aku-ink/70">Ekime hazır olma süresi</p>
             <p className="text-base font-medium">
-              <span className="font-mono text-xl font-semibold tabular-nums">
-                {sayi(sonuc.ekimeHazir.hafta)}
-              </span>{' '}
-              hafta
+              {sonuc.ekimeHazir.hafta <= 2 ? (
+                'Şimdi hazır'
+              ) : (
+                <>
+                  yaklaşık{' '}
+                  <span className="font-mono text-xl font-semibold tabular-nums">
+                    {yilSayisi(sonuc.ekimeHazir.hafta)}
+                  </span>{' '}
+                  yıl
+                </>
+              )}
             </p>
             <p className="text-xs text-aku-ink/70">{sonuc.ekimeHazir.not}</p>
           </div>
         </div>
+        )}
 
         {sonuc.riskler.length > 0 && (
           <div className="flex flex-col gap-2">
@@ -263,6 +275,7 @@ export default function ToprakSekmesi() {
           </div>
         )}
 
+        {kayit?.asama !== 'kompost-sonrasi' && (
         <div className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold">İyileştirme adımları</h3>
           <ol className="flex flex-col gap-2 text-sm">
@@ -274,6 +287,7 @@ export default function ToprakSekmesi() {
             ))}
           </ol>
         </div>
+        )}
 
         <p className="border-t border-aku-ink/10 pt-3 text-xs text-aku-ink/60">
           Kesin asbest tespiti laboratuvar analizi gerektirir.

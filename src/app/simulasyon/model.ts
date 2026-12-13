@@ -49,7 +49,7 @@ export function saglikSeviyesi(s: number): 'Kritik' | 'Zayıf' | 'Orta' | 'İyi'
 
 // ───────── Tarama reçetesi (örnek değerler; ölçüm ya da model çıktısı değildir) ─────────
 export const ALAN_DONUM = 5; // örnek tarla alanı: src/app/panel/tarla.tsx BASLANGIC.alanDonum
-export const DOZ_ARALIGI = [2, 4] as const; // ton/dönüm: src/lib/schemas.ts KOMPOST_VARSAYIMLARI.dozKgDonum (2000–4000 kg)
+export const DOZ_ARALIGI = [275, 550] as const; // ton/dönüm = 50–100 cm katman (550 kg/m³): src/lib/schemas.ts KOMPOST_VARSAYIMLARI.dozKgDonum
 export const NEM_HEDEFI = [20, 40] as const; // % toprak nemi: src/lib/prompts.ts toprakPrompt ideal aralığı
 export const SICAKLIK_HEDEFI = [15, 28] as const; // °C toprak sıcaklığı: src/lib/prompts.ts toprakPrompt ideal aralığı
 export const KOMPOST_YOGUNLUGU = 550; // kg/m³: olgun kompostun kaba yığın yoğunluğu, örnek değer (500–600)
@@ -57,6 +57,9 @@ export const DONUM_M2 = 1000; // 1 dönüm = 1000 m²
 
 /** ton/dönüm → serilecek katman kalınlığı (cm): kg/m² (1 ton = 1000 kg, 1 dönüm = 1000 m²) yoğunluğa bölünür. */
 export const katmanKalinligiCm = (dozTonDonum: number) => ((dozTonDonum * 1000) / DONUM_M2 / KOMPOST_YOGUNLUGU) * 100;
+
+/** Modelin söylediği dozu 50–100 cm'lik katmana karşılık gelen aralığa çeker. */
+export const dozuSinirla = (doz: number) => Math.min(DOZ_ARALIGI[1], Math.max(DOZ_ARALIGI[0], doz));
 
 const tr = (x: number) => x.toLocaleString('tr-TR'); // ondalık virgül
 const r1 = (x: number) => Math.round(x * 10) / 10;

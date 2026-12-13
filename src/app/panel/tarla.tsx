@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { sayi } from '@/components/ui';
-import { katmanKalinligiCm } from '@/app/simulasyon/model';
+import { dozuSinirla, katmanKalinligiCm } from '@/app/simulasyon/model';
 import type { KompostSonuc, MolozSonuc, ToprakGirdi, ToprakSonuc } from '@/lib/schemas';
 
 // ───────── Sözleşme ─────────
@@ -197,17 +197,23 @@ export function bertarafTon(t: Tarla): number | null {
   return satirlar.filter((s) => s.hat === 'bertaraf').reduce((top, s) => top + s.ton, 0);
 }
 
+/** İlk ölçümün kompost dozu (ton/dönüm), 50–100 cm katmana karşılık gelen 275–550 aralığına çekilmiş. */
+export function ilkKompostDozu(t: Tarla): number | null {
+  const doz = ilkOlcum(t)?.sonuc.kompostDozu.tonDonum;
+  return doz !== undefined && Number.isFinite(doz) ? dozuSinirla(doz) : null;
+}
+
 /** İlk ölçümün kompost dozu (ton/dönüm) × alan (dönüm). */
 export function kompostIhtiyaciTon(t: Tarla): number | null {
-  const ilk = ilkOlcum(t);
-  if (!ilk || !pozitif(t.alanDonum)) return null;
-  return ilk.sonuc.kompostDozu.tonDonum * t.alanDonum;
+  const doz = ilkKompostDozu(t);
+  if (doz === null || !pozitif(t.alanDonum)) return null;
+  return doz * t.alanDonum;
 }
 
 /** İlk ölçümün dozundan serilecek kompost katmanı (cm); simülasyon modelinin yoğunluğuyla. */
 export function kompostKatmanCm(t: Tarla): number | null {
-  const doz = ilkOlcum(t)?.sonuc.kompostDozu.tonDonum;
-  return doz !== undefined && pozitif(doz) ? katmanKalinligiCm(doz) : null;
+  const doz = ilkKompostDozu(t);
+  return doz !== null ? katmanKalinligiCm(doz) : null;
 }
 
 /** Katman kalınlığı (cm), Türkçe ondalıkla: ince katmanlarda iki basamak. */
@@ -236,12 +242,27 @@ export function gerekliToplamaGunu(t: Tarla): number | null {
   return Math.ceil(ihtiyac / gunluk);
 }
 
-/** max(ilk ölçümün ekime hazır haftası, (toplama günü + olgunlaşma günü) / 7), yukarı yuvarlanır. */
+const EN_AZ_IYILESME_HAFTA = 52;
+
+/** Süreyi yıl olarak, en yakın yarım yıla yuvarlayıp Türkçe yazar: 1, 1,5, 2 (en az 1). */
+export function yilSayisi(hafta: number): string {
+  const yil = Math.max(1, Math.round((hafta / 52) * 2) / 2);
+  return sayi(yil, Number.isInteger(yil) ? 0 : 1);
+}
+
+/** Gün sayısı; bir yılı aşınca yanında yıl karşılığı da yazılır. */
+export const gunMetni = (gun: number): string =>
+  gun >= 365 ? `${sayi(gun)} gün (yaklaşık ${yilSayisi(gun / 7)} yıl)` : `${sayi(gun)} gün`;
+
+/** max(ilk ölçümün ekime hazır haftası, (toplama günü + olgunlaşma günü) / 7), yukarı yuvarlanır, en az 52. */
 export function ekimeKalanHafta(t: Tarla): number | null {
   const ilk = ilkOlcum(t);
   const gun = gerekliToplamaGunu(t);
   if (!ilk || gun === null || !t.kompost) return null;
-  return Math.ceil(Math.max(ilk.sonuc.ekimeHazir.hafta, (gun + t.kompost.sureGun) / 7));
+  // Molozdan zarar görmüş toprak bir yıldan kısa sürede sağlığına kavuşmaz; model kısa söylese de alt sınır.
+  return Math.ceil(
+    Math.max(EN_AZ_IYILESME_HAFTA, ilk.sonuc.ekimeHazir.hafta, (gun + t.kompost.sureGun) / 7),
+  );
 }
 
 /** Döngüde sırayla tamamlanan adım sayısı: 1 moloz, 2 ilk ölçüm, 3 kompost planı, 4 kompost sonrası ölçüm. */

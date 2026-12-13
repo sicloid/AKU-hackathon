@@ -57,11 +57,15 @@ export const toprakSonucSchema = z.object({
     .max(4),
   adimlar: z.array(z.string().min(1).describe('Tek kısa cümle')).min(1).max(4),
   kompostDozu: z.object({
-    tonDonum: z.number().min(0).describe('Dönüm başına ton kompost'),
+    tonDonum: z.number().min(0).describe('Dönüm başına ton kompost; 275–550 (50–100 cm katman), toprak ne kadar bozuksa o kadar yüksek'),
     not: z.string().min(1).describe('Tek kısa cümle'),
   }),
   ekimeHazir: z.object({
-    hafta: z.number().min(0).describe('Ekime hazır olana kadar tahmini hafta'),
+    hafta: z
+      .number()
+      .min(0)
+      .max(208)
+      .describe('Ekime hazır olana kadar tahmini hafta; sağlıksız toprakta 52–156'),
     not: z.string().min(1).describe('Tek kısa cümle'),
   }),
 });
@@ -82,15 +86,19 @@ export const KOMPOST_PLAN_TURLERI = ['sebze-meyve', 'cay-kahve'] as const;
 export const KOMPOST_VARSAYIMLARI = {
   toplamaGunu: 22,
   donusumOrani: [30, 40],
-  dozKgDonum: [2000, 4000],
+  dozKgDonum: [275000, 550000], // 50–100 cm katman, 550 kg/m³ örnek yoğunluk
 } as const;
 
 export const kompostGirdiSchema = z.object({
   gunlukKg: z.number().min(1).max(100000),
   atikTurleri: z.array(z.enum(ATIK_TURLERI)).min(1).max(ATIK_TURLERI.length),
   toplamaGunu: z.number().int().min(1).max(31).optional(),
-  /** Toprak ölçümünün önerdiği doz (ton/dönüm); yoksa 2–4 ton varsayımı kullanılır. */
-  dozTonDonum: z.number().positive().max(100).optional(),
+  /** Toprak ölçümünün önerdiği doz (ton/dönüm, 275–550); yoksa bu aralık varsayılır. */
+  dozTonDonum: z
+    .number()
+    .min(KOMPOST_VARSAYIMLARI.dozKgDonum[0] / 1000)
+    .max(KOMPOST_VARSAYIMLARI.dozKgDonum[1] / 1000)
+    .optional(),
 });
 export type KompostGirdi = z.infer<typeof kompostGirdiSchema>;
 

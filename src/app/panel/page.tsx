@@ -42,7 +42,7 @@ export default function PanelSayfasi() {
             </h2>
             <p className="max-w-2xl text-aku-ink/70">
               Moloz kalkar, toprak ölçülür, toprağın istediği kompost planlanır, tarla ekime
-              açılır. Tanıma, skor ve dozu yapay zeka verir; ton, gün ve haftayı kod hesaplar.
+              açılır. Tanıma, skor ve dozu yapay zeka verir; ton, gün ve yılı kod hesaplar.
             </p>
           </div>
           <Panel />

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, LoaderCircle, TriangleAlert } from 'lucide-react';
 import { BuyukSayi, sayi } from '@/components/ui';
-import { KOMPOST_YOGUNLUGU } from '@/app/simulasyon/model';
+import { KOMPOST_YOGUNLUGU, dozuSinirla } from '@/app/simulasyon/model';
 import KompostSekmesi from './KompostSekmesi';
 import MolozSekmesi from './MolozSekmesi';
 import ToprakSekmesi from './ToprakSekmesi';
@@ -13,7 +13,9 @@ import {
   beklenenSaglik,
   donguIlerleme,
   ekimeKalanHafta,
+  yilSayisi,
   gerekliToplamaGunu,
+  ilkKompostDozu,
   gunlukKompostTon,
   ilkOlcum,
   kompostIhtiyaciTon,
@@ -175,7 +177,7 @@ function istasyonlar(t: Tarla): Istasyon[] {
           : ilerleme === 3 && t.durum.toprak === 'calisiyor'
             ? 'calisiyor'
             : 'bos',
-      deger: hafta !== null ? { on: 'ekime', sayi: sayi(hafta), son: 'hafta' } : null,
+      deger: hafta !== null ? { on: 'ekime', sayi: yilSayisi(hafta), son: 'yıl' } : null,
     },
   ];
 }
@@ -223,51 +225,36 @@ const BEKLEME_METNI: Record<Adim, string> = {
   dongu: 'önceki adımlar bitince hazırlanır',
 };
 
-/**
- * Bölümün başlığı: logodaki iki yay gibi kalın, yuvarlak uçlu hat (moloz adımı gri, toprak adımları
- * yeşil; biten adımın hattı koyulaşır), durum işareti, adın kendisi ve adımın anahtar değeri.
- */
+/** Bölümün başlığı: durum işareti, adın kendisi ve adımın anahtar değeri. Adımlar arasında çizgi yok. */
 function AdimBasligi({ ist, no, etiket }: { ist: Istasyon; no: number; etiket: string }) {
-  const dolu = ist.durum === 'hazir';
-  const hatRengi =
-    ist.hat === 'moloz'
-      ? dolu
-        ? 'bg-aku-rubble'
-        : 'bg-aku-rubble/30'
-      : dolu
-        ? 'bg-aku-green'
-        : 'bg-aku-green/20';
   return (
-    <div className="flex flex-col gap-3">
-      <span aria-hidden className={`h-1.5 w-full rounded-full ${hatRengi}`} />
-      <div className="flex items-center gap-3">
-        <IstasyonIsareti durum={ist.durum} no={no} />
-        <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-          <h2 id={`${ist.adim}-baslik`} className="text-xl font-semibold">
-            <span className="sr-only">{no}. adım: </span>
-            {etiket}
-          </h2>
-          <p aria-live="polite" className="text-sm text-aku-ink/70">
-            <span className="sr-only">{DURUM_METNI[ist.durum]}. </span>
-            {ist.deger ? (
-              <>
-                {ist.deger.on && <>{ist.deger.on} </>}
-                <span
-                  className={`font-mono font-semibold text-aku-ink tabular-nums ${
-                    ist.adim === 'toprak' ? 'text-lg' : 'text-base'
-                  }`}
-                >
-                  {ist.deger.sayi}
-                </span>
-                {ist.deger.son && <> {ist.deger.son}</>}
-              </>
-            ) : ist.durum === 'bos' ? (
-              BEKLEME_METNI[ist.adim]
-            ) : (
-              DURUM_METNI[ist.durum]
-            )}
-          </p>
-        </div>
+    <div className="flex items-center gap-3">
+      <IstasyonIsareti durum={ist.durum} no={no} />
+      <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+        <h2 id={`${ist.adim}-baslik`} className="text-xl font-semibold">
+          <span className="sr-only">{no}. adım: </span>
+          {etiket}
+        </h2>
+        <p aria-live="polite" className="text-sm text-aku-ink/70">
+          <span className="sr-only">{DURUM_METNI[ist.durum]}. </span>
+          {ist.deger ? (
+            <>
+              {ist.deger.on && <>{ist.deger.on} </>}
+              <span
+                className={`font-mono font-semibold text-aku-ink tabular-nums ${
+                  ist.adim === 'toprak' ? 'text-lg' : 'text-base'
+                }`}
+              >
+                {ist.deger.sayi}
+              </span>
+              {ist.deger.son && <> {ist.deger.son}</>}
+            </>
+          ) : ist.durum === 'bos' ? (
+            BEKLEME_METNI[ist.adim]
+          ) : (
+            DURUM_METNI[ist.durum]
+          )}
+        </p>
       </div>
     </div>
   );
@@ -352,7 +339,7 @@ export function DonguOzeti() {
   if (ilk) {
     zaman.push({
       saat: ilk.saat,
-      metin: `Toprak ölçüldü: skor ${sayi(ilk.sonuc.saglikSkoru)}, kompost dozu ${sayi(ilk.sonuc.kompostDozu.tonDonum, 1)} ton/dönüm.`,
+      metin: `Toprak ölçüldü: skor ${sayi(ilk.sonuc.saglikSkoru)}, kompost dozu ${sayi(dozuSinirla(ilk.sonuc.kompostDozu.tonDonum), 1)} ton/dönüm.`,
     });
   }
   if (tarla.kompost) {
@@ -381,7 +368,7 @@ export function DonguOzeti() {
         {beklenen !== null && sonrasi ? (
           <>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-              <BuyukSayi ana etiket="Ekime kalan" deger={sayi(beklenen.hafta)} birim="hafta" ton="yesil" />
+              <BuyukSayi ana etiket="Tahmini süre" deger={yilSayisi(beklenen.hafta)} birim="yıl" ton="yesil" />
               <BuyukSayi
                 ana
                 etiket="Toprak sağlığı"
@@ -397,13 +384,13 @@ export function DonguOzeti() {
               />
             </div>
             <p className="text-lg font-medium">
-              Bu plan uygulanırsa yaklaşık {sayi(beklenen.hafta)} hafta sonra toprak sağlığının{' '}
+              Bu plan uygulanırsa yaklaşık {yilSayisi(beklenen.hafta)} yıl sonra toprak sağlığının{' '}
               {sayi(beklenen.sonra)}, asbest düzeyinin %{sayi(sonrasi.girdi.asbest, 2)} olması
               bekleniyor.
             </p>
             <p className="text-sm text-aku-ink/70">
-              Süre, kompostun toplanıp olgunlaşması ile toprağın tahmini hazır olma süresinden uzun
-              olanıdır. {sayi(beklenen.once)}, ilk ölçümün skorudur; {sayi(beklenen.sonra)}, temizlik
+              Süre, kompostun toplanıp olgunlaşması ile toprağın tahmini iyileşme süresinden uzun
+              olanıdır; en az 1 yıl alınır ve yarım yıla yuvarlanır. {sayi(beklenen.once)}, ilk ölçümün skorudur; {sayi(beklenen.sonra)}, temizlik
               ve kompost sonrası için girilen örnek değerlerin skorudur. Tahmindir, ölçüm değildir.
               Asbesti uzman temizliği düşürür, kompost değil; kesin asbest tespiti laboratuvar
               analizi gerektirir.
@@ -463,13 +450,17 @@ export function DonguOzeti() {
                 <Satir ad="Serilecek katman" sayi={katmanSayisi(katman)} birim="cm" />
               )}
               <p className="text-sm text-aku-ink/70">
-                Dozu ({sayi(ilk?.sonuc.kompostDozu.tonDonum ?? 0, 1)} ton/dönüm) yapay zeka verir;{' '}
+                Dozu ({sayi(ilkKompostDozu(tarla) ?? 0, 1)} ton/dönüm) yapay zeka verir;{' '}
                 {sayi(tarla.alanDonum)} dönümle çarpılır
-                {katman !== null && `; katman, kompostun yaklaşık ${sayi(KOMPOST_YOGUNLUGU)} kg/m³ yoğunluğuyla (örnek değer) dozdan hesaplanır`}.
+                {katman !== null && `; katman, kompostun yaklaşık ${sayi(KOMPOST_YOGUNLUGU)} kg/m³ yoğunluğuyla (örnek değer) dozdan hesaplanır`}. Doz, 50–100 cm katmana karşılık gelen 275–550 ton/dönüm aralığına sınırlanır.
               </p>
               {gun !== null && gunluk !== null ? (
                 <>
-                  <Satir ad="Toplama süresi" sayi={sayi(gun)} birim="gün" />
+                  <Satir
+                    ad="Toplama süresi"
+                    sayi={sayi(gun)}
+                    birim={gun >= 365 ? `gün (yaklaşık ${yilSayisi(gun / 7)} yıl)` : 'gün'}
+                  />
                   <p className="text-sm text-aku-ink/70">
                     Mutfakta ayrılan sebze-meyve artığı ve çay-kahve posasından günde{' '}
                     {sayi(gunluk, 2)} ton kompost çıkar; ihtiyaç {sayi(gun)} toplama gününde dolar.
