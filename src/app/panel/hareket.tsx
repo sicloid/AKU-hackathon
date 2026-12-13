@@ -159,8 +159,8 @@ export function Olcu({
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <p
-        className={`font-mono leading-none font-semibold tabular-nums ${
-          buyuk ? 'text-5xl md:text-6xl' : 'text-2xl md:text-3xl'
+        className={`font-mono leading-none font-semibold whitespace-nowrap tabular-nums ${
+          buyuk ? 'text-5xl lg:text-6xl' : 'text-2xl md:text-3xl'
         }`}
       >
         {children}

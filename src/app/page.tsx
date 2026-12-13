@@ -111,7 +111,7 @@ function Adim({
   return (
     <li className="border-t border-aku-ink/20">
       <Gorunur className="grid gap-6 py-10 md:grid-cols-12 md:gap-x-10 md:py-12">
-        <div className="flex flex-col gap-4 md:sticky md:top-24 md:col-span-4 md:self-start">
+        <div className="flex flex-col gap-4 md:sticky md:top-24 md:col-span-5 md:self-start lg:col-span-4">
           <div className="flex items-baseline gap-3 md:flex-col md:gap-2">
             <span
               aria-hidden
@@ -125,7 +125,7 @@ function Adim({
             {eylem}
           </Link>
         </div>
-        <div className="flex min-w-0 flex-col gap-5 md:col-span-8">{yan}</div>
+        <div className="flex min-w-0 flex-col gap-5 md:col-span-7 lg:col-span-8">{yan}</div>
         <Link href={baglanti} className={`${sessizBaglanti} md:hidden`}>
           {eylem}
         </Link>

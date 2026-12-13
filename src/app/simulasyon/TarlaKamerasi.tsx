@@ -152,8 +152,16 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
     let raf = 0;
     let onceki = performance.now();
     let ruz = kRef.current.ruzgar; // kaydırıcı değerinin yumuşatılmış hâli
-    let kg = kRef.current.kompost; // kompost yüzdesinin yumuşatılmış hâli (katman bandı)
-    let sg = hedefler(kRef.current).saglik / 100; // toprak sağlığının yumuşatılmış hâli: görüntü ≈2 sn'de oturur
+    // Görüntü değerleri skorla (useAkis) aynı süre ve eğriyle akar: hedef değişince mevcut değerden 2,2 sn'lik ease-out.
+    const akis = (v: number) => ({ cur: v, from: v, to: v, t0: 0 });
+    const ilerle = (a: ReturnType<typeof akis>, hedef: number, t: number) => {
+      if (hedef !== a.to) { a.from = a.cur; a.to = hedef; a.t0 = t; }
+      const p = Math.min(1, (t - a.t0) / 2200);
+      a.cur = a.from + (a.to - a.from) * (1 - (1 - p) ** 3);
+      return a.cur;
+    };
+    const kA = akis(kRef.current.kompost); // kompost yüzdesi (katman bandı ve cm)
+    const sA = akis(hedefler(kRef.current).saglik / 100); // toprak sağlığı (görüntü)
     let faz = 0; // salınım fazları: hız rüzgârla artar, faz birikir (hız değişince sıçrama olmaz)
     let faz2 = 0;
     const kare = (t: number) => {
@@ -161,12 +169,12 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
       onceki = t;
       ruz += (kRef.current.ruzgar - ruz) * (1 - Math.exp(-dt)); // zaman sabiti ~1 sn
       const r = Math.min(1, ruz / 60);
-      sg += (hedefler(kRef.current).saglik / 100 - sg) * (1 - Math.exp(-dt / 0.8));
-      kg += (kRef.current.kompost - kg) * (1 - Math.exp(-dt / 0.8));
-      const yuk = (kg * 0.2).toFixed(2); // kamera yüksekliğinin %'si: kompost %80 → %16
+      const sg = ilerle(sA, hedefler(kRef.current).saglik / 100, t);
+      const kg = ilerle(kA, kRef.current.kompost, t);
+      const yuk = Math.min(24, kg * 0.3).toFixed(2); // kamera yüksekliğinin %'si: kompost %80 → %24 (fidenin dibine kadar)
       if (bant.current) bant.current.style.height = `${yuk}%`;
       if (bantEtiket.current) {
-        bantEtiket.current.style.bottom = `max(${yuk}%, 2.5rem)`;
+        bantEtiket.current.style.bottom = `max(calc(${yuk}% + 0.25rem), 2.5rem)`;
         bantEtiket.current.textContent = `${Math.round((kg / 80) * 91)} cm`;
       }
       const elEk = svg.current;
@@ -251,11 +259,11 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
           </g>
         </g>
       </svg>
-      <div ref={bant} aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 border-t border-aku-sand/40 bg-aku-soil/70" />
-      {!kompakt && <p ref={bantEtiket} aria-hidden className="pointer-events-none absolute right-5 rounded-md bg-aku-ink/60 px-1.5 py-0.5 font-mono text-xs text-aku-sand" />}
-      <div ref={cizgi} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-aku-sand opacity-0" />
+      <div ref={bant} aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-0 border-t-2 border-aku-sand/60 bg-aku-soil" />
+      {!kompakt && <p ref={bantEtiket} aria-hidden className="pointer-events-none absolute right-5 z-10 rounded-md bg-aku-ink/60 px-1.5 py-0.5 font-mono text-xs text-aku-sand" />}
+      <div ref={cizgi} aria-hidden className="pointer-events-none absolute z-[1] inset-x-0 top-0 h-0.5 bg-aku-sand opacity-0" />
       <canvas ref={kanvas} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 font-mono text-xs leading-tight text-aku-sand uppercase">
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-5 font-mono text-xs leading-tight text-aku-sand uppercase">
         <div className="flex justify-between gap-2">
           <p className="font-semibold">TARLA-01</p>
           <p className="flex items-center gap-1.5 font-semibold">
@@ -302,10 +310,10 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
 
       <div className="grid min-w-0 gap-6 border-t border-aku-ink/10 pt-6 lg:col-span-2 lg:pt-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-8">
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-4 lg:self-start">
-          <Olcum ad="Nem" deger={d.nem} yuzde />
-          <Olcum ad="Sıcaklık" deger={d.sicaklik} birim="°C" />
-          <Olcum ad="Organik madde" deger={d.organik} yuzde />
-          <Olcum ad="pH" deger={d.ph} />
+          <Olcum ad="Nem" deger={d.nem} ondalik={0} yuzde />
+          <Olcum ad="Sıcaklık" deger={d.sicaklik} ondalik={0} birim="°C" />
+          <Olcum ad="Organik madde" deger={d.organik} ondalik={1} yuzde />
+          <Olcum ad="pH" deger={d.ph} ondalik={1} />
         </div>
         <div ref={tarakutu} className="flex scroll-mb-6 flex-col gap-4 lg:self-start">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -391,12 +399,12 @@ function Kaydirici({ ad, deger, birim, max, onDegis, pasif }: { ad: string; dege
   );
 }
 
-function Olcum({ ad, deger, birim, yuzde }: { ad: string; deger: number; birim?: string; yuzde?: boolean }) {
+function Olcum({ ad, deger, ondalik, birim, yuzde }: { ad: string; deger: number; ondalik: number; birim?: string; yuzde?: boolean }) {
   const g = useAkis(deger);
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <p className="text-sm text-aku-ink/70">{ad}</p>
-      <p className="font-mono text-2xl leading-none font-semibold tabular-nums">{yuzde && '%'}{g.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}{birim && <>{' '}<span className="text-sm font-normal text-aku-ink/60">{birim}</span></>}</p>
+      <p className="font-mono text-2xl leading-none font-semibold tabular-nums">{yuzde && '%'}{g.toLocaleString('tr-TR', { maximumFractionDigits: ondalik })}{birim && <>{' '}<span className="text-sm font-normal text-aku-ink/60">{birim}</span></>}</p>
     </div>
   );
 }
