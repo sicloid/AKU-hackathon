@@ -172,7 +172,7 @@ function DonguOzeti() {
             </Olcu>
             <DolanCubuk oran={beklenen.sonra} ton={skorRengi(beklenen.sonra)} />
           </div>
-          <Olcu buyuk birim="yıl" etiket="ekime kalan">
+          <Olcu buyuk birim="yıl" etiket="tarıma kalan">
             <Sayi son={yil} ondalik={1} />
           </Olcu>
         </div>

@@ -286,7 +286,7 @@ export default function AnaSayfa() {
 
             <Adim
               no={4}
-              baslik="Tarla ekime açılır."
+              baslik="Tarla tarıma açılır."
               baglanti="/simulasyon"
               eylem="Kompostun etkisini canlı izle"
               yan={
@@ -313,7 +313,7 @@ export default function AnaSayfa() {
                     <Birim>/ 100</Birim>
                   </Olcu>
                   <DolanCubuk oran={94} ton="yesil" />
-                  <Olcu etiket="ekime kalan">
+                  <Olcu etiket="tarıma kalan">
                     2,5<Birim>yıl</Birim>
                   </Olcu>
                 </>
