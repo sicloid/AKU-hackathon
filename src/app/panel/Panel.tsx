@@ -462,13 +462,13 @@ export function DonguOzeti() {
                     birim={gun >= 365 ? `gün (yaklaşık ${yilSayisi(gun / 7)} yıl)` : 'gün'}
                   />
                   <p className="text-sm text-aku-ink/70">
-                    Mutfakta ayrılan sebze-meyve artığı ve çay-kahve posasından günde{' '}
+                    Yemekhanelerde ayrılan sebze-meyve artığı ve çay-kahve posasından günde{' '}
                     {sayi(gunluk, 2)} ton kompost çıkar; ihtiyaç {sayi(gun)} toplama gününde dolar.
                   </p>
                 </>
               ) : (
                 <Eksik
-                  metin="Kaç günlük mutfak artığı gerektiği, kompost planıyla hesaplanır."
+                  metin="Kaç günlük yemekhane artığı gerektiği, kompost planıyla hesaplanır."
                   dugme="Kompostu planla"
                   adim="kompost"
                 />
