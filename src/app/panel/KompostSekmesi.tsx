@@ -44,6 +44,12 @@ export default function KompostSekmesi() {
     if (sonuc) kompostKaydet(sonuc);
   };
 
+  // Yeniden deneme de ilk gönderim gibi sonucu tarlaya yazar.
+  const tekrarDene = async () => {
+    const sonuc = await tekrar();
+    if (sonuc) kompostKaydet(sonuc);
+  };
+
   const formGonder = (e: FormEvent) => {
     e.preventDefault();
     if (turler.length === 0) {
@@ -177,7 +183,7 @@ export default function KompostSekmesi() {
       <SonucAlani
         adimlar={['Atık bilgisi gönderildi', 'Karışım, miktar ve süre hesaplanıyor']}
         durum={durum}
-        tekrar={tekrar}
+        tekrar={tekrarDene}
         ipucu="Henüz plan yok. Günlük artığı ve türünü gir ya da örnekle dene."
         sonraki={{ etiket: 'Kompost sonrası ölçüm', adim: 'toprak' }}
         kaynak={durum.tur === 'sonuc' && durum.veri.kaynak === 'kayitli' ? 'kayitli' : 'yz'}

@@ -65,9 +65,10 @@ export function useAI<T>(yol: string, adim?: 'moloz' | 'toprak' | 'kompost') {
     [yol, bildir],
   );
 
-  const tekrar = useCallback(() => {
-    if (sonGovde.current) void calistir(sonGovde.current);
-  }, [calistir]);
+  const tekrar = useCallback(
+    (): Promise<T | null> => (sonGovde.current ? calistir(sonGovde.current) : Promise.resolve(null)),
+    [calistir],
+  );
 
   return { durum, calistir, tekrar };
 }

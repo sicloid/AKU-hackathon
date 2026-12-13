@@ -108,6 +108,12 @@ export default function MolozSekmesi() {
     if (sonuc) molozKaydet(sonuc);
   };
 
+  // Yeniden deneme de ilk gönderim gibi sonucu tarlaya yazar.
+  const tekrarDene = async () => {
+    const sonuc = await tekrar();
+    if (sonuc) molozKaydet(sonuc);
+  };
+
   const formGonder = (e: FormEvent) => {
     e.preventDefault();
     if (dosya) void gonder(dosya);
@@ -184,7 +190,7 @@ export default function MolozSekmesi() {
           'Malzemeler tanınıyor; asbest riski ve hatlar belirleniyor',
         ]}
         durum={durum}
-        tekrar={tekrar}
+        tekrar={tekrarDene}
         ipucu="Henüz analiz yok. Fotoğraf seç ya da örnek fotoğrafla dene."
         sonraki={{ etiket: 'Toprağı ölç', adim: 'toprak' }}
       >
