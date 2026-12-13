@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BuyukSayi, Kart, OranSatiri, Rozet, sayi, seviyeTonu } from '@/components/ui';
 import { GORSEL_SINIRI, GORSEL_TURLERI, type MolozSonuc } from '@/lib/schemas';
-import { bertarafTon, urunTonlari, useTarla } from './tarla';
+import { bertarafTon, urunTonlari, uruneGidenTon, useTarla } from './tarla';
 import { FormDugmeleri, SonucAlani, useAI } from './useAI';
 
 const MALZEME_ADI: Record<MolozSonuc['malzemeler'][number]['ad'], string> = {
@@ -152,7 +152,7 @@ export default function MolozSekmesi() {
       <Kart>
         <form onSubmit={formGonder} className="flex flex-col gap-5">
           <div className="flex flex-col gap-1">
-            <h2 className="text-xl font-semibold">Moloz fotoğrafı</h2>
+            <h3 className="text-xl font-semibold">Moloz fotoğrafı</h3>
             <p className="text-sm text-aku-ink/70">Tarladaki molozun net bir fotoğrafını yükle.</p>
           </div>
           <label className="flex cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-aku-ink/25 bg-white p-4 text-center hover:border-aku-ink/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-aku-green-dark">
@@ -192,7 +192,6 @@ export default function MolozSekmesi() {
         durum={durum}
         tekrar={tekrarDene}
         ipucu="Henüz analiz yok. Fotoğraf seç ya da örnek fotoğrafla dene."
-        sonraki={{ etiket: 'Toprağı ölç', adim: 'toprak' }}
       >
         {(v) => {
           const hatlar = urunTonlari(tarla);
@@ -247,9 +246,19 @@ export default function MolozSekmesi() {
                       </li>
                     ))}
                   </ul>
-                  <p className="text-sm">
-                    Bertarafa giden:{' '}
-                    <span className="font-mono tabular-nums">{ton(bertaraf ?? 0)} ton</span>
+                  <p className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
+                    <span>
+                      Ürüne giden:{' '}
+                      <span className="font-mono text-xl font-semibold tabular-nums">
+                        {ton(uruneGidenTon(tarla) ?? 0)} ton
+                      </span>
+                    </span>
+                    <span>
+                      Bertarafa giden:{' '}
+                      <span className="font-mono text-xl font-semibold tabular-nums">
+                        {ton(bertaraf ?? 0)} ton
+                      </span>
+                    </span>
                   </p>
                   {v.asbestRiski.seviye !== 'dusuk' && (
                     <p className="text-sm font-medium">

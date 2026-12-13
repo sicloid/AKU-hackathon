@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check, TriangleAlert } from 'lucide-react';
 import { Kart } from '@/components/ui';
-import { useTarlaVarsa, type Adim } from './tarla';
+import { useTarlaVarsa } from './tarla';
 
 type Durum<T> =
   | { tur: 'bos' }
@@ -121,8 +121,6 @@ interface SonucAlaniProps<T> {
   /** Henüz istek yokken gösterilen tek satır yönerge */
   ipucu: string;
   children: (veri: T) => ReactNode;
-  /** Sonucun sonunda gösterilen "sonraki adım" düğmesi; tıklanınca o adıma gider. */
-  sonraki?: { etiket: string; adim: Adim };
   /** 'yz' (varsayılan): yanıt süresi gösterilir. 'kayitli': kayıtlı örnek yanıt, süre iddiası yok. */
   kaynak?: 'yz' | 'kayitli';
 }
@@ -134,11 +132,8 @@ export function SonucAlani<T>({
   adimlar = VARSAYILAN_ADIMLAR,
   ipucu,
   children,
-  sonraki,
   kaynak = 'yz',
 }: SonucAlaniProps<T>) {
-  const git = useTarlaVarsa()?.git;
-
   if (durum.tur === 'sonuc') {
     return (
       <div
@@ -160,18 +155,6 @@ export function SonucAlani<T>({
           </button>
         </div>
         {children(durum.veri)}
-        {sonraki && (
-          <button
-            type="button"
-            onClick={() => {
-              if (git) git(sonraki.adim);
-              else window.location.hash = sonraki.adim;
-            }}
-            className="cursor-pointer self-start rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white hover:bg-aku-green-dark"
-          >
-            {sonraki.etiket}
-          </button>
-        )}
       </div>
     );
   }
@@ -185,7 +168,7 @@ export function SonucAlani<T>({
           <TriangleAlert aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-aku-soil" />
           {durum.mesaj}
         </p>
-        <p className="text-sm text-aku-ink/70">Girdiğin değerler silinmedi; aynı isteği yeniden gönder.</p>
+        <p className="text-sm text-aku-ink/70">Aynı isteği yeniden gönderebilirsin.</p>
         <button
           type="button"
           onClick={tekrar}
