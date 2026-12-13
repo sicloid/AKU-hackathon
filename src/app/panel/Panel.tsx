@@ -149,7 +149,7 @@ function DonguOzeti() {
   const beklenen = kaynak && beklenenSaglik(kaynak);
   const bekleme = bekliyor && (
     <div className="max-w-xl">
-      <Bekleme />
+      <Bekleme animasyon="tarla" />
     </div>
   );
 
