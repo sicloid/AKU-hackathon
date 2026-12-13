@@ -222,6 +222,9 @@ function DonguOzeti() {
 
 // ───────── Panel ─────────
 
+/** Canlı akışta bir adımın sonucu, sıradaki adıma kaymadan önce en az bu süre ekranda kalır. */
+const SONUC_BEKLEME_MS = 5000;
+
 function bolumeKaydir(adim: Adim, behavior: ScrollBehavior = 'smooth') {
   document.getElementById(adim)?.scrollIntoView({ block: 'start', behavior });
 }
@@ -254,22 +257,68 @@ function PanelIcerigi() {
     };
   }, []);
 
-  // Canlı akışta yalnızca çalışmaya başlayan (ya da hata veren) adıma kayar; akış bitince özete iner.
+  // Canlı akışta kaydırma sırası. Sonuç gelince o adıma hizalanır ve sonuç SONUC_BEKLEME_MS boyunca ekranda
+  // kalır; sıradaki adımın çağrısı arka planda hemen başlar, yalnızca ona kaydırma bu süre dolunca yapılır.
+  // Bekleyen tek kaydırma tutulur (en yenisi geçerli). Hata hemen gösterilir; elle kaydırma sırayı iptal eder.
+  const kilitBitisi = useRef(0);
+  const bekleyen = useRef<{ hedef: Adim; sonuc: boolean } | null>(null);
+  const zamanlayici = useRef(0);
+  const siraSifirla = () => {
+    window.clearTimeout(zamanlayici.current);
+    bekleyen.current = null;
+    kilitBitisi.current = 0;
+  };
+  const kaydirVeKilitle = (hedef: Adim, sonuc: boolean) => {
+    bolumeKaydir(hedef);
+    if (sonuc) kilitBitisi.current = Date.now() + SONUC_BEKLEME_MS;
+  };
+  const sirala = (hedef: Adim, sonuc: boolean) => {
+    const kalan = kilitBitisi.current - Date.now();
+    if (kalan <= 0 && !bekleyen.current) {
+      kaydirVeKilitle(hedef, sonuc);
+      return;
+    }
+    bekleyen.current = { hedef, sonuc };
+    window.clearTimeout(zamanlayici.current);
+    zamanlayici.current = window.setTimeout(() => {
+      const b = bekleyen.current;
+      bekleyen.current = null;
+      if (b && !elleKaydirdi.current) kaydirVeKilitle(b.hedef, b.sonuc);
+    }, Math.max(0, kalan));
+  };
+  useEffect(() => () => window.clearTimeout(zamanlayici.current), []);
+
   useEffect(() => {
     const o = sonDurum.current;
     sonDurum.current = tarla;
-    if (tarla.durum.moloz === 'calisiyor' && o.durum.moloz !== 'calisiyor') elleKaydirdi.current = false;
-    if (!tarla.otomatik || elleKaydirdi.current) return;
-    let hedef: Adim | null = null;
-    for (const a of ['moloz', 'toprak', 'kompost'] as const) {
-      const yeni = tarla.durum[a];
-      if ((yeni === 'calisiyor' || yeni === 'hata') && o.durum[a] !== yeni) {
-        // Kompost sonrası ölçüm Döngü özetinde beklenir.
-        hedef = a === 'toprak' && yeni === 'calisiyor' && tarla.kompost ? 'dongu' : a;
+    if (tarla.durum.moloz === 'calisiyor' && o.durum.moloz !== 'calisiyor') {
+      elleKaydirdi.current = false;
+      siraSifirla();
+    }
+    if (!tarla.otomatik) return;
+    if (elleKaydirdi.current) {
+      siraSifirla();
+      return;
+    }
+    // Sonuçlar: o adımda kal.
+    if (tarla.moloz && tarla.moloz !== o.moloz) sirala('moloz', true);
+    if (tarla.olcumler.length > 0 && o.olcumler.length === 0) sirala('toprak', true);
+    if (tarla.kompost && tarla.kompost !== o.kompost) sirala('kompost', true);
+    if (ilerleme === 4 && donguIlerleme(o) < 4) sirala('dongu', true);
+    // Yeni başlayan adım: sonuç süresi dolunca oraya geç. Kompost sonrası ölçüm Döngü özetinde beklenir.
+    for (const a of ['toprak', 'kompost'] as const) {
+      if (tarla.durum[a] === 'calisiyor' && o.durum[a] !== 'calisiyor') {
+        sirala(a === 'toprak' && tarla.kompost ? 'dongu' : a, false);
       }
     }
-    if (ilerleme === 4 && donguIlerleme(o) < 4) hedef = 'dongu';
-    if (hedef) bolumeKaydir(hedef);
+    // Hata: bekletmeden göster.
+    for (const a of ['moloz', 'toprak', 'kompost'] as const) {
+      if (tarla.durum[a] === 'hata' && o.durum[a] !== 'hata') {
+        siraSifirla();
+        bolumeKaydir(a);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sıra işlevleri yalnızca ref kullanır
   }, [tarla, ilerleme]);
 
   // Canlı akış bitti ama özet ekran dışındaysa altta "Özete git" çıkar; özet görülünce ya da tıklanınca kalkar.
