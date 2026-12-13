@@ -14,7 +14,7 @@ export const tonOndalik = (n: number) =>
   n > 0 && n < 0.1 ? 3 : n > 0 && n < 1 ? 2 : n > 0 && n < 10 ? 1 : 0;
 
 /** Skor → durum etiketi (üç sayfada aynı). */
-export const durumEtiketi = (skor: number) => (skor >= 70 ? 'Ekime hazır' : 'Ekime uygun değil');
+export const durumEtiketi = (skor: number) => (skor >= 70 ? 'Ekime hazır' : 'Tarıma elverişli değil');
 
 /** Skor → dolan çubuğun rengi: 70 ve üstü yeşil, 40–69 toprak, altı mürekkep. */
 export const skorRengi = (skor: number): 'yesil' | 'toprak' | 'murekkep' =>
