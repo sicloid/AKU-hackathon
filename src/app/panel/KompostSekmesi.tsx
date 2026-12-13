@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { KOMPOST_YOGUNLUGU } from '@/app/simulasyon/model';
 import { Kart, OranSatiri, sayi } from '@/components/ui';
-import { KOMPOST_VARSAYIMLARI, type KompostSonuc } from '@/lib/schemas';
+import { KOMPOST_ORNEGI, KOMPOST_VARSAYIMLARI, type KompostSonuc } from '@/lib/schemas';
 import { gerekliToplamaGunu, gunMetni, ilkKompostDozu, kompostIhtiyaciTon, kompostKatmanCm, katmanSayisi, useTarla, yilSayisi } from './tarla';
 import { SonucAlani, useAI } from './useAI';
 
@@ -49,10 +49,11 @@ export default function KompostSekmesi() {
       <Kart className="self-start">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <h3 className="text-xl font-semibold">Mutfak artığı</h3>
+            <h3 className="text-xl font-semibold">Yemekhane artığı</h3>
             <p className="text-sm text-aku-ink/70">
-              Toprak ölçümü bitince bu adım kendiliğinden çalışır: örnek mutfak artığı değerleriyle
-              karışım ve süre modele hesaplatılır, doz toprak ölçümünden gelir.
+              Toprak ölçümü bitince bu adım kendiliğinden çalışır: örnek yemekhane artığı değerleriyle
+              ({KOMPOST_VARSAYIMLARI.ornekYemekhane} yemekhane, günde toplam{' '}
+              {sayi(KOMPOST_ORNEGI.gunlukKg)} kg) karışım ve süre modele hesaplatılır, doz toprak ölçümünden gelir.
             </p>
             <p className="text-sm text-aku-ink/70">
               {ihtiyac !== null ? (
@@ -90,11 +91,14 @@ export default function KompostSekmesi() {
           return (
             <div className="flex flex-col gap-6">
               <p className="text-sm text-aku-ink/75">
-                Girdi: günde{' '}
+                Girdi: günde toplam{' '}
                 <span className="font-mono tabular-nums">
                   {sayi(v.girdi.gunlukKg, Number.isInteger(v.girdi.gunlukKg) ? 0 : 2)}
                 </span>{' '}
-                kg, ayda <span className="font-mono tabular-nums">{v.girdi.toplamaGunu}</span> toplama günü.
+                kg
+                {v.girdi.gunlukKg === KOMPOST_ORNEGI.gunlukKg &&
+                  ` (${KOMPOST_VARSAYIMLARI.ornekYemekhane} yemekhane × ${sayi(KOMPOST_VARSAYIMLARI.yemekhaneBasinaKg)} kg)`}
+                , ayda <span className="font-mono tabular-nums">{v.girdi.toplamaGunu}</span> toplama günü.
               </p>
               {v.kaynak === 'kayitli' && (
                 <p className="text-sm text-aku-soil">

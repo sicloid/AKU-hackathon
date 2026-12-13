@@ -85,6 +85,8 @@ export const KOMPOST_PLAN_TURLERI = ['sebze-meyve', 'cay-kahve'] as const;
 
 export const KOMPOST_VARSAYIMLARI = {
   toplamaGunu: 22,
+  ornekYemekhane: 10, // örnek: aynı anda toplanan yemekhane sayısı
+  yemekhaneBasinaKg: 1850, // bir yemekhanenin günlük ayrılmış artığı
   donusumOrani: [30, 40],
   dozKgDonum: [275000, 550000], // 50–100 cm katman, 550 kg/m³ örnek yoğunluk
 } as const;
@@ -103,7 +105,7 @@ export const kompostGirdiSchema = z.object({
 export type KompostGirdi = z.infer<typeof kompostGirdiSchema>;
 
 export const KOMPOST_ORNEGI = {
-  gunlukKg: 1850,
+  gunlukKg: KOMPOST_VARSAYIMLARI.ornekYemekhane * KOMPOST_VARSAYIMLARI.yemekhaneBasinaKg,
   atikTurleri: [...KOMPOST_PLAN_TURLERI],
   toplamaGunu: KOMPOST_VARSAYIMLARI.toplamaGunu,
 } satisfies KompostGirdi;
