@@ -2,47 +2,36 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { Logo } from '@/components/Logo';
-import TarlaKamerasi from '../simulasyon/TarlaKamerasi';
 import Panel from './Panel';
 
 export const metadata: Metadata = {
-  title: 'Yapay Zeka Paneli',
+  title: 'Tarla paneli',
   description:
-    'Bir tarlanın döngüsü: moloz kalkar, toprak ölçülür, kompost planlanır, tarla ekime hazırlanır.',
+    'Bir tarlanın döngüsü: moloz ürüne döner, toprak ölçülür, kampüs yemekhanelerinin artığı kompost olur.',
 };
 
 export default function PanelSayfasi() {
   return (
     <main className="min-h-svh bg-aku-sand text-aku-ink">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-6 md:px-8 md:py-10">
-        <header className="flex flex-col gap-4">
+      <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-4 md:px-8 md:py-8">
+        <header className="flex items-center justify-between gap-4">
+          <Logo />
           <Link
             href="/"
-            className="flex items-center gap-2 self-start text-sm font-medium text-aku-green hover:text-aku-green-dark"
+            className="flex min-h-11 items-center gap-2 font-medium text-aku-green-dark hover:text-aku-ink"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft aria-hidden className="h-4 w-4" />
             Ana sayfaya dön
           </Link>
-          <Logo />
         </header>
-        <section className="flex flex-col gap-4">
-          <h1 className="font-display text-5xl leading-none font-extrabold tracking-tight uppercase md:text-7xl">
-            Tarlayı canlı izle
-          </h1>
-          <p className="max-w-2xl text-aku-ink/70 md:text-lg">
-            Yemekhane atığından yapılan kompostu azalt ya da artır. Toprağın nemi, sağlığı ve
-            görüntüsü birkaç saniye içinde nasıl değişiyor, kamerada gör.
-          </p>
-          <TarlaKamerasi />
-        </section>
         <section className="flex flex-col gap-8">
-          <div className="flex flex-col gap-2">
-            <h2 className="font-display text-5xl leading-none font-extrabold tracking-tight uppercase md:text-6xl">
+          <div className="flex flex-col gap-4">
+            <h1 className="font-display text-5xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-7xl">
               Bir tarla, tek döngü.
-            </h2>
-            <p className="max-w-2xl text-aku-ink/70">
-              Moloz kalkar, toprak ölçülür, toprağın istediği kompost planlanır, tarla ekime
-              açılır. Tanıma, skor ve dozu yapay zeka verir; ton, gün ve yılı kod hesaplar.
+            </h1>
+            <p className="max-w-2xl text-lg text-pretty text-aku-ink/80">
+              Moloz ürüne döner, toprak ölçülür, kampüs yemekhanelerinin artığı kompost olur ve
+              toprak yeniden ölçülür.
             </p>
           </div>
           <Panel />

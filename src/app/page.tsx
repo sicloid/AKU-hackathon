@@ -6,6 +6,7 @@ import { DolanCubuk, Gorunur, Sayac } from '@/components/Gorunur';
 import { Logo } from '@/components/Logo';
 import { Rozet } from '@/components/ui';
 import { manifestOku } from '@/lib/film-manifest';
+import TarlaKamerasi from './simulasyon/TarlaKamerasi';
 
 // Açılış filmindeki anlar (film oranı 0–1; 150 karelik sette kare numarası = oran × 149).
 // Klip gerçek bir saha değil: düz bir tarlada yer seviyesinden çekim, sonu olgun domates tarlası.
@@ -277,10 +278,7 @@ export default function AnaSayfa() {
               eylem="Kompostun etkisini canlı izle"
               yan={
                 <>
-                  <Gorsel
-                    src="/gorsel/fide.webp"
-                    alt="Koyu toprakta sıra sıra büyüyen domates fideleri"
-                  />
+                  <TarlaKamerasi kompakt />
                   <div className="flex flex-col gap-3">
                     <Olcu etiket="beklenen toprak sağlığı, yaklaşık 2,5 yılda">
                       20 → <Sayac son={94} bas={20} />

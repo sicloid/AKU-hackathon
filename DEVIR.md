@@ -22,7 +22,9 @@
 ## Sitede ne var
 
 - **Ana sayfa** (`src/app/page.tsx`, `src/components/Donusum.tsx`, `Gorunur.tsx`): açılış filmi (150 kare; kendi kendine döngüyle akar, kaydırma filmi ileri-geri iter, sayfa programla kaydırılmaz, durdur düğmesi yok), sorun, "Molozdan domatese dört adım" (moloz, toprak, kampüs kompostu, ekim; her adım panelin ilgili bölümüne ya da simülasyona gider), kapanış. Kayıtlı sayılar panelin örnek tarla çıktısından (13 Aralık 2026): %87 geri kazanım, skor 20 → 94, 500 ton/dönüm, 10 yemekhane günde 18.500 kg.
-- **Panel** (`/panel`): üstte Mert'in "Tarlayı canlı izle" simülasyonu, altında "Bir tarla, tek döngü": örnek tarla girdileri, kırmızı "Örnek tarlayla başla", dört numaralı adım (Moloz analizi, Toprak ölçümü, Kompost planı, Döngü özeti).
+- **Panel** (`/panel`): doğrudan "Bir tarla, tek döngü." ile açılır. Tek kırmızı eylem "Örnek tarlayla başla" dört adımı sırayla yürütür (Moloz analizi, Toprak ölçümü, Kompost planı, Döngü özeti); kendi fotoğrafını yükleme yolu moloz adımında durur. Döngü özeti iki hattı (moloz → ürün, kampüs artığı → toprak) eşit gösterir, sonunda kompakt tarla kamerası ve simülasyon bağlantısı vardır. Sayaç ve çubuk yardımcıları `panel/hareket.tsx`, yazım `panel/bicim.ts`.
+- **Simülasyon** (`/simulasyon`): "Kompost toprağı nasıl değiştirir." Kamera mobilde üstte yapışık kalır; `<TarlaKamerasi kompakt />` yalnızca kamerayı çizer ve ana sayfanın 4. adımında ve panelde kullanılır.
+- **13 Aralık 2026:** proje tek elden yürütülüyor; panel ve simülasyon dahil bütün dosyalar Şükrü'nün oturumundan değiştirildi. Animasyonlar cihazın az hareket ayarına bakmaz.
 - **Ortak sözleşme:** `src/app/panel/tarla.tsx` (`useTarla`, hesaplar) ve `useAI.tsx` (`useAI(yol, adim)`, `SonucAlani` `sonraki` / `kaynak`). İmzalar ve kullanım örneği `GOREVLER.md` sonunda.
 - **Yapay zeka çekirdeği** (`src/lib/ai.ts`): ilk deneme 28 sn, ikinci 18 sn ve yalnızca 400/422'de; 429'da ayrı kota mesajı; modelin metninde "asbest yok / güvenli" hükmü varsa yanıt reddedilir.
 

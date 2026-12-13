@@ -58,9 +58,15 @@ export function Sayac({ son, bas = 0, sure = 1200 }: { son: number; bas?: number
     const el = ref.current;
     if (!el) return;
     let raf = 0;
+    let emniyet = 0;
     el.textContent = bicim(bas);
     const iptal = gorununce(el, () => {
       const t0 = performance.now();
+      // Kare gelmezse (arka plan sekmesi) sayı başlangıçta kalmasın.
+      emniyet = window.setTimeout(() => {
+        cancelAnimationFrame(raf);
+        el.textContent = bicim(son);
+      }, sure + 400);
       const kare = (t: number) => {
         const p = Math.min(1, (t - t0) / sure);
         el.textContent = bicim(bas + (son - bas) * (1 - Math.pow(1 - p, 3)));
@@ -71,6 +77,7 @@ export function Sayac({ son, bas = 0, sure = 1200 }: { son: number; bas?: number
     return () => {
       iptal();
       cancelAnimationFrame(raf);
+      window.clearTimeout(emniyet);
       el.textContent = bicim(son);
     };
   }, [son, bas, sure]);

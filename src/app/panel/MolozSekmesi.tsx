@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { BuyukSayi, Kart, OranSatiri, Rozet, sayi, seviyeTonu } from '@/components/ui';
+import { Rozet, sayi, seviyeTonu } from '@/components/ui';
 import { GORSEL_SINIRI, GORSEL_TURLERI, type MolozSonuc } from '@/lib/schemas';
+import { SEVIYE_ADI, tonOndalik, yaz } from './bicim';
+import { DolanCubuk, Olcu, Sayi } from './hareket';
 import { bertarafTon, urunTonlari, uruneGidenTon, useTarla } from './tarla';
-import { FormDugmeleri, SonucAlani, useAI } from './useAI';
+import { SonucAlani, YzNotu, useAI } from './useAI';
 
 const MALZEME_ADI: Record<MolozSonuc['malzemeler'][number]['ad'], string> = {
   beton: 'Beton',
@@ -14,15 +16,7 @@ const MALZEME_ADI: Record<MolozSonuc['malzemeler'][number]['ad'], string> = {
   ahsap: 'Ahşap',
   diger: 'Diğer',
 };
-const HAT_ADI: Record<MolozSonuc['malzemeler'][number]['hat'], string> = {
-  demir: 'Demir hattı',
-  'tugla-agrega': 'Tuğla / agrega hattı',
-  plastik: 'Plastik hattı',
-  bertaraf: 'Bertaraf',
-};
-const SEVIYE_ADI = { dusuk: 'düşük', orta: 'orta', yuksek: 'yüksek' };
 const GORSEL_MB = GORSEL_SINIRI / (1024 * 1024);
-const ton = (n: number) => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
 const ORNEK_GORSEL = '/panel/ornek-moloz.jpg';
 const GIRIS_SINIRI = 25 * 1024 * 1024;
 const EN_UZUN_KENAR = 1600;
@@ -148,132 +142,103 @@ export default function MolozSekmesi() {
   }, [tarla.otomatik, tarla.moloz]);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Kart>
-        <form onSubmit={formGonder} className="flex flex-col gap-5">
-          <div className="flex flex-col gap-1">
-            <h3 className="text-xl font-semibold">Moloz fotoğrafı</h3>
-            <p className="text-sm text-aku-ink/70">Tarladaki molozun net bir fotoğrafını yükle.</p>
-          </div>
-          <label className="flex cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-aku-ink/25 bg-white p-4 text-center hover:border-aku-ink/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-aku-green-dark">
-            {onizleme ? (
-              // Kullanıcının seçtiği yerel dosya (blob adresi); next/image gerekmez.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={onizleme} alt="Seçilen moloz fotoğrafı" className="max-h-64 rounded-xl" />
-            ) : (
-              <span className="text-sm font-medium">Fotoğraf seç</span>
-            )}
-            <span className="text-xs text-aku-ink/60">JPEG, PNG ya da WebP; en fazla 25 MB</span>
-            <input
-              type="file"
-              accept={GORSEL_TURLERI.join(',')}
-              className="sr-only"
-              onChange={(e) => {
-                const secilen = e.target.files?.[0];
-                e.target.value = ''; // aynı dosya yeniden seçilebilsin
-                void sec(secilen);
-              }}
-            />
-          </label>
-          {uyari && (
-            <p role="alert" className="text-sm font-medium text-aku-soil">
-              {uyari}
-            </p>
+    <div className="grid gap-8 lg:grid-cols-12 lg:gap-x-10">
+      <form onSubmit={formGonder} className="flex flex-col gap-4 lg:col-span-5">
+        <p className="text-aku-ink/80">
+          Yapay zeka fotoğraftan malzemeyi tanır, her parçayı belediyenin kullanacağı bir ürüne
+          yönlendirir.
+        </p>
+        <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-aku-ink/25 bg-white p-3 text-center hover:border-aku-ink/50 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-aku-green-dark">
+          {onizleme && (
+            // Kullanıcının seçtiği yerel dosya (blob adresi); next/image gerekmez.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={onizleme} alt="Seçilen moloz fotoğrafı" className="max-h-64 rounded-lg" />
           )}
-          <FormDugmeleri gonderMetni="Molozu analiz et" mesgul={mesgul} ornek={ornek} />
-        </form>
-      </Kart>
+          <span className="font-medium">{onizleme ? 'Başka fotoğraf seç' : 'Fotoğraf seç'}</span>
+          <span className="text-xs text-aku-ink/70">JPEG, PNG ya da WebP</span>
+          <input
+            type="file"
+            accept={GORSEL_TURLERI.join(',')}
+            className="sr-only"
+            onChange={(e) => {
+              const secilen = e.target.files?.[0];
+              e.target.value = ''; // aynı dosya yeniden seçilebilsin
+              void sec(secilen);
+            }}
+          />
+        </label>
+        {uyari && (
+          <p role="alert" className="text-sm font-medium text-aku-soil">
+            {uyari}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={mesgul}
+          className="min-h-11 cursor-pointer self-start rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white hover:bg-aku-green-dark disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Molozu analiz et
+        </button>
+      </form>
 
-      <SonucAlani
-        adimlar={[
-          'Fotoğraf gönderildi',
-          'Malzemeler tanınıyor; asbest riski ve hatlar belirleniyor',
-        ]}
-        durum={durum}
-        tekrar={tekrarDene}
-        ipucu="Henüz analiz yok. Fotoğraf seç ya da örnek fotoğrafla dene."
-      >
-        {(v) => {
-          const hatlar = urunTonlari(tarla);
-          const giden = hatlar?.filter((h) => h.hat !== 'bertaraf') ?? [];
-          const bertaraf = bertarafTon(tarla);
-          return (
-            <div className="flex flex-col gap-6">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <BuyukSayi
-                  etiket="Geri kazanım"
-                  deger={`%${sayi(v.geriKazanimOrani)}`}
-                  ton="yesil"
-                />
-                <Rozet ton={seviyeTonu(v.asbestRiski.seviye)}>
-                  Asbest riski: {SEVIYE_ADI[v.asbestRiski.seviye]}
-                </Rozet>
-              </div>
-              <p className="text-sm text-aku-ink/80">{v.ozet}</p>
-              <div className="flex flex-col gap-4">
-                <h3 className="font-semibold">Malzeme ve gideceği hat</h3>
-                {[...v.malzemeler]
-                  .sort((a, b) => b.oran - a.oran)
-                  .map((m) => (
-                    <OranSatiri
-                      key={m.ad}
-                      ad={MALZEME_ADI[m.ad]}
-                      deger={`%${sayi(m.oran)}`}
-                      oran={m.oran}
-                      ton={m.hat === 'bertaraf' ? 'moloz' : 'toprak'}
-                      alt={
-                        <span>
-                          <span className="font-medium">{HAT_ADI[m.hat]}:</span> {m.urun}
-                        </span>
-                      }
-                    />
-                  ))}
-              </div>
-              {hatlar && (
-                <div className="flex flex-col gap-3">
-                  <p className="font-semibold">Tarla temizlendi</p>
-                  <h3 className="text-sm font-semibold">Belediyeye giden</h3>
-                  <ul className="flex flex-col gap-1.5 text-sm">
-                    {giden.map((h, i) => (
-                      <li key={`${i}-${h.hat}-${h.urun}`} className="flex justify-between gap-3">
-                        <span>
-                          <span className="font-medium">
-                            {HAT_ADI[h.hat as keyof typeof HAT_ADI]}:
-                          </span>{' '}
-                          {h.urun}
-                        </span>
-                        <span className="shrink-0 font-mono tabular-nums">{ton(h.ton)} ton</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm">
-                    <span>
-                      Ürüne giden:{' '}
-                      <span className="font-mono text-xl font-semibold tabular-nums">
-                        {ton(uruneGidenTon(tarla) ?? 0)} ton
-                      </span>
-                    </span>
-                    <span>
-                      Bertarafa giden:{' '}
-                      <span className="font-mono text-xl font-semibold tabular-nums">
-                        {ton(bertaraf ?? 0)} ton
-                      </span>
-                    </span>
-                  </p>
-                  {v.asbestRiski.seviye !== 'dusuk' && (
-                    <p className="text-sm font-medium">
-                      Toprak ölçümünde öncelik: asbest riski {SEVIYE_ADI[v.asbestRiski.seviye]}.
-                    </p>
-                  )}
+      <div className="min-w-0 lg:col-span-7">
+        <SonucAlani
+          adimlar={['Fotoğraf gönderildi', 'Malzemeler tanınıyor, hatlar belirleniyor']}
+          durum={durum}
+          tekrar={tekrarDene}
+        >
+          {(v, sureMs) => {
+            const satirlar = urunTonlari({ ...tarla, moloz: v }) ?? [];
+            const urune = uruneGidenTon({ ...tarla, moloz: v }) ?? 0;
+            const bertaraf = bertarafTon({ ...tarla, moloz: v }) ?? 0;
+            const malzemeler = v.malzemeler
+              .map((m, i) => ({ ...m, ton: satirlar[i]?.ton ?? 0 }))
+              .sort((a, b) => b.oran - a.oran);
+            return (
+              <div className="flex flex-col gap-6">
+                <YzNotu sureMs={sureMs} />
+                <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+                  <div className="col-span-2 sm:col-span-1">
+                    <Olcu buyuk etiket="geri kazanım">
+                      %<Sayi son={v.geriKazanimOrani} />
+                    </Olcu>
+                  </div>
+                  <Olcu birim="ton" etiket={`${sayi(tarla.molozTon)} tondan ürüne`}>
+                    <Sayi son={urune} ondalik={tonOndalik(urune)} />
+                  </Olcu>
+                  <Olcu birim="ton" etiket="bertaraf">
+                    <Sayi son={bertaraf} ondalik={tonOndalik(bertaraf)} />
+                  </Olcu>
                 </div>
-              )}
-              <p className="text-xs text-aku-ink/60">
-                {v.asbestRiski.gerekce} Kesin asbest tespiti laboratuvar analizi gerektirir.
-              </p>
-            </div>
-          );
-        }}
-      </SonucAlani>
+                <p className="text-aku-ink/80">{v.ozet}</p>
+                <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                  {malzemeler.map((m) => (
+                    <div key={m.ad} className="flex flex-col gap-1">
+                      <DolanCubuk
+                        ad={MALZEME_ADI[m.ad]}
+                        deger={`%${sayi(m.oran)}`}
+                        oran={m.oran}
+                        ton={m.hat === 'bertaraf' ? 'moloz' : 'toprak'}
+                      />
+                      <p className="text-sm text-aku-ink/70">
+                        {m.hat === 'bertaraf' ? 'Bertaraf' : m.urun}, {yaz(m.ton, tonOndalik(m.ton))} ton
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-col items-start gap-2">
+                  <Rozet ton={seviyeTonu(v.asbestRiski.seviye)}>
+                    Asbest riski: {SEVIYE_ADI[v.asbestRiski.seviye]}
+                  </Rozet>
+                  <p className="text-sm text-aku-ink/70">
+                    {v.asbestRiski.gerekce}
+                  </p>
+                </div>
+              </div>
+            );
+          }}
+        </SonucAlani>
+      </div>
     </div>
   );
 }

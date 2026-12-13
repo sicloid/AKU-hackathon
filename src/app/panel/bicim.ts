@@ -1,0 +1,41 @@
+import type { ToprakGirdi } from '@/lib/schemas';
+
+/** Panelde sayıların ve ölçüm adlarının yazımı. */
+
+export const SEVIYE_ADI = { dusuk: 'düşük', orta: 'orta', yuksek: 'yüksek' } as const;
+
+/** Sayı, en çok `enCok` ondalıkla; ondalık kısmı sıfırsa yazılmaz (100 cm, 90,9 cm). */
+export const yaz = (n: number, enCok = 0) =>
+  n.toLocaleString('tr-TR', { maximumFractionDigits: enCok });
+
+/** Katman kalınlığı (cm): ince katmanlarda iki, kalınlarda bir ondalık. */
+export const katmanYaz = (cm: number) => yaz(cm, cm < 1 ? 2 : 1);
+
+/** Ton: 10'un altında bir ondalık. */
+export const tonOndalik = (n: number) => (n > 0 && n < 10 ? 1 : 0);
+
+/** Skor → dolan çubuğun rengi: 70 ve üstü yeşil, 40–69 toprak, altı mürekkep. */
+export const skorRengi = (skor: number): 'yesil' | 'toprak' | 'murekkep' =>
+  skor >= 70 ? 'yesil' : skor >= 40 ? 'toprak' : 'murekkep';
+
+export interface AlanTanimi {
+  ad: keyof ToprakGirdi;
+  etiket: string;
+  birim: string;
+  ondalik: number;
+}
+
+export const ALANLAR: AlanTanimi[] = [
+  { ad: 'ph', etiket: 'pH', birim: '', ondalik: 1 },
+  { ad: 'nem', etiket: 'Nem', birim: '%', ondalik: 0 },
+  { ad: 'sicaklik', etiket: 'Sıcaklık', birim: '°C', ondalik: 1 },
+  { ad: 'organikMadde', etiket: 'Organik madde', birim: '%', ondalik: 1 },
+  { ad: 'asbest', etiket: 'Asbest', birim: '%', ondalik: 2 },
+];
+
+export function degerBicimle(alan: AlanTanimi, deger: number): string {
+  const metin = yaz(deger, alan.ondalik);
+  if (alan.birim === '%') return `%${metin}`;
+  if (alan.birim) return `${metin} ${alan.birim}`;
+  return metin;
+}

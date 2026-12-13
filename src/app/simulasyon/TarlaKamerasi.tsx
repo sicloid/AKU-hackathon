@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { Kart, Etiket, Rozet, Cubuk, skorTonu, sayi } from '@/components/ui';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Etiket, Rozet, Cubuk, skorTonu, sayi } from '@/components/ui';
 import { adim, BASLANGIC, KOMPOST_YOGUNLUGU, NEM_HEDEFI, SICAKLIK_HEDEFI, recete, saglikSeviyesi, type Durum, type Kontrol, type Recete } from './model';
 
 const W = 640;
@@ -36,10 +36,30 @@ const ONAYARLAR: { ad: string; k: Kontrol }[] = [
 const ASAMALAR = ['Moloz kalıntısı taranıyor', 'Toprak yüzeyi okunuyor', 'Sensör verisi eşleştiriliyor', 'Kompost reçetesi hesaplanıyor'];
 const ASAMA_MS = 1000;
 
-type Gecmis = { nem: number[]; sicaklik: number[]; saglik: number[]; organik: number[] };
-const BOS: Gecmis = { nem: [], sicaklik: [], saglik: [], organik: [] };
+type Gecmis = { nem: number[]; sicaklik: number[]; saglik: number[]; organik: number[]; ph: number[] };
+const BOS: Gecmis = { nem: [], sicaklik: [], saglik: [], organik: [], ph: [] };
 
-export default function TarlaKamerasi() {
+// Sayı hedefe kısa bir geçişle yaklaşır; sensör saniyede bir güncellense de ekrandaki değer sıçramaz.
+function useAkis(hedef: number, sure = 900, bas = hedef) {
+  const [g, setG] = useState(bas);
+  const ref = useRef(bas);
+  useEffect(() => {
+    const b = ref.current;
+    const t0 = performance.now();
+    let raf = 0;
+    const f = (t: number) => {
+      const p = Math.min(1, (t - t0) / sure);
+      ref.current = b + (hedef - b) * (1 - (1 - p) ** 3);
+      setG(ref.current);
+      if (p < 1) raf = requestAnimationFrame(f);
+    };
+    raf = requestAnimationFrame(f);
+    return () => cancelAnimationFrame(raf);
+  }, [hedef, sure]);
+  return g;
+}
+
+export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }) {
   const [k, setK] = useState<Kontrol>({ kompost: 60, sulama: 40, ruzgar: 20 });
   const [d, setD] = useState<Durum>(BASLANGIC);
   const [gecmis, setGecmis] = useState<Gecmis>(BOS);
@@ -65,11 +85,12 @@ export default function TarlaKamerasi() {
       dRef.current = yeni;
       setD(yeni);
       setSimdi(new Date());
-      setGecmis((g) => ({
+      if (!kompakt) setGecmis((g) => ({
         nem: [...g.nem, yeni.nem].slice(-GECMIS),
         sicaklik: [...g.sicaklik, yeni.sicaklik].slice(-GECMIS),
         saglik: [...g.saglik, yeni.saglik].slice(-GECMIS),
         organik: [...g.organik, yeni.organik].slice(-GECMIS),
+        ph: [...g.ph, yeni.ph].slice(-GECMIS),
       }));
     };
     const baslat = () => {
@@ -88,7 +109,7 @@ export default function TarlaKamerasi() {
       durdur();
       document.removeEventListener('visibilitychange', gorunurluk);
     };
-  }, []);
+  }, [kompakt]);
 
   // Tarama: aşamalar sırayla ilerler; bitince reçete o anki sensör durumundan hesaplanır.
   useEffect(() => {
@@ -189,114 +210,127 @@ export default function TarlaKamerasi() {
     svg.current?.style.setProperty('--doygunluk', doygunluk);
   }, [doygunluk]);
   const soluk = ((1 - sag) * 0.45).toFixed(2);
-  const seviye = saglikSeviyesi(d.saglik);
-  const tarih = simdi?.toLocaleDateString('tr-TR') ?? '--.--.----';
-  const saat = simdi?.toLocaleTimeString('tr-TR') ?? '--:--:--';
+  const tarih = simdi?.toLocaleDateString('tr-TR') ?? '';
+  const saat = simdi?.toLocaleTimeString('tr-TR') ?? '';
+
+  const kamera = (
+    <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-aku-ink shadow-sm">
+      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Simülasyon: tarladaki fide kamera görüntüsü" className="absolute inset-0 h-full w-full transition-[filter] duration-1000 [filter:saturate(var(--doygunluk,1))]">
+        <defs>
+          {SERITLER.map((b, i) => (
+            <clipPath key={i} id={`fide-bant-${i}`}>
+              <rect x={FX - 40} y={b.y} width={FW + 80} height={BH + OV} />
+            </clipPath>
+          ))}
+        </defs>
+        <g transform={`translate(${W / 2} ${H / 2}) scale(1.06) translate(${-W / 2} ${-H / 2})`}>
+          {/* Sabit zemin: fidesi silinmiş plaka; sensörler fotoğrafın içinde. Üstte yalnız fide şeritleri sallanır. */}
+          <image href="/panel/tarla-kamera-zemin.png" width={W} height={H} preserveAspectRatio="xMidYMid slice" />
+          <g ref={fide}>
+            {SERITLER.map((b, i) => (
+              <g key={i} clipPath={`url(#fide-bant-${i})`}>
+                <image href="/panel/tarla-kamera-fide.png" x={FX} y={FY} width={FW} height={FH} />
+              </g>
+            ))}
+          </g>
+          <rect width={W} height={H} className="fill-aku-sand" opacity={soluk} />
+        </g>
+      </svg>
+      <div ref={cizgi} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-aku-sand opacity-0" />
+      <canvas ref={kanvas} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 font-mono text-[11px] leading-tight tracking-wider text-aku-sand uppercase sm:p-4 sm:text-xs">
+        <div className="flex justify-between gap-2">
+          <div>
+            <p className="font-semibold">TARLA-01{!kompakt && <span className="hidden sm:inline"> · Parsel A</span>}</p>
+            {!kompakt && <p className="mt-1 hidden text-aku-sand/70 sm:block">Kanal 1 · Toprak seviyesi</p>}
+          </div>
+          <p className="flex items-center gap-1.5 font-semibold">
+            <span className="h-2 w-2 rounded-full bg-aku-tomato animate-pulse" />
+            REC{!kompakt && <span className="hidden sm:inline"> · Canlı</span>}
+          </p>
+        </div>
+        <div className="flex items-end justify-between gap-2">
+          <p className="tabular-nums">{tarih} {saat}</p>
+          <p className="tabular-nums">Rüzgâr {sayi(d.ruzgar)} km/sa</p>
+        </div>
+      </div>
+      {['top-2 left-2 border-t-2 border-l-2', 'top-2 right-2 border-t-2 border-r-2', 'bottom-2 left-2 border-b-2 border-l-2', 'bottom-2 right-2 border-b-2 border-r-2'].map((c) => (
+        <span key={c} aria-hidden className={`pointer-events-none absolute h-4 w-4 border-aku-sand/80 ${c}`} />
+      ))}
+    </div>
+  );
+
+  if (kompakt) return kamera;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <div className="flex flex-col gap-6">
-        <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-aku-ink shadow-sm">
-          <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Simülasyon: tarladaki fide kamera görüntüsü" className="absolute inset-0 h-full w-full [filter:saturate(var(--doygunluk,1))]">
-            <defs>
-              {SERITLER.map((b, i) => (
-                <clipPath key={i} id={`fide-bant-${i}`}>
-                  <rect x={FX - 40} y={b.y} width={FW + 80} height={BH + OV} />
-                </clipPath>
-              ))}
-            </defs>
-            <g transform={`translate(${W / 2} ${H / 2}) scale(1.06) translate(${-W / 2} ${-H / 2})`}>
-              {/* Sabit zemin: fidesi silinmiş plaka; sensörler fotoğrafın içinde. Üstte yalnız fide şeritleri sallanır. */}
-              <image href="/panel/tarla-kamera-zemin.png" width={W} height={H} preserveAspectRatio="xMidYMid slice" />
-              <g ref={fide}>
-                {SERITLER.map((b, i) => (
-                  <g key={i} clipPath={`url(#fide-bant-${i})`}>
-                    <image href="/panel/tarla-kamera-fide.png" x={FX} y={FY} width={FW} height={FH} />
-                  </g>
-                ))}
-              </g>
-              <rect width={W} height={H} className="fill-aku-sand" opacity={soluk} />
-            </g>
-          </svg>
-          <div ref={cizgi} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-aku-sand opacity-0" />
-          <canvas ref={kanvas} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
-          <div aria-hidden className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 font-mono text-[10px] leading-tight tracking-wider text-aku-sand uppercase sm:p-4 sm:text-xs">
-            <div className="flex justify-between gap-2">
-              <div>
-                <p className="font-semibold">TARLA-01 · Parsel A</p>
-                <p className="text-aku-sand/70">Kanal 1 · Toprak seviyesi</p>
-              </div>
-              <div className="text-right">
-                <p className="flex items-center justify-end gap-1.5 font-semibold">
-                  <span className="h-2 w-2 rounded-full bg-aku-tomato animate-pulse" />
-                  REC · Canlı
-                </p>
-              </div>
-            </div>
-            <div className="flex items-end justify-between gap-2">
-              <p className="tabular-nums">{tarih} {saat}</p>
-              <p className="tabular-nums">Rüzgâr {sayi(d.ruzgar)} km/sa</p>
-            </div>
-          </div>
-          {['top-2 left-2 border-t-2 border-l-2', 'top-2 right-2 border-t-2 border-r-2', 'bottom-2 left-2 border-b-2 border-l-2', 'bottom-2 right-2 border-b-2 border-r-2'].map((c) => (
-            <span key={c} aria-hidden className={`pointer-events-none absolute h-4 w-4 border-aku-sand/80 ${c}`} />
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
+      {/* Mobilde kamera üstte yapışık kalır: kaydırıcıyı oynatırken görüntü değişir. */}
+      <div className="sticky top-0 z-20 -mx-4 bg-aku-sand px-4 py-2 md:-mx-8 md:px-8 lg:static lg:m-0 lg:p-0">{kamera}</div>
+
+      <div className="flex min-w-0 flex-col gap-5 lg:col-start-1 lg:row-start-2">
+        <Etiket>Kontroller</Etiket>
+        <div className="flex flex-wrap gap-2">
+          {ONAYARLAR.map((o) => (
+            <button key={o.ad} type="button" onClick={() => setK(o.k)} aria-pressed={k.kompost === o.k.kompost && k.sulama === o.k.sulama && k.ruzgar === o.k.ruzgar} className="min-h-11 rounded-xl border border-aku-ink/15 px-4 text-sm font-medium hover:bg-aku-ink/5 aria-pressed:border-aku-green aria-pressed:bg-aku-green aria-pressed:text-aku-sand">
+              {o.ad}
+            </button>
           ))}
         </div>
+        <Kaydirici ad="Kompost" deger={k.kompost} birim="%" max={100} onDegis={(v) => setK({ ...k, kompost: v })} />
+        <Kaydirici ad="Sulama" deger={k.sulama} birim="%" max={100} onDegis={(v) => setK({ ...k, sulama: v })} />
+        <Kaydirici ad="Rüzgâr hızı" deger={k.ruzgar} birim="km/sa" max={60} onDegis={(v) => setK({ ...k, ruzgar: v })} />
+      </div>
 
-        <Kart className="flex flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <SaglikKarti saglik={d.saglik} veri={gecmis.saglik} />
+        <div className="grid grid-cols-2 gap-x-5 gap-y-5">
+          <Olcum ad="Toprak nemi" deger={d.nem} ondalik={1} birim="%" veri={gecmis.nem} min={0} max={70} />
+          <Olcum ad="Toprak sıcaklığı" deger={d.sicaklik} ondalik={1} birim="°C" veri={gecmis.sicaklik} min={10} max={35} />
+          <Olcum ad="Organik madde" deger={d.organik} ondalik={1} birim="%" veri={gecmis.organik} min={0} max={8} />
+          <Olcum ad="pH" deger={d.ph} ondalik={2} veri={gecmis.ph} min={4} max={8} />
+        </div>
+        <div className="flex flex-col gap-4 border-t border-aku-ink/10 pt-5">
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={taraBaslat} disabled={tarama >= 0} className="min-h-11 rounded-xl bg-aku-ink px-5 text-sm font-semibold text-aku-sand hover:bg-aku-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aku-green-dark disabled:opacity-50">
               Araziyi tara
             </button>
             <p role="status" aria-live="polite" className="text-sm text-aku-ink/70">
-              {tarama >= 0 ? `Aşama ${tarama + 1}/${ASAMALAR.length}: ${ASAMALAR[tarama]}` : sonuc ? 'Tarama tamamlandı.' : 'Kamera görüntüsünden reçete çıkarmak için taramayı başlat.'}
+              {tarama >= 0 ? `${tarama + 1}/${ASAMALAR.length} · ${ASAMALAR[tarama]}` : sonuc ? 'Tarama tamamlandı.' : 'Taramayı başlat, reçeteyi al.'}
             </p>
           </div>
+          {tarama >= 0 && <TaramaIlerleme asama={tarama} />}
           {sonuc && <TaramaSonucu r={sonuc} />}
-        </Kart>
-
-        <Kart className="flex flex-col gap-5">
-          <Etiket>Kontroller</Etiket>
-          <div className="flex flex-wrap gap-2">
-            {ONAYARLAR.map((o) => (
-              <button key={o.ad} type="button" onClick={() => setK(o.k)} className="min-h-11 rounded-xl border border-aku-ink/15 px-4 text-sm font-medium hover:bg-aku-sand">
-                {o.ad}
-              </button>
-            ))}
-          </div>
-          <Kaydirici ad="Kompost (gübre) seviyesi" deger={k.kompost} birim="%" max={100} onDegis={(v) => setK({ ...k, kompost: v })} />
-          <Kaydirici ad="Sulama" deger={k.sulama} birim="%" max={100} onDegis={(v) => setK({ ...k, sulama: v })} />
-          <Kaydirici ad="Rüzgâr hızı" deger={k.ruzgar} birim="km/sa" max={60} onDegis={(v) => setK({ ...k, ruzgar: v })} />
-        </Kart>
-      </div>
-
-      <div className="flex flex-col gap-4">
-        <Kart className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <Etiket>Toprak sağlığı</Etiket>
-            <Rozet ton={skorTonu(d.saglik)}>{seviye}</Rozet>
-          </div>
-          <p className="font-mono text-5xl font-semibold tabular-nums">{sayi(d.saglik)}<span className="ml-1 text-base font-normal text-aku-ink/60">/ 100</span></p>
-          <Cubuk oran={d.saglik} ton={skorTonu(d.saglik)} />
-          <Spark veri={gecmis.saglik} min={0} max={100} />
-        </Kart>
-        <div className="grid grid-cols-2 gap-4">
-          <Olcum ad="Toprak nemi" deger={sayi(d.nem, 1)} birim="%" veri={gecmis.nem} min={0} max={70} />
-          <Olcum ad="Toprak sıcaklığı" deger={sayi(d.sicaklik, 1)} birim="°C" veri={gecmis.sicaklik} min={10} max={35} />
-          <Olcum ad="Organik madde" deger={sayi(d.organik, 1)} birim="%" veri={gecmis.organik} min={0} max={8} />
-          <Olcum ad="pH" deger={sayi(d.ph, 2)} />
-          <Olcum ad="Rüzgâr hızı" deger={sayi(d.ruzgar)} birim="km/sa" />
         </div>
       </div>
     </div>
   );
 }
 
+function SaglikKarti({ saglik, veri }: { saglik: number; veri: number[] }) {
+  const g = useAkis(saglik);
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <Etiket>Toprak sağlığı</Etiket>
+        <Rozet ton={skorTonu(saglik)}>{saglikSeviyesi(saglik)}</Rozet>
+      </div>
+      <p className="font-mono text-6xl leading-none font-semibold tabular-nums">{sayi(g)}<span className="ml-1.5 text-base font-normal text-aku-ink/60">/ 100</span></p>
+      <Cubuk oran={g} ton={skorTonu(saglik)} />
+      <Spark veri={veri} min={0} max={100} />
+    </div>
+  );
+}
+
+function TaramaIlerleme({ asama }: { asama: number }) {
+  const oran = useAkis(((asama + 1) / ASAMALAR.length) * 100, ASAMA_MS, 0);
+  return <Cubuk oran={oran} />;
+}
+
 function Satir({ ad, deger, not }: { ad: string; deger: string; not?: string }) {
   return (
     <div className="flex flex-col gap-0.5 border-t border-aku-ink/10 pt-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
       <dt className="text-sm text-aku-ink/70">{ad}</dt>
-      <dd className="font-mono text-sm font-semibold tabular-nums sm:text-right">{deger}{not && <span className="block font-sans text-xs font-normal text-aku-ink/60">{not}</span>}</dd>
+      <dd className="font-mono text-sm font-semibold tabular-nums sm:text-right">{deger}{not && <span className="block font-sans text-sm font-normal text-aku-ink/60">{not}</span>}</dd>
     </div>
   );
 }
@@ -306,17 +340,13 @@ const yon = (f: number, birim: string) => (f === 0 ? 'aralıkta' : `hedefin ${sa
 function TaramaSonucu({ r }: { r: Recete }) {
   return (
     <div aria-live="polite" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <Etiket>Tarama sonucu</Etiket>
-        <Rozet ton="moloz">Örnek veri</Rozet>
-      </div>
-      <p className="text-sm text-aku-ink/70">Örnek tarla, {sayi(r.alanDonum)} dönüm. Değerler tarama anındaki durumdur.</p>
+      <Etiket>Tarama sonucu · {sayi(r.alanDonum)} dönüm</Etiket>
       <dl className="flex flex-col gap-2">
         <Satir ad="Toprak sağlığı" deger={`${sayi(r.saglik)} / 100, ${r.seviye}`} />
         <Satir ad="Toprak nemi" deger={`% ${sayi(r.nem, 1)}`} not={`Hedef % ${NEM_HEDEFI[0]}–${NEM_HEDEFI[1]}; ${yon(r.nemFark, 'puan')}`} />
         <Satir ad="Toprak sıcaklığı" deger={`${sayi(r.sicaklik, 1)} °C`} not={`Hedef ${SICAKLIK_HEDEFI[0]}–${SICAKLIK_HEDEFI[1]} °C; ${yon(r.sicaklikFark, '°C')}`} />
         <Satir ad="Kompost dozu" deger={`${sayi(r.dozTonDonum)} ton/dönüm`} />
-        <Satir ad="Katman kalınlığı" deger={`${sayi(r.kalinlikCm, 1)} cm`} not={`Olgun kompost yaklaşık ${KOMPOST_YOGUNLUGU} kg/m³ varsayıldı`} />
+        <Satir ad="Katman kalınlığı" deger={`${sayi(r.kalinlikCm, 1)} cm`} not={`Kompost yoğunluğu ${KOMPOST_YOGUNLUGU} kg/m³`} />
         <Satir ad="Parsel için toplam" deger={`${sayi(r.toplamTon)} ton`} not={`${sayi(r.dozTonDonum)} × ${sayi(r.alanDonum)} dönüm`} />
       </dl>
       <p className="text-sm font-medium">{r.adim}</p>
@@ -324,30 +354,50 @@ function TaramaSonucu({ r }: { r: Recete }) {
   );
 }
 
+// Tutamak 44 px dokunma alanı (saydam kenarlık), görünen daire 16 px; ray ince. Sınıflar tam yazılır (Tailwind dinamik sınıf bulamaz).
+const KAYDIRICI = [
+  'h-11 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-aku-green-dark',
+  '[&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-aku-ink/15',
+  '[&::-webkit-slider-thumb]:-mt-[19px] [&::-webkit-slider-thumb]:box-border [&::-webkit-slider-thumb]:size-11 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[14px] [&::-webkit-slider-thumb]:border-solid [&::-webkit-slider-thumb]:border-transparent [&::-webkit-slider-thumb]:bg-aku-green [&::-webkit-slider-thumb]:bg-clip-padding',
+  '[&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-aku-ink/15',
+  '[&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-11 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[14px] [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-transparent [&::-moz-range-thumb]:bg-aku-green [&::-moz-range-thumb]:bg-clip-padding',
+].join(' ');
+
 function Kaydirici({ ad, deger, birim, max, onDegis }: { ad: string; deger: number; birim: string; max: number; onDegis: (v: number) => void }) {
-  const id = `k-${ad}`;
+  const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col">
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor={id} className="text-sm font-medium">{ad}</label>
         <span className="font-mono text-sm font-semibold tabular-nums">{deger} {birim}</span>
       </div>
-      <input id={id} type="range" min={0} max={max} step={1} value={deger} onChange={(e) => onDegis(Number(e.target.value))} className="h-11 w-full cursor-pointer accent-aku-green" />
+      <input
+        id={id}
+        type="range"
+        min={0}
+        max={max}
+        step={1}
+        value={deger}
+        onChange={(e) => onDegis(Number(e.target.value))}
+        className={KAYDIRICI}
+      />
     </div>
   );
 }
 
-function Olcum({ ad, deger, birim, veri, min, max }: { ad: string; deger: string; birim?: string; veri?: number[]; min?: number; max?: number }) {
+function Olcum({ ad, deger, ondalik, birim, veri, min, max }: { ad: string; deger: number; ondalik: number; birim?: string; veri: number[]; min: number; max: number }) {
+  const g = useAkis(deger);
   return (
-    <Kart className="flex flex-col gap-1 p-4 md:p-4">
+    <div className="flex min-w-0 flex-col gap-1">
       <Etiket>{ad}</Etiket>
-      <p className="font-mono text-2xl font-semibold tabular-nums">{deger}{birim && <span className="ml-1 text-xs font-normal text-aku-ink/60">{birim}</span>}</p>
-      {veri && min !== undefined && max !== undefined && <Spark veri={veri} min={min} max={max} />}
-    </Kart>
+      <p className="font-mono text-2xl font-semibold tabular-nums">{sayi(g, ondalik)}{birim && <span className="ml-1 text-sm font-normal text-aku-ink/60">{birim}</span>}</p>
+      <Spark veri={veri} min={min} max={max} />
+    </div>
   );
 }
 
 function Spark({ veri, min, max }: { veri: number[]; min: number; max: number }) {
+  if (veri.length < 4) return <div aria-hidden className="h-6" />;
   const pts = veri.map((v, i) => `${(i / (GECMIS - 1)) * 100},${20 - ((Math.min(max, Math.max(min, v)) - min) / (max - min)) * 18 - 1}`).join(' ');
   return (
     <svg viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden className="h-6 w-full">
