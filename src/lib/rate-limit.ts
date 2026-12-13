@@ -2,7 +2,8 @@
 // Not: sunucusuz ortamda her örnek kendi sayacını tutar; hackathon ölçeği için yeterli.
 
 const PENCERE_MS = 60_000;
-const SINIR = 10;
+// Bir akış 4 çağrı; istemcinin sessiz yeniden denemeleri (adım başına en çok 3) sınıra takılmasın.
+const SINIR = 20;
 const EN_COK_IP = 5000;
 
 const istekler = new Map<string, number[]>();

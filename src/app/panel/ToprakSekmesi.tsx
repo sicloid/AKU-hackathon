@@ -30,7 +30,7 @@ interface SonIstek {
 
 export default function ToprakSekmesi() {
   const { tarla, onceki, secimVar, olcumEkle } = useTarla();
-  const { durum, calistir } = useAI<ToprakSonuc>('/api/ai/toprak', 'toprak');
+  const { durum, calistir, yedekMi } = useAI<ToprakSonuc>('/api/ai/toprak', 'toprak');
   const sonIstekRef = useRef<SonIstek | null>(null);
   const [ilkSure, setIlkSure] = useState<number>();
   const otomatikIlkRef = useRef(false);
@@ -46,7 +46,8 @@ export default function ToprakSekmesi() {
     const basla = performance.now();
     const sonuc = await calistir(girdi);
     if (!sonuc) return;
-    if (asama === 'moloz-sonrasi') setIlkSure(performance.now() - basla);
+    // Kayıtlı yedek sonuç canlıymış gibi sunulmaz: süre (ve "yapay zeka" işareti) yalnızca canlı yanıtta.
+    if (asama === 'moloz-sonrasi') setIlkSure(yedekMi.current ? undefined : performance.now() - basla);
     olcumEkle({ asama, girdi, sonuc }, yerine);
   };
 
