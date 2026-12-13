@@ -2,8 +2,6 @@ import type { ToprakGirdi } from '@/lib/schemas';
 
 /** Panelde sayıların ve ölçüm adlarının yazımı. */
 
-export const SEVIYE_ADI = { dusuk: 'düşük', orta: 'orta', yuksek: 'yüksek' } as const;
-
 /** Sayı, en çok `enCok` ondalıkla; ondalık kısmı sıfırsa yazılmaz (100 cm, 90,9 cm). */
 export const yaz = (n: number, enCok = 0) =>
   n.toLocaleString('tr-TR', { maximumFractionDigits: enCok });
@@ -13,6 +11,9 @@ export const katmanYaz = (cm: number) => yaz(cm, cm < 1 ? 2 : 1);
 
 /** Ton: 10'un altında bir ondalık. */
 export const tonOndalik = (n: number) => (n > 0 && n < 10 ? 1 : 0);
+
+/** Skor → durum etiketi (üç sayfada aynı). */
+export const durumEtiketi = (skor: number) => (skor >= 70 ? 'Ekime hazır' : 'Ekime uygun değil');
 
 /** Skor → dolan çubuğun rengi: 70 ve üstü yeşil, 40–69 toprak, altı mürekkep. */
 export const skorRengi = (skor: number): 'yesil' | 'toprak' | 'murekkep' =>

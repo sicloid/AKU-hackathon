@@ -103,19 +103,30 @@ export function Hata({ mesaj, tekrar }: { mesaj: string; tekrar: () => void }) {
   );
 }
 
-/** Adımın sonuç yeri: beklerken ilerleme, hatada "Tekrar dene", yoksa sonuç (tarladaki veri). */
+/**
+ * Adımın sonuç yeri: beklerken ilerleme, hatada "Tekrar dene"; altında sonuç (tarladaki veri).
+ * soluk: sonuç önceki çalıştırmadan ya da henüz analiz edilmemiş bir seçimden; yenisi gelince netleşir.
+ */
 export function Durumlu<T>({
   durum,
   tekrar,
+  soluk = false,
   children,
 }: {
   durum: Durum<T>;
   tekrar: () => void;
+  soluk?: boolean;
   children: ReactNode;
 }) {
-  if (durum.tur === 'yukleniyor') return <Bekleme />;
-  if (durum.tur === 'hata') return <Hata mesaj={durum.mesaj} tekrar={tekrar} />;
-  return children;
+  return (
+    <div className="flex flex-col gap-6">
+      {durum.tur === 'yukleniyor' && <Bekleme />}
+      {durum.tur === 'hata' && <Hata mesaj={durum.mesaj} tekrar={tekrar} />}
+      {children && (
+        <div className={`transition-opacity duration-500 ${soluk ? 'opacity-35' : ''}`}>{children}</div>
+      )}
+    </div>
+  );
 }
 
 /** Canlı yanıtın süresi; kayıtlı örnekte yok. */

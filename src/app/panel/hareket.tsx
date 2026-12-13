@@ -160,16 +160,11 @@ export function Olcu({
     <div className="flex min-w-0 flex-col gap-1">
       <p
         className={`font-mono leading-none font-semibold tabular-nums ${
-          buyuk ? 'text-5xl md:text-6xl' : 'text-3xl'
+          buyuk ? 'text-5xl md:text-6xl' : 'text-2xl md:text-3xl'
         }`}
       >
         {children}
-        {birim && (
-          <>
-            {' '}
-            <span className="font-sans text-base font-normal text-aku-ink/70">{birim}</span>
-          </>
-        )}
+        {birim && <span className="ml-1 font-sans text-base font-normal text-aku-ink/70">{birim}</span>}
       </p>
       <p className="text-sm text-aku-ink/70">{etiket}</p>
     </div>

@@ -3,15 +3,21 @@
 import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { sayi } from '@/components/ui';
-import { KOMPOST_ORNEGI, KOMPOST_VARSAYIMLARI, type KompostSonuc } from '@/lib/schemas';
-import { katmanYaz } from './bicim';
-import { DolanCubuk, Olcu, Sayi, gelis } from './hareket';
-import { gerekliToplamaGunu, gunlukKompostTon, ilkKompostDozu, kompostKatmanCm } from './hesap';
+import { KOMPOST_VARSAYIMLARI, type KompostSonuc } from '@/lib/schemas';
+import { katmanYaz, tonOndalik } from './bicim';
+import { DolanCubuk, Olcu, Sayi } from './hareket';
+import {
+  gerekliToplamaGunu,
+  gunlukKompostTon,
+  ilkKompostDozu,
+  kompostIhtiyaciTon,
+  kompostKatmanCm,
+} from './hesap';
 import { useTarla } from './tarla';
 import { Durumlu, YzNotu, useAI, yanitSuresi } from './useAI';
 
 export default function KompostSekmesi() {
-  const { tarla, kompostKaydet } = useTarla();
+  const { tarla, onceki, kompostKaydet } = useTarla();
   const { durum, calistir, tekrar } = useAI<KompostSonuc>('/api/ai/kompost', 'kompost');
   const otomatikCalisti = useRef(false);
   // Doz toprak ölçümünden gelir.
@@ -41,44 +47,49 @@ export default function KompostSekmesi() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnızca otomatik/ölçüm/plan değişince tetiklenir
   }, [tarla.otomatik, tarla.olcumler.length, tarla.kompost]);
 
-  const v = tarla.kompost;
-  const gun = gerekliToplamaGunu(tarla);
-  const gunluk = gunlukKompostTon(tarla);
-  const katman = kompostKatmanCm(tarla);
+  // Yeni plan gelene kadar önceki çalıştırmanınki soluk durur.
+  const kaynak = tarla.kompost ? tarla : (onceki ?? tarla);
+  const v = kaynak.kompost;
+  const ihtiyac = kompostIhtiyaciTon(kaynak);
+  const gun = gerekliToplamaGunu(kaynak);
+  const gunluk = gunlukKompostTon(kaynak);
+  const katman = kompostKatmanCm(kaynak);
 
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-x-10">
-      <div className="flex flex-col gap-5 lg:col-span-5">
-        <div className="relative aspect-21/9 overflow-hidden rounded-2xl lg:aspect-video">
-          <Image
-            src="/gorsel/yemekhane.webp"
-            alt="Öğle saatinde kalabalık bir üniversite yemekhanesi"
-            fill
-            unoptimized
-            className="object-cover"
-          />
-        </div>
-        <div className="grid grid-cols-2 gap-6">
-          <Olcu etiket="kampüs yemekhanesi">
-            <Sayi son={KOMPOST_VARSAYIMLARI.ornekYemekhane} />
-          </Olcu>
-          <Olcu birim="ton" etiket="günlük artık">
-            <Sayi son={KOMPOST_ORNEGI.gunlukKg / 1000} ondalik={1} />
-          </Olcu>
-        </div>
+      <div className="relative aspect-21/9 self-start overflow-hidden rounded-2xl lg:col-span-5 lg:aspect-4/3">
+        <Image
+          src="/gorsel/yemekhane.webp"
+          alt="Öğle saatinde kalabalık bir üniversite yemekhanesi"
+          fill
+          unoptimized
+          className="object-cover"
+        />
       </div>
 
       <div className="min-w-0 lg:col-span-7">
-        <Durumlu durum={durum} tekrar={tekrarDene}>
+        <Durumlu durum={durum} tekrar={tekrarDene} soluk={kaynak !== tarla}>
           {v && (
-            <div aria-live="polite" className={`flex flex-col gap-6 ${gelis}`}>
-              <YzNotu sureMs={yanitSuresi(durum)} />
-              {gun !== null && (
-                <Olcu buyuk etiket="toplama günü">
-                  <Sayi son={gun} />
+            <div aria-live="polite" className="flex flex-col gap-6">
+              {kaynak === tarla && <YzNotu sureMs={yanitSuresi(durum)} />}
+              {ihtiyac !== null && (
+                <Olcu buyuk birim="ton" etiket="tarlaya kompost">
+                  <Sayi son={ihtiyac} ondalik={tonOndalik(ihtiyac)} />
                 </Olcu>
               )}
-              <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+              {/* Tek desen: üç sütun, iki satır. */}
+              <div className="grid grid-cols-3 gap-x-4 gap-y-6">
+                <Olcu etiket="kampüs yemekhanesi">
+                  <Sayi son={KOMPOST_VARSAYIMLARI.ornekYemekhane} />
+                </Olcu>
+                <Olcu birim="ton" etiket="günlük artık">
+                  <Sayi son={v.girdi.gunlukKg / 1000} ondalik={1} />
+                </Olcu>
+                {gun !== null && (
+                  <Olcu etiket="toplama günü">
+                    <Sayi son={gun} />
+                  </Olcu>
+                )}
                 {gunluk !== null && (
                   <Olcu birim="ton" etiket="günlük kompost">
                     <Sayi son={gunluk} ondalik={2} />

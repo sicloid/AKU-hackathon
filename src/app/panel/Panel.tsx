@@ -9,7 +9,6 @@ import { Bekleme, DolanCubuk, Olcu, Sayi, gelis } from './hareket';
 import {
   beklenenSaglik,
   donguIlerleme,
-  ilkKompostDozu,
   ilkOlcum,
   kompostIhtiyaciTon,
   uruneGidenTon,
@@ -32,20 +31,11 @@ const ADIMLAR: { ad: Adim; no: number; etiket: string }[] = [
   { ad: 'dongu', no: 4, etiket: 'Döngü özeti' },
 ];
 
-const tonYaz = (n: number) => yaz(n, tonOndalik(n));
-
 type IstasyonDurumu = 'bos' | 'calisiyor' | 'hazir' | 'hata';
-
-/** Başlığın sağındaki kısa değer; gövdede aynı sayı büyük puntoyla tekrar edilmez. */
-interface Deger {
-  sayi: string;
-  son: string;
-}
 
 interface Istasyon {
   adim: Adim;
   durum: IstasyonDurumu;
-  deger: Deger | null;
 }
 
 function istasyonlar(t: Tarla): Istasyon[] {
@@ -53,31 +43,14 @@ function istasyonlar(t: Tarla): Istasyon[] {
   const durumu = (adim: 'moloz' | 'toprak' | 'kompost', dolu: boolean): IstasyonDurumu =>
     t.durum[adim] === 'calisiyor' || t.durum[adim] === 'hata' ? t.durum[adim] : dolu ? 'hazir' : 'bos';
 
-  const urune = uruneGidenTon(t);
-  const doz = ilkKompostDozu(t);
-  const ihtiyac = kompostIhtiyaciTon(t);
-
   return [
-    {
-      adim: 'moloz',
-      durum: durumu('moloz', t.moloz !== null),
-      deger: urune !== null ? { sayi: tonYaz(urune), son: 'ton ürün' } : null,
-    },
-    {
-      adim: 'toprak',
-      durum: durumu('toprak', t.olcumler.length > 0),
-      deger: doz !== null ? { sayi: yaz(doz, 1), son: 'ton/dönüm doz' } : null,
-    },
-    {
-      adim: 'kompost',
-      durum: durumu('kompost', t.kompost !== null),
-      deger: ihtiyac !== null ? { sayi: tonYaz(ihtiyac), son: 'ton kompost' } : null,
-    },
+    { adim: 'moloz', durum: durumu('moloz', t.moloz !== null) },
+    { adim: 'toprak', durum: durumu('toprak', t.olcumler.length > 0) },
+    { adim: 'kompost', durum: durumu('kompost', t.kompost !== null) },
     {
       adim: 'dongu',
       durum:
         ilerleme === 4 ? 'hazir' : ilerleme === 3 && t.durum.toprak === 'calisiyor' ? 'calisiyor' : 'bos',
-      deger: null,
     },
   ];
 }
@@ -116,31 +89,21 @@ function IstasyonIsareti({ durum, no }: { durum: IstasyonDurumu; no: number }) {
   );
 }
 
-/** Adımın başlığı: durum işareti, adı ve anahtar değeri. */
+/** Adımın başlığı: durum işareti ve adı (ana sayfadaki adım başlığıyla aynı ölçek). */
 function AdimBasligi({ ist, no, etiket }: { ist: Istasyon; no: number; etiket: string }) {
   return (
     <div className="flex items-center gap-3">
       <IstasyonIsareti durum={ist.durum} no={no} />
-      <div className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2
-          id={`${ist.adim}-baslik`}
-          className="font-display text-3xl leading-none font-extrabold tracking-tight uppercase md:text-4xl"
-        >
-          <span className="sr-only">{no}. adım: </span>
-          {etiket}
-        </h2>
-        <p aria-live="polite" className="text-sm text-aku-ink/70">
-          <span className="sr-only">{DURUM_METNI[ist.durum]}. </span>
-          {ist.deger && (
-            <>
-              <span className="font-mono text-base font-semibold text-aku-ink tabular-nums">
-                {ist.deger.sayi}
-              </span>{' '}
-              {ist.deger.son}
-            </>
-          )}
-        </p>
-      </div>
+      <h2
+        id={`${ist.adim}-baslik`}
+        className="min-w-0 font-display text-3xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-4xl"
+      >
+        <span className="sr-only">{no}. adım: </span>
+        {etiket}
+        <span aria-live="polite" className="sr-only">
+          , {DURUM_METNI[ist.durum]}
+        </span>
+      </h2>
     </div>
   );
 }
@@ -164,85 +127,91 @@ function Hat({ renk, baslik, children }: { renk: 'moloz' | 'toprak'; baslik: str
 }
 
 function DonguOzeti() {
-  const { tarla } = useTarla();
-  const ilk = ilkOlcum(tarla);
-  const sonrasi = tarla.olcumler.find((o) => o.asama === 'kompost-sonrasi');
-  const beklenen = beklenenSaglik(tarla);
+  const { tarla, onceki } = useTarla();
+  // Yeni döngü bitene kadar önceki çalıştırmanın özeti soluk durur.
+  const kaynak = donguIlerleme(tarla) === 4 ? tarla : onceki;
+  const bekliyor = donguIlerleme(tarla) === 3 && tarla.durum.toprak === 'calisiyor';
+  const ilk = kaynak && ilkOlcum(kaynak);
+  const sonrasi = kaynak?.olcumler.find((o) => o.asama === 'kompost-sonrasi');
+  const beklenen = kaynak && beklenenSaglik(kaynak);
+  const bekleme = bekliyor && (
+    <div className="max-w-xl">
+      <Bekleme />
+    </div>
+  );
 
-  if (donguIlerleme(tarla) < 4 || !ilk || !sonrasi || !beklenen) {
-    return (
-      <div className="max-w-xl">
-        <Bekleme />
-      </div>
-    );
-  }
+  if (!kaynak || !ilk || !sonrasi || !beklenen) return bekleme || null;
 
-  const urune = uruneGidenTon(tarla) ?? 0;
-  const ihtiyac = kompostIhtiyaciTon(tarla) ?? 0;
+  const urune = uruneGidenTon(kaynak) ?? 0;
+  const ihtiyac = kompostIhtiyaciTon(kaynak) ?? 0;
   const yil = yilYuvarla(beklenen.hafta);
 
   return (
-    <div className="flex flex-col gap-10">
-      <div className="grid gap-8 sm:grid-cols-2">
-        <Olcu buyuk birim="yıl" etiket="ekime kalan">
-          <Sayi son={yil} ondalik={1} />
-        </Olcu>
-        <div className="flex flex-col gap-3">
-          <Olcu buyuk birim="/ 100" etiket="toprak sağlığı">
-            {yaz(beklenen.once)} → <Sayi bas={beklenen.once} son={beklenen.sonra} />
-          </Olcu>
-          <DolanCubuk oran={beklenen.sonra} ton={skorRengi(beklenen.sonra)} />
-        </div>
-      </div>
-
-      <div className="grid gap-8 sm:grid-cols-2">
-        <Hat renk="moloz" baslik="Moloz ürüne döner.">
-          <Olcu birim="ton" etiket="belediyeye ürün">
-            <Sayi son={urune} ondalik={tonOndalik(urune)} />
-          </Olcu>
-        </Hat>
-        <Hat renk="toprak" baslik="Kampüs artığı toprağa döner.">
-          <Olcu birim="ton" etiket="tarlaya kompost">
-            <Sayi son={ihtiyac} ondalik={tonOndalik(ihtiyac)} />
-          </Olcu>
-        </Hat>
-      </div>
-
-      <section className="flex flex-col gap-3">
-        <h3 className="text-lg font-semibold">Toprak, önce ve sonra</h3>
-        <dl className="flex flex-col divide-y divide-aku-ink/10">
-          <div className="flex items-baseline justify-between gap-4 py-2">
-            <dt className="font-medium">Sağlık skoru</dt>
-            <dd className="font-mono font-semibold tabular-nums">
-              {yaz(ilk.sonuc.saglikSkoru)} → {yaz(sonrasi.sonuc.saglikSkoru)}
-            </dd>
+    <div className="flex flex-col gap-6">
+      {bekleme}
+      <div
+        className={`flex flex-col gap-10 transition-opacity duration-500 ${kaynak === tarla ? '' : 'opacity-35'}`}
+      >
+        <div className="grid gap-8 sm:grid-cols-2">
+          <div className="flex flex-col gap-3">
+            <Olcu buyuk birim="/ 100" etiket="toprak sağlığı">
+              {yaz(beklenen.once)} → <Sayi bas={beklenen.once} son={beklenen.sonra} />
+            </Olcu>
+            <DolanCubuk oran={beklenen.sonra} ton={skorRengi(beklenen.sonra)} />
           </div>
-          {ALANLAR.map((a) => (
-            <div key={a.ad} className="flex items-baseline justify-between gap-4 py-2">
-              <dt>{a.etiket}</dt>
-              <dd className="font-mono tabular-nums">
-                {degerBicimle(a, ilk.girdi[a.ad])} → {degerBicimle(a, sonrasi.girdi[a.ad])}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+          <Olcu buyuk birim="yıl" etiket="ekime kalan">
+            <Sayi son={yil} ondalik={1} />
+          </Olcu>
+        </div>
 
-      <section className="flex max-w-2xl flex-col gap-4">
-        <Link
-          href="/simulasyon"
-          aria-label="Kompostun etkisini canlı izle"
-          className="block overflow-hidden rounded-2xl hover:opacity-90"
-        >
-          <TarlaKamerasi kompakt />
-        </Link>
-        <Link
-          href="/simulasyon"
-          className="inline-flex min-h-11 items-center self-start rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white hover:bg-aku-green-dark"
-        >
-          Kompostun etkisini canlı izle
-        </Link>
-      </section>
+        <div className="grid gap-8 sm:grid-cols-2">
+          <Hat renk="moloz" baslik="Moloz ürüne döner.">
+            <Olcu birim="ton" etiket="belediyeye ürün">
+              <Sayi son={urune} ondalik={tonOndalik(urune)} />
+            </Olcu>
+          </Hat>
+          <Hat renk="toprak" baslik="Kampüs artığı toprağa döner.">
+            <Olcu birim="ton" etiket="tarlaya kompost">
+              <Sayi son={ihtiyac} ondalik={tonOndalik(ihtiyac)} />
+            </Olcu>
+          </Hat>
+        </div>
+
+        <section className="flex flex-col gap-3">
+          <h3 className="text-lg font-semibold">Toprak, önce ve sonra</h3>
+          <dl className="flex flex-col divide-y divide-aku-ink/10">
+            {ALANLAR.map((a) => (
+              <div key={a.ad} className="flex items-baseline justify-between gap-4 py-2">
+                <dt>{a.etiket}</dt>
+                <dd className="font-mono tabular-nums">
+                  {degerBicimle(a, ilk.girdi[a.ad])} → {degerBicimle(a, sonrasi.girdi[a.ad])}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="grid items-center gap-6 md:grid-cols-2 md:gap-10">
+          <Link
+            href="/simulasyon"
+            aria-label="Kompostun etkisini canlı izle"
+            className="block overflow-hidden rounded-2xl hover:opacity-90"
+          >
+            <TarlaKamerasi kompakt />
+          </Link>
+          <div className="flex flex-col items-start gap-4">
+            <h3 className="font-display text-3xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-4xl">
+              Kompostun etkisini canlı izle.
+            </h3>
+            <Link
+              href="/simulasyon"
+              className="inline-flex min-h-11 items-center rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white hover:bg-aku-green-dark"
+            >
+              Simülasyonu aç
+            </Link>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
@@ -254,10 +223,10 @@ function bolumeKaydir(adim: Adim, behavior: ScrollBehavior = 'smooth') {
 }
 
 function PanelIcerigi() {
-  const { tarla, ornekBaslat } = useTarla();
+  const { tarla, onceki, ornekBaslat } = useTarla();
   const durumlar = istasyonlar(tarla);
   const ilerleme = donguIlerleme(tarla);
-  const onceki = useRef(tarla);
+  const sonDurum = useRef(tarla);
   const elleKaydirdi = useRef(false);
   const [nesil, setNesil] = useState(0);
   const calisiyor = Object.values(tarla.durum).includes('calisiyor');
@@ -283,8 +252,8 @@ function PanelIcerigi() {
 
   // Canlı akışta yalnızca çalışmaya başlayan (ya da hata veren) adıma kayar; akış bitince özete iner.
   useEffect(() => {
-    const o = onceki.current;
-    onceki.current = tarla;
+    const o = sonDurum.current;
+    sonDurum.current = tarla;
     if (tarla.durum.moloz === 'calisiyor' && o.durum.moloz !== 'calisiyor') elleKaydirdi.current = false;
     if (!tarla.otomatik || elleKaydirdi.current) return;
     let hedef: Adim | null = null;
@@ -298,6 +267,25 @@ function PanelIcerigi() {
     if (ilerleme === 4 && donguIlerleme(o) < 4) hedef = 'dongu';
     if (hedef) bolumeKaydir(hedef);
   }, [tarla, ilerleme]);
+
+  // Canlı akış bitti ama özet ekran dışındaysa altta "Özete git" çıkar; özet görülünce ya da tıklanınca kalkar.
+  // Kayıtlı ilk açılışta (otomatik değil) görünmez.
+  const bitenOlcum = tarla.otomatik ? tarla.olcumler.find((o) => o.asama === 'kompost-sonrasi') : undefined;
+  const [gorulen, setGorulen] = useState<object | null>(null);
+  useEffect(() => {
+    const ozet = document.getElementById('dongu');
+    if (!ozet || !bitenOlcum) return;
+    // Gözlemci ilk bağlanışta da bir kez haber verir: özet zaten ekrandaysa düğme hiç çıkmaz.
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) setGorulen(bitenOlcum);
+      },
+      { rootMargin: '0px 0px -40% 0px' },
+    );
+    io.observe(ozet);
+    return () => io.disconnect();
+  }, [bitenOlcum, nesil]);
+  const ozeteGitGorunur = bitenOlcum !== undefined && gorulen !== bitenOlcum;
 
   return (
     <div className="flex flex-col gap-10">
@@ -321,7 +309,8 @@ function PanelIcerigi() {
         {ADIMLAR.map(({ ad, no, etiket }) => {
           const ist = durumlar.find((d) => d.adim === ad);
           if (!ist) return null;
-          const acik = ad === 'moloz' || ist.durum !== 'bos';
+          // Canlı çalıştırmada önceki sonuçlar soluk durduğu için gövdeler kapanmaz, sayfa kısalmaz.
+          const acik = ad === 'moloz' || ist.durum !== 'bos' || onceki !== null;
           return (
             <li key={`${ad}-${nesil}`} className="border-t border-aku-ink/20">
               <section
@@ -341,6 +330,20 @@ function PanelIcerigi() {
           );
         })}
       </ol>
+
+      {ozeteGitGorunur && (
+        <button
+          type="button"
+          onClick={() => {
+            setGorulen(bitenOlcum);
+            bolumeKaydir('dongu');
+          }}
+          className={`fixed inset-x-0 bottom-4 z-20 mx-auto flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-xl bg-aku-green px-5 py-2.5 font-medium text-white shadow-sm hover:bg-aku-green-dark ${gelis}`}
+        >
+          <Check aria-hidden className="h-4 w-4" strokeWidth={3} />
+          Döngü tamam · Özete git
+        </button>
+      )}
     </div>
   );
 }

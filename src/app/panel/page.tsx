@@ -13,7 +13,7 @@ export default function PanelSayfasi() {
     <main className="min-h-svh bg-aku-sand text-aku-ink">
       <UstCubuk sayfa="panel" />
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 pb-10 md:px-8">
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 pt-12 md:pt-20">
           <h1 className="font-display text-5xl leading-none font-extrabold tracking-tight text-balance uppercase md:text-7xl">
             Bir tarla, tek döngü.
           </h1>

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { Etiket, Rozet, Cubuk, skorTonu, sayi } from '@/components/ui';
-import { hedefler, saglikSeviyesi, KOMPOST_SONRASI, MOLOZ_SONRASI, type Kontrol } from './model';
+import { hedefler, KOMPOST_SONRASI, MOLOZ_SONRASI, type Kontrol } from './model';
 
 const W = 640;
 const H = 359;
@@ -65,7 +65,7 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
   const kuru = useRef<SVGRectElement>(null);
   const nemli = useRef<SVGRectElement>(null);
   const cizgi = useRef<HTMLDivElement>(null);
-  const sonucKutu = useRef<HTMLDListElement>(null);
+  const tarakutu = useRef<HTMLDivElement>(null);
   const [tarama, setTarama] = useState(-1); // -1: beklemede, 0..3: aşama
   const [bitti, setBitti] = useState(false);
   const d = hedefler(k);
@@ -93,16 +93,18 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
       else {
         setBitti(true);
         setTarama(-1);
+        setK(KOMPOST_SONRASI); // tarama bitince toprak canlanır
       }
     }, ASAMA_MS);
     return () => window.clearTimeout(id);
   }, [tarama]);
 
   useEffect(() => {
-    if (bitti) sonucKutu.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (bitti) tarakutu.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [bitti]);
 
   const taraBaslat = () => {
+    setK(MOLOZ_SONRASI); // önce bozulmuş toprak görünür, tarama sonunda kompostlu duruma geçilir
     setBitti(false);
     setTarama(0);
     // Tarama çizgisi: yukarıdan aşağı ve geri, toplam 4 sn. Demo her makinede aynı görünsün diye cihazın az hareket ayarına bakılmaz.
@@ -251,7 +253,7 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
       <div className="flex min-w-0 flex-col gap-5">
         <div className="grid grid-cols-2 gap-3">
           {ONAYARLAR.map((o) => (
-            <button key={o.ad} type="button" onClick={() => setK(o.k)} aria-pressed={k.kompost === o.k.kompost && k.sulama === o.k.sulama && k.ruzgar === o.k.ruzgar} className="min-h-14 rounded-xl border-2 border-aku-ink/15 px-3 text-base font-semibold hover:bg-aku-ink/5 aria-pressed:border-aku-green aria-pressed:bg-aku-green aria-pressed:text-aku-sand">
+            <button key={o.ad} type="button" onClick={() => setK(o.k)} aria-pressed={k.kompost === o.k.kompost && k.sulama === o.k.sulama && k.ruzgar === o.k.ruzgar} className="min-h-14 rounded-xl border-2 border-aku-ink/15 px-3 text-base font-semibold hover:border-aku-green/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aku-green-dark aria-pressed:border-aku-green aria-pressed:text-aku-green">
               {o.ad}
             </button>
           ))}
@@ -266,27 +268,29 @@ export default function TarlaKamerasi({ kompakt = false }: { kompakt?: boolean }
 
       <div className="grid min-w-0 gap-6 border-t border-aku-ink/10 pt-6 lg:col-span-2 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-x-8">
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-4 lg:self-start">
-          <Olcum ad="Nem" deger={d.nem} ondalik={1} yuzde />
-          <Olcum ad="Sıcaklık" deger={d.sicaklik} ondalik={1} birim="°C" />
-          <Olcum ad="Organik madde" deger={d.organik} ondalik={1} yuzde />
-          <Olcum ad="pH" deger={d.ph} ondalik={1} />
+          <Olcum ad="Nem" deger={d.nem} yuzde />
+          <Olcum ad="Sıcaklık" deger={d.sicaklik} birim="°C" />
+          <Olcum ad="Organik madde" deger={d.organik} yuzde />
+          <Olcum ad="pH" deger={d.ph} />
         </div>
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center gap-3">
+        <div ref={tarakutu} className="flex scroll-mb-6 flex-col gap-4 lg:self-start">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
             <button type="button" onClick={taraBaslat} disabled={tarama >= 0} className="min-h-11 rounded-xl bg-aku-green px-5 text-sm font-semibold text-aku-sand hover:bg-aku-green-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aku-green-dark disabled:opacity-50">
               Araziyi tara
             </button>
-            <p role="status" aria-live="polite" className="min-h-5 text-sm text-aku-ink/70">
-              {tarama >= 0 ? `${tarama + 1}/${ASAMALAR.length} · ${ASAMALAR[tarama]}` : ''}
-            </p>
+            {tarama >= 0 && (
+              <p role="status" aria-live="polite" className="text-sm text-aku-ink/70">
+                {tarama + 1}/{ASAMALAR.length} · {ASAMALAR[tarama]}
+              </p>
+            )}
+            {bitti && (
+              <dl className="flex gap-6">
+                <Sonuc ad="Tarlaya kompost" deger={sayi(2500)} birim="ton" />
+                <Sonuc ad="Katman" deger={sayi(91)} birim="cm" />
+              </dl>
+            )}
           </div>
           {tarama >= 0 && <TaramaIlerleme asama={tarama} />}
-          {bitti && (
-            <dl ref={sonucKutu} className="grid grid-cols-2 gap-4">
-              <Sonuc ad="Kompost" deger={sayi(2500)} birim="ton" />
-              <Sonuc ad="Katman" deger={sayi(91)} birim="cm" />
-            </dl>
-          )}
         </div>
       </div>
     </div>
@@ -299,7 +303,7 @@ function SaglikKarti({ saglik }: { saglik: number }) {
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
         <Etiket>Toprak sağlığı</Etiket>
-        <Rozet ton={skorTonu(saglik)}>{saglikSeviyesi(saglik)}</Rozet>
+        <Rozet ton={skorTonu(saglik)}>{saglik >= 70 ? 'Ekime hazır' : 'Ekime uygun değil'}</Rozet>
       </div>
       <p className="font-mono text-6xl leading-none font-semibold tabular-nums">{sayi(g)}<span className="ml-1.5 text-base font-normal text-aku-ink/60">/ 100</span></p>
       <Cubuk oran={g} ton={skorTonu(saglik)} />
@@ -323,11 +327,11 @@ function Sonuc({ ad, deger, birim }: { ad: string; deger: string; birim: string 
 
 // Tutamak 44 px dokunma alanı (saydam kenarlık), görünen daire 16 px; ray ince. Sınıflar tam yazılır (Tailwind dinamik sınıf bulamaz).
 const KAYDIRICI = [
-  'h-11 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-aku-green-dark',
+  'h-11 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aku-green-dark',
   '[&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-aku-ink/15',
-  '[&::-webkit-slider-thumb]:-mt-[19px] [&::-webkit-slider-thumb]:box-border [&::-webkit-slider-thumb]:size-11 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[14px] [&::-webkit-slider-thumb]:border-solid [&::-webkit-slider-thumb]:border-transparent [&::-webkit-slider-thumb]:bg-aku-green [&::-webkit-slider-thumb]:bg-clip-padding',
+  '[&::-webkit-slider-thumb]:-mt-[19px] [&::-webkit-slider-thumb]:box-border [&::-webkit-slider-thumb]:size-11 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[14px] [&::-webkit-slider-thumb]:border-solid [&::-webkit-slider-thumb]:border-transparent [&::-webkit-slider-thumb]:bg-aku-green [&::-webkit-slider-thumb]:hover:bg-aku-green-dark [&::-webkit-slider-thumb]:bg-clip-padding',
   '[&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-aku-ink/15',
-  '[&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-11 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[14px] [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-transparent [&::-moz-range-thumb]:bg-aku-green [&::-moz-range-thumb]:bg-clip-padding',
+  '[&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-11 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[14px] [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-transparent [&::-moz-range-thumb]:bg-aku-green [&::-moz-range-thumb]:hover:bg-aku-green-dark [&::-moz-range-thumb]:bg-clip-padding',
 ].join(' ');
 
 function Kaydirici({ ad, deger, birim, max, onDegis }: { ad: string; deger: number; birim: string; max: number; onDegis: (v: number) => void }) {
@@ -352,12 +356,12 @@ function Kaydirici({ ad, deger, birim, max, onDegis }: { ad: string; deger: numb
   );
 }
 
-function Olcum({ ad, deger, ondalik, birim, yuzde }: { ad: string; deger: number; ondalik: number; birim?: string; yuzde?: boolean }) {
+function Olcum({ ad, deger, birim, yuzde }: { ad: string; deger: number; birim?: string; yuzde?: boolean }) {
   const g = useAkis(deger);
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <p className="text-sm text-aku-ink/70">{ad}</p>
-      <p className="font-mono text-2xl leading-none font-semibold tabular-nums">{yuzde && '%'}{sayi(g, ondalik)}{birim && <span className="ml-1 text-sm font-normal text-aku-ink/60">{birim}</span>}</p>
+      <p className="font-mono text-2xl leading-none font-semibold tabular-nums">{yuzde && '%'}{g.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}{birim && <>{' '}<span className="text-sm font-normal text-aku-ink/60">{birim}</span></>}</p>
     </div>
   );
 }

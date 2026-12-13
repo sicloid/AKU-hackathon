@@ -17,6 +17,8 @@ import type { Adim, AdimDurumu, Olcum, Tarla } from './hesap';
 
 export interface TarlaApi {
   tarla: Tarla;
+  /** Son "canlı çalıştır" öncesindeki tarla: yeni sonuçlar gelene kadar soluk gösterilir. */
+  onceki: Tarla | null;
   molozKaydet(s: MolozSonuc): void;
   /** yerine: değiştirilecek ölçümün `no` değeri ("Yeniden üret" için). */
   olcumEkle(o: Omit<Olcum, 'no' | 'saat'>, yerine?: number): void;
@@ -45,6 +47,7 @@ function simdi(): string {
 
 export function TarlaSaglayici({ children }: { children: ReactNode }): JSX.Element {
   const [tarla, setTarla] = useState<Tarla>(BASLANGIC);
+  const [onceki, setOnceki] = useState<Tarla | null>(null);
 
   const molozKaydet = useCallback((s: MolozSonuc) => {
     // otomatik: başarılı moloz analizi (yüklenen ya da örnek foto) kalan adımları kendiliğinden başlatır.
@@ -80,6 +83,7 @@ export function TarlaSaglayici({ children }: { children: ReactNode }): JSX.Eleme
   }, []);
 
   const ornekBaslat = useCallback(() => {
+    setOnceki(tarla);
     setTarla((t) => ({
       ...t,
       moloz: null,
@@ -88,7 +92,7 @@ export function TarlaSaglayici({ children }: { children: ReactNode }): JSX.Eleme
       otomatik: true,
       durum: BOS_DURUM,
     }));
-  }, []);
+  }, [tarla]);
 
   const sifirla = useCallback(() => setTarla(BASLANGIC), []);
 
@@ -99,6 +103,7 @@ export function TarlaSaglayici({ children }: { children: ReactNode }): JSX.Eleme
   const api = useMemo<TarlaApi>(
     () => ({
       tarla,
+      onceki,
       molozKaydet,
       olcumEkle,
       kompostKaydet,
@@ -108,7 +113,7 @@ export function TarlaSaglayici({ children }: { children: ReactNode }): JSX.Eleme
       sifirla,
       git,
     }),
-    [tarla, molozKaydet, olcumEkle, kompostKaydet, durumBildir, ayarla, ornekBaslat, sifirla, git],
+    [tarla, onceki, molozKaydet, olcumEkle, kompostKaydet, durumBildir, ayarla, ornekBaslat, sifirla, git],
   );
 
   return <TarlaBaglami.Provider value={api}>{children}</TarlaBaglami.Provider>;

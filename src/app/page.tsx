@@ -10,9 +10,9 @@ import TarlaKamerasi from './simulasyon/TarlaKamerasi';
 
 // Açılış filmindeki anlar (film oranı 0–1; 150 karelik sette kare numarası = oran × 149).
 // Klip gerçek bir saha değil: düz bir tarlada yer seviyesinden çekim, sonu olgun domates tarlası.
-// 0,10: moloz kalkmaya başlar (~15. kare) · 0,24: koyu kompost serilir (~36. kare)
-// · 0,45: fideler büyür (~67. kare). Klip değişirse kareleri inceleyip yeniden ayarla.
-const ESIKLER = [0.1, 0.24, 0.45];
+// 0,08: moloz kalkmaya başlar · 0,195: moloz kalkmış, koyu kompost serilir
+// · 0,36: fideler çıkar (0,362). Klip değişirse kareleri inceleyip yeniden ayarla.
+const ESIKLER = [0.08, 0.195, 0.36];
 const ASAMALAR = [
   'Tarla molozun altında.',
   'Moloz ürüne döner.',
@@ -32,7 +32,7 @@ const adimBasligi =
 const anaEylem =
   'self-start rounded-xl bg-aku-tomato px-6 py-3 font-semibold text-white hover:bg-aku-tomato/90';
 const sessizBaglanti =
-  'inline-flex min-h-11 items-center self-start font-semibold underline underline-offset-4';
+  'inline-flex min-h-11 items-center self-start font-semibold underline decoration-1 underline-offset-4 hover:decoration-4';
 
 // Kayıtlı sonuç: malzeme oranları (yüzde).
 const MALZEMELER = [
@@ -44,6 +44,12 @@ const MALZEMELER = [
   { ad: 'Plastik', oran: 3 },
 ];
 
+const OLCUMLER = [
+  { ad: 'pH', deger: '8,4' },
+  { ad: 'nem', deger: '%12' },
+  { ad: 'organik madde', deger: '%0,9' },
+];
+
 function Gorsel({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="relative aspect-video overflow-hidden rounded-2xl">
@@ -52,10 +58,23 @@ function Gorsel({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-function Olcu({ etiket, children }: { etiket: string; children: ReactNode }) {
+function Olcu({
+  etiket,
+  children,
+  buyuk = false,
+}: {
+  etiket: string;
+  children: ReactNode;
+  /** Adımın sonucu: tek büyük sayı. Diğerleri orta boyda. */
+  buyuk?: boolean;
+}) {
   return (
     <div>
-      <p className="font-mono text-2xl font-semibold tabular-nums md:text-3xl">{children}</p>
+      <p
+        className={`font-mono font-semibold tabular-nums ${buyuk ? 'text-5xl md:text-6xl' : 'text-2xl'}`}
+      >
+        {children}
+      </p>
       <p className="text-sm text-aku-ink/70">{etiket}</p>
     </div>
   );
@@ -75,7 +94,7 @@ function YapayZeka() {
   );
 }
 
-/** Döngünün bir adımı: numaralı başlık ve bağlantı solda, görsel ya da sayılar sağda. */
+/** Döngünün bir adımı: büyük numara, başlık ve bağlantı solda, görsel ya da sayılar sağda. */
 function Adim({
   no,
   baslik,
@@ -92,10 +111,16 @@ function Adim({
   return (
     <li className="border-t border-aku-ink/20">
       <Gorunur className="grid gap-6 py-10 md:py-12 lg:grid-cols-12 lg:gap-x-10">
-        <div className="flex flex-col gap-4 lg:col-span-5">
-          <h3 className={adimBasligi}>
-            {no}. {baslik}
-          </h3>
+        <div className="flex flex-col gap-4 lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
+          <div className="flex items-baseline gap-3 lg:flex-col lg:gap-2">
+            <span
+              aria-hidden
+              className="font-display leading-none font-extrabold text-aku-rubble text-4xl lg:text-9xl"
+            >
+              {no}
+            </span>
+            <h3 className={adimBasligi}>{baslik}</h3>
+          </div>
           <Link href={baglanti} className={`${sessizBaglanti} max-lg:hidden`}>
             {eylem}
           </Link>
@@ -125,7 +150,7 @@ export default function AnaSayfa() {
               belediyeye ürün, kampüs yemekhanelerinin artığını o tarlaya kompost yapıyoruz.
             </p>
             <Link href="/panel" className={anaEylem}>
-              Paneli aç
+              Örnek tarlayı aç
             </Link>
           </div>
         </Donusum>
@@ -175,12 +200,13 @@ export default function AnaSayfa() {
               yan={
                 <>
                   <YapayZeka />
-                  <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
+                    <Olcu etiket="belediyeye ürün" buyuk>
+                      <Sayac son={332} />
+                      <Birim>ton</Birim>
+                    </Olcu>
                     <Olcu etiket="geri kazanım">
                       %<Sayac son={83} />
-                    </Olcu>
-                    <Olcu etiket="ürüne dönen">
-                      332<Birim>ton</Birim>
                     </Olcu>
                     <Olcu etiket="bertaraf">
                       68<Birim>ton</Birim>
@@ -210,32 +236,26 @@ export default function AnaSayfa() {
                 <>
                   <YapayZeka />
                   <div className="flex flex-wrap items-end justify-between gap-4">
-                    <Olcu etiket="toprak sağlık skoru">
+                    <Olcu etiket="toprak sağlığı" buyuk>
                       <Sayac son={20} />
                       <Birim>/ 100</Birim>
                     </Olcu>
                     <Rozet ton="toprak">Ekime uygun değil</Rozet>
                   </div>
                   <DolanCubuk oran={20} ton="toprak" />
-                  <div className="grid gap-4 sm:grid-cols-3">
-                    <dl className="flex flex-col gap-1 text-base">
-                      <div className="flex gap-2">
-                        <dt className="text-aku-ink/70">pH</dt>
-                        <dd className="font-semibold tabular-nums">8,4</dd>
+                  <div className="grid grid-cols-3 gap-4">
+                    {OLCUMLER.map((o) => (
+                      <div key={o.ad}>
+                        <p className="font-mono text-lg font-semibold tabular-nums">{o.deger}</p>
+                        <p className="text-sm text-aku-ink/70">{o.ad}</p>
                       </div>
-                      <div className="flex gap-2">
-                        <dt className="text-aku-ink/70">Nem</dt>
-                        <dd className="font-semibold tabular-nums">%12</dd>
-                      </div>
-                      <div className="flex gap-2">
-                        <dt className="text-aku-ink/70">Organik madde</dt>
-                        <dd className="font-semibold tabular-nums">%0,9</dd>
-                      </div>
-                    </dl>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-x-10 gap-y-4">
                     <Olcu etiket="kompost dozu">
                       500<Birim>ton / dönüm</Birim>
                     </Olcu>
-                    <Olcu etiket="5 dönüm">
+                    <Olcu etiket="tarlaya kompost">
                       2.500<Birim>ton</Birim>
                     </Olcu>
                   </div>
@@ -255,20 +275,15 @@ export default function AnaSayfa() {
                     alt="Öğle saatinde kalabalık bir üniversite yemekhanesi, masalarda tepsiler"
                   />
                   <YapayZeka />
-                  <div className="grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
-                    <Olcu etiket="yemekhane">10</Olcu>
+                  <Olcu etiket="tarlaya kompost" buyuk>
+                    2.500<Birim>ton</Birim>
+                  </Olcu>
+                  <div className="grid grid-cols-3 gap-x-4 gap-y-4">
+                    <Olcu etiket="kampüs yemekhanesi">10</Olcu>
                     <Olcu etiket="günlük artık">
                       18,5<Birim>ton</Birim>
                     </Olcu>
-                    <Olcu etiket="günlük kompost">
-                      6,48<Birim>ton</Birim>
-                    </Olcu>
-                    <Olcu etiket="olgunlaşma">
-                      75<Birim>gün</Birim>
-                    </Olcu>
-                    <Olcu etiket="toplama">
-                      387<Birim>gün</Birim>
-                    </Olcu>
+                    <Olcu etiket="toplama günü">387</Olcu>
                   </div>
                 </>
               }
@@ -281,16 +296,33 @@ export default function AnaSayfa() {
               eylem="Kompostun etkisini canlı izle"
               yan={
                 <>
-                  <Link href="/simulasyon" aria-label="Kompostun etkisini canlı izle">
+                  <Link
+                    href="/simulasyon"
+                    aria-label="Kompostun etkisini canlı izle"
+                    className="group relative block overflow-hidden rounded-2xl"
+                  >
                     <TarlaKamerasi kompakt />
+                    <span
+                      aria-hidden
+                      className="absolute inset-0 bg-aku-ink/0 transition-colors group-hover:bg-aku-ink/20 group-focus-visible:bg-aku-ink/20"
+                    />
+                    <span
+                      aria-hidden
+                      className="absolute right-3 bottom-3 rounded-md bg-aku-ink px-3 py-1 text-sm font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                    >
+                      İzle
+                    </span>
                   </Link>
-                  <div className="flex flex-col gap-3">
-                    <Olcu etiket="toprak sağlığı, 2,5 yıl">
+                  <div className="flex flex-wrap items-end gap-x-10 gap-y-4">
+                    <Olcu etiket="toprak sağlığı" buyuk>
                       20 → <Sayac son={94} bas={20} />
                       <Birim>/ 100</Birim>
                     </Olcu>
-                    <DolanCubuk oran={94} ton="yesil" />
+                    <Olcu etiket="ekime kalan">
+                      2,5<Birim>yıl</Birim>
+                    </Olcu>
                   </div>
+                  <DolanCubuk oran={94} ton="yesil" />
                 </>
               }
             />
@@ -315,7 +347,7 @@ export default function AnaSayfa() {
               Moloz belediyeye ürün olur, kampüs artığı toprağı onarır.
             </p>
             <Link href="/panel" className={anaEylem}>
-              Paneli aç
+              Örnek tarlayı aç
             </Link>
           </Gorunur>
         </section>

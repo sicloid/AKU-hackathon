@@ -19,8 +19,18 @@ interface DonusumProps {
   esikler: number[];
 }
 
-/** Filmin baştan sona oynama süresi (ms). 150 karede ≈17 kare/sn. */
-const OYNATMA = 9000;
+/**
+ * Zaman haritası: [zaman (ms), film oranı (0–1)]. Film başta yavaş, sonda hızlı akar ki her alt yazı
+ * en az ≈2 sn okunsun. Ara düğümler alt yazı eşikleriyle (page.tsx) aynı; arası yumuşak eğriyle
+ * (monoton kübik) geçilir, parça sınırında hız sıçramaz. Son satırın zamanı oynatma süresidir.
+ */
+const ZAMAN_HARITASI: [number, number][] = [
+  [0, 0],
+  [1800, 0.08],
+  [4000, 0.195],
+  [6400, 0.36],
+  [10000, 1],
+];
 /** Son karede (olgun tarla) bekleme süresi (ms). */
 const SON_BEKLEME = 1200;
 /** Son kareden ilk kareye çapraz geçiş süresi (ms). */
@@ -32,7 +42,40 @@ const ACILIS_ESIGI = 0.12;
 /** Bu süreden uzun kare aralığı (sekme dönüşü, takılma) zamana eklenmez (ms). */
 const AZAMI_ADIM = 100;
 
+/** Filmin baştan sona oynama süresi (ms). */
+const OYNATMA = ZAMAN_HARITASI[ZAMAN_HARITASI.length - 1][0];
 const DONGU = OYNATMA + SON_BEKLEME + GECIS;
+
+// Düğümlerdeki eğimler (Fritsch–Butland): eğri düğümlerden geçer ve hiç geri gitmez.
+const egimler = (() => {
+  const h = ZAMAN_HARITASI.slice(1).map(([t], i) => t - ZAMAN_HARITASI[i][0]);
+  const d = ZAMAN_HARITASI.slice(1).map(([, y], i) => (y - ZAMAN_HARITASI[i][1]) / h[i]);
+  return ZAMAN_HARITASI.map((_, i) => {
+    if (i === 0) return d[0];
+    if (i === d.length) return d[i - 1];
+    const [h0, h1, d0, d1] = [h[i - 1], h[i], d[i - 1], d[i]];
+    if (d0 * d1 <= 0) return 0;
+    return (3 * (h0 + h1)) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1);
+  });
+})();
+
+/** Oynatma zamanından (ms) film oranına (0–1). */
+const filmKonumu = (t: number) => {
+  let i = 0;
+  while (i < ZAMAN_HARITASI.length - 2 && t > ZAMAN_HARITASI[i + 1][0]) i++;
+  const [t0, y0] = ZAMAN_HARITASI[i];
+  const [t1, y1] = ZAMAN_HARITASI[i + 1];
+  const h = t1 - t0;
+  const s = Math.min(1, Math.max(0, (t - t0) / h));
+  const s2 = s * s;
+  const s3 = s2 * s;
+  return (
+    (2 * s3 - 3 * s2 + 1) * y0 +
+    (s3 - 2 * s2 + s) * h * egimler[i] +
+    (-2 * s3 + 3 * s2) * y1 +
+    (s3 - s2) * h * egimler[i + 1]
+  );
+};
 
 const kareYolu = (varyant: string, k: number) =>
   `/film/${varyant}/${String(k + 1).padStart(4, '0')}.webp`;
@@ -132,7 +175,7 @@ export function Donusum({ manifest, children, asamalar, esikler }: DonusumProps)
     const goster = (zorla = false) => {
       let film = 1;
       if (faz < OYNATMA) {
-        film = faz / OYNATMA;
+        film = Math.min(1, Math.max(0, filmKonumu(faz)));
         const x = film * (n - 1);
         const k = Math.floor(x);
         ciz(k, k + 1, x - k, zorla);
@@ -271,6 +314,8 @@ export function Donusum({ manifest, children, asamalar, esikler }: DonusumProps)
       <div className="sticky top-0 flex h-svh flex-col justify-end overflow-hidden bg-aku-ink text-white">
         <canvas ref={tuval} aria-hidden className="absolute inset-0 h-full w-full" />
         <div className="absolute inset-0 bg-linear-to-t from-aku-ink/90 via-aku-ink/30 to-aku-ink/40" />
+        {/* Üst çubuktaki yazılar açık gökyüzünde okunsun diye üstten karartma. */}
+        <div className="absolute inset-x-0 top-0 h-1/4 bg-linear-to-b from-aku-ink/55 to-transparent" />
 
         <div className="relative flex flex-col gap-5 px-6 pt-20 pb-6 md:gap-8 md:px-12 md:pt-24 md:pb-10">
           <div
@@ -279,7 +324,7 @@ export function Donusum({ manifest, children, asamalar, esikler }: DonusumProps)
           >
             {children}
           </div>
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-4 md:gap-3">
             <p aria-live="off" className="text-lg font-medium text-white/85 md:text-xl">
               {asamalar[asama]}
             </p>
